@@ -29,6 +29,10 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 
-# Variables de entorno
+# Variables de entorno (nunca commitear secretos)
 .env*
 !.env.example
+# Archivos exportados por Vercel/Neon con connection strings (ej. vercel.env)
+*.env
+vercel.env
+.vercel
