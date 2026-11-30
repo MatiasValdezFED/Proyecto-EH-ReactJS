@@ -5,6 +5,8 @@ export const CATEGORY_SLUGS = [
   "cierres",
   "elasticos",
   "lanas",
+  "lenceria",
+  "tinturas",
 ] as const;
 
 export type CategorySlug = (typeof CATEGORY_SLUGS)[number];
@@ -20,4 +22,6 @@ export const CATEGORIES: ReadonlyArray<{ slug: CategorySlug; label: string }> = 
   { slug: "cierres", label: "Cierres" },
   { slug: "elasticos", label: "Elásticos" },
   { slug: "lanas", label: "Lanas" },
+  { slug: "lenceria", label: "Lencería" },
+  { slug: "tinturas", label: "Tinturas" },
 ];

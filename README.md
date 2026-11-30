@@ -101,6 +101,21 @@ La configuración del proyecto de Firebase está en `src/main.jsx`. La app usa d
 - **`productos`**: cada documento tiene `title`, `description`, `price`, `stock`, `imagen` (URL de la imagen) y `category` (una de las categorías de la barra de navegación, escrita igual).
 - **`ordenes`**: se crea un documento por cada compra con `apellido`, `name`, `phone`, `email`, `Carrito` (los productos con su cantidad), `Total` y `Fecha`.
 
+## Seed de productos (Neon)
+
+Los productos que vivían en Firestore se exportaron una única vez a [`src/db/seed/products.json`](src/db/seed/products.json) (con `scripts/export-firestore.ts`, que ya no hace falta correr: el SDK `firebase` no es dependencia del proyecto). Ese JSON es la fuente del seed y conserva los ids originales, para no romper las URLs `/item/<id>`. La colección `ordenes` no se migró (eran pedidos de prueba).
+
+`npm run db:seed` valida el JSON con Zod y hace upsert por `id`, así que se puede correr varias veces sin duplicar filas. Necesita que las tablas ya existan (`npm run db:migrate`).
+
+| Destino | Comando |
+| --- | --- |
+| Rama `dev` de Neon (usa `DATABASE_URL` de `.env.local`) | `npm run db:seed` |
+| Producción | `DATABASE_URL=<connection string de producción> npm run db:seed` |
+
+En PowerShell: `$env:DATABASE_URL="<connection string de producción>"; npm run db:seed`. Las variables ya definidas en el entorno tienen prioridad sobre `.env.local`. No escribir connection strings reales en el repositorio.
+
+Las imágenes de los productos están en `firebasestorage.googleapis.com`; al portar el catálogo hay que habilitar ese dominio en `images.remotePatterns` de `next/image`.
+
 ## Gestión del proyecto en Jira
 
 Este repositorio está conectado al proyecto de Jira **Entre Hilos**, clave **`EH`**:
