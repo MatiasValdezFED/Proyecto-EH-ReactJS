@@ -4,6 +4,12 @@ Tienda online para **Entre Hilos**, una mercería familiar. Permite recorrer el 
 
 > **Estado:** hay una migración planificada a **Next.js + Postgres (Neon) + Vercel**. Este README describe la versión actual (Vite + Firebase). El plan completo y su avance están en Jira (ver [Gestión del proyecto](#gestión-del-proyecto-en-jira)).
 
+## Demo
+
+Versión publicada en Vercel: **https://entre-hilos-mocha.vercel.app/**
+
+Cada push a `main` se publica en producción y cada pull request genera un Preview Deployment con su propia URL.
+
 ### Hola! gracias por ver mi proyecto!
 
 La motivación principal de este trabajo fue crear una tienda ecommerce para el negocio de mi mamá y poder darle una mano, potenciando sus ventas. Utilicé una paleta de colores acorde a su logo, de tonos vivos acorde al ambiente del local. La funcionalidad en general la pensé de forma sencilla, para que el usuario se lleve una experiencia rápida de compra.
