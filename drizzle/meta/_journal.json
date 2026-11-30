@@ -8,6 +8,13 @@
       "when": 1796066034326,
       "tag": "0000_strange_giant_girl",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796068373694,
+      "tag": "0001_add_lenceria_tinturas",
+      "breakpoints": true
     }
   ]
 }

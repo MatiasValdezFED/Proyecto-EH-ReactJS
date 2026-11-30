@@ -1,0 +1,110 @@
+[
+  {
+    "id": "1cUEGtrWo3Gfh3q1fkRy",
+    "title": "Totora",
+    "description": "Totora x kg",
+    "priceCents": 80000,
+    "stock": 3,
+    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Totoras.jpg?alt=media&token=e1949047-70de-47a3-8b0f-7fbf113c5f06",
+    "category": "tejidos"
+  },
+  {
+    "id": "1F9RAVn9MVe6oJIef1Qr",
+    "title": "Hilo de coser",
+    "description": "Hilo de coser",
+    "priceCents": 40000,
+    "stock": 0,
+    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Hilo%20de%20coser.jpg?alt=media&token=ffc448d4-3d05-4c21-9856-0787a79994ad",
+    "category": "hilos"
+  },
+  {
+    "id": "CNYieBnogrWQZEvvdAjW",
+    "title": "Avíos",
+    "description": "Avíos",
+    "priceCents": 35000,
+    "stock": 150,
+    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Av%C3%ADos.jpg?alt=media&token=da8e5448-bc2b-4a36-9242-3b0649353f9f",
+    "category": "lenceria"
+  },
+  {
+    "id": "CuiYEh0rmIMsNc7bCAJN",
+    "title": "Cierre Reforzado",
+    "description": "Cierre antidesgaste resitente",
+    "priceCents": 32000,
+    "stock": 25,
+    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Cierres%20reforzados.jpg?alt=media&token=4aa2e942-c883-4b7d-8fba-5be05893f244",
+    "category": "cierres"
+  },
+  {
+    "id": "nx7CjXC8N0x7bZfzLwXH",
+    "title": "Hilo Encerado",
+    "description": "Hilo reforzado con cera",
+    "priceCents": 38000,
+    "stock": 10,
+    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Hilo%20Encerado.jpg?alt=media&token=6580b130-4c35-40d3-866c-130a6dab435c",
+    "category": "hilos"
+  },
+  {
+    "id": "Pep6NIFmAo2U3wWRdaN6",
+    "title": "Lana semigorda 4-7",
+    "description": "Lana semigorda 4-7",
+    "priceCents": 150000,
+    "stock": 25,
+    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Lana%20semigorda%204-7.jpg?alt=media&token=54a64b60-9d0a-42b5-a6c8-b90e475ca34c",
+    "category": "lanas"
+  },
+  {
+    "id": "Q9YoWjVTa1DxEgGciTFq",
+    "title": "Lana fina 2-7",
+    "description": "Lana fina 2-7",
+    "priceCents": 120000,
+    "stock": 25,
+    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Lana%20fina%202-7.jpg?alt=media&token=07e89cbe-531b-4620-b1c1-4012c663031e",
+    "category": "lanas"
+  },
+  {
+    "id": "RF4knST21TNbXxqnUG0U",
+    "title": "Aguja Crochet",
+    "description": "Aguja Crochet",
+    "priceCents": 60000,
+    "stock": 15,
+    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Aguja%20Crochet.jpg?alt=media&token=313033c0-d5f1-46f5-ab59-2724990d089a",
+    "category": "tejidos"
+  },
+  {
+    "id": "W92wDST4VSzTTzAaISUo",
+    "title": "Anilina",
+    "description": "Anilina",
+    "priceCents": 75000,
+    "stock": 20,
+    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Anilina.jpg?alt=media&token=1c9e153a-f6e5-4f3c-b7d5-8b6511b582d2",
+    "category": "tinturas"
+  },
+  {
+    "id": "yPeq8pjGtsKsbaJdBXWT",
+    "title": "Elástico para boxer",
+    "description": "Elástico para boxer",
+    "priceCents": 70000,
+    "stock": 15,
+    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/El%C3%A1stico%20para%20boxer.jpg?alt=media&token=a82e6e4f-391a-4850-b963-2891199c6ce1",
+    "category": "elasticos"
+  },
+  {
+    "id": "ZtP5nkIi3cxRYqgHujyF",
+    "title": "Hilo en hebras",
+    "description": "Hilo en hebras",
+    "priceCents": 45000,
+    "stock": 10,
+    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Hilo%20en%20hebras.jpg?alt=media&token=d64b87f3-6128-419f-8987-8b297d3d6474",
+    "category": "hilos"
+  },
+  {
+    "id": "ZYKHQM1qGVcHiIdfZp0Y",
+    "title": "Cierres",
+    "description": "Cierres",
+    "priceCents": 50000,
+    "stock": 60,
+    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Cierres.jpg?alt=media&token=8b86db36-3398-4b58-85d4-9db0f8ee35db",
+    "category": "cierres"
+  }
+]
