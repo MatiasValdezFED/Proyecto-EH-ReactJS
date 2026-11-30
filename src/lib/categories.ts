@@ -9,6 +9,11 @@ export const CATEGORY_SLUGS = [
 
 export type CategorySlug = (typeof CATEGORY_SLUGS)[number];
 
+/** Type guard para validar un parámetro de ruta (string cualquiera) antes de consultar. */
+export function isCategorySlug(value: string): value is CategorySlug {
+  return (CATEGORY_SLUGS as readonly string[]).includes(value);
+}
+
 export const CATEGORIES: ReadonlyArray<{ slug: CategorySlug; label: string }> = [
   { slug: "hilos", label: "Hilos" },
   { slug: "tejidos", label: "Tejidos" },
