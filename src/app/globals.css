@@ -128,3 +128,122 @@ button:focus-visible {
 .whatsappButton:hover {
   color: white;
 }
+
+/* Loading */
+
+.loading {
+  text-align: center;
+  background: beige;
+  padding: 50px;
+  min-height: 70vh;
+}
+
+/* Hero (saludo sobre el video de fondo) */
+
+.greetingContainer {
+  position: relative;
+  min-height: 25vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.greeting {
+  position: relative;
+  z-index: 5;
+  margin: 0;
+  padding: 0 1rem;
+  text-align: center;
+  font-weight: bold;
+  font-size: 25px;
+  font-style: italic;
+  color: white;
+}
+
+.video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pageCover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  mix-blend-mode: overlay;
+}
+
+/* Catálogo */
+
+.categoryTitle {
+  margin: 0;
+  padding: 24px 75px 0;
+  background: beige;
+  color: #72002eff;
+  font-size: 2em;
+}
+
+.productos__grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background-color: beige;
+  padding: 75px;
+  gap: 20px;
+}
+
+.emptyState {
+  background: beige;
+  color: #213547;
+  text-align: center;
+  padding: 75px;
+  min-height: 50vh;
+}
+
+.emptyState a {
+  color: #72002eff;
+}
+
+/* ProductCard */
+
+.productCard {
+  width: 100%;
+  text-align: center;
+  --bs-card-spacer-y: 2rem;
+  --bs-card-spacer-x: 3rem;
+  box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
+  border-radius: 0 !important;
+  border-top-left-radius: 3rem !important;
+  border-top-right-radius: 3rem !important;
+}
+
+.productCard .card-body {
+  display: flex;
+  flex-direction: column;
+  border-radius: 0 !important;
+  border-top-left-radius: 3rem !important;
+  border-top-right-radius: 3rem !important;
+}
+
+.cardImg {
+  object-fit: cover;
+  width: 100%;
+  height: 300px;
+  border-radius: 0 !important;
+  border-top-left-radius: 3rem !important;
+  border-top-right-radius: 3rem !important;
+}
+
+.btn-primary {
+  --bs-btn-color: #040404;
+  --bs-btn-bg: #72002eff !important;
+}
+
+.productCard .btn {
+  align-self: center;
+}
