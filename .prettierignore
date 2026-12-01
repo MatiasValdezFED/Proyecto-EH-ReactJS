@@ -1,0 +1,9 @@
+legacy-vite/
+.next/
+drizzle/
+package-lock.json
+# Salida de herramientas y configuración local
+node_modules/
+coverage/
+.claude/
+next-env.d.ts

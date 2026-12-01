@@ -28,15 +28,15 @@ Algunas lógicas de validación del checkout y el Loading fueron investigadas po
 
 ## Tecnologías
 
-| Uso | Herramienta |
-| --- | --- |
-| Interfaz | [React 18](https://react.dev/) |
-| Entorno de desarrollo y build | [Vite 4](https://vitejs.dev/) |
-| Navegación | [React Router 6](https://reactrouter.com/) |
-| Estilos y componentes | [Bootstrap 5](https://getbootstrap.com/) y [React-Bootstrap](https://react-bootstrap.github.io/) |
-| Base de datos | [Firebase / Cloud Firestore](https://firebase.google.com/docs/firestore) |
-| Alertas | [Toastify](https://apvarun.github.io/toastify-js/) |
-| Íconos | [React-Icons](https://react-icons.github.io/react-icons/) |
+| Uso                           | Herramienta                                                                                      |
+| ----------------------------- | ------------------------------------------------------------------------------------------------ |
+| Interfaz                      | [React 18](https://react.dev/)                                                                   |
+| Entorno de desarrollo y build | [Vite 4](https://vitejs.dev/)                                                                    |
+| Navegación                    | [React Router 6](https://reactrouter.com/)                                                       |
+| Estilos y componentes         | [Bootstrap 5](https://getbootstrap.com/) y [React-Bootstrap](https://react-bootstrap.github.io/) |
+| Base de datos                 | [Firebase / Cloud Firestore](https://firebase.google.com/docs/firestore)                         |
+| Alertas                       | [Toastify](https://apvarun.github.io/toastify-js/)                                               |
+| Íconos                        | [React-Icons](https://react-icons.github.io/react-icons/)                                        |
 
 ## Cómo correrlo localmente
 
@@ -53,12 +53,12 @@ Después abrí http://localhost:5173/ en el navegador.
 
 ### Scripts
 
-| Comando | Qué hace |
-| --- | --- |
-| `npm run dev` | Levanta el servidor de desarrollo con recarga automática. |
-| `npm run build` | Genera la versión de producción en la carpeta `dist/`. |
-| `npm run preview` | Sirve localmente la versión generada por `build`. |
-| `npm run lint` | Revisa el código con ESLint. |
+| Comando           | Qué hace                                                  |
+| ----------------- | --------------------------------------------------------- |
+| `npm run dev`     | Levanta el servidor de desarrollo con recarga automática. |
+| `npm run build`   | Genera la versión de producción en la carpeta `dist/`.    |
+| `npm run preview` | Sirve localmente la versión generada por `build`.         |
+| `npm run lint`    | Revisa el código con ESLint.                              |
 
 ## Estructura del proyecto
 
@@ -86,13 +86,13 @@ src/
 
 ### Rutas
 
-| Ruta | Pantalla |
-| --- | --- |
-| `/` | Catálogo completo |
+| Ruta                  | Pantalla                        |
+| --------------------- | ------------------------------- |
+| `/`                   | Catálogo completo               |
 | `/category/:category` | Catálogo filtrado por categoría |
-| `/item/:id` | Detalle de un producto |
-| `/cart` | Carrito |
-| `/checkout` | Finalizar compra |
+| `/item/:id`           | Detalle de un producto          |
+| `/cart`               | Carrito                         |
+| `/checkout`           | Finalizar compra                |
 
 ## Datos en Firebase
 
@@ -107,10 +107,10 @@ Los productos que vivían en Firestore se exportaron una única vez a [`src/db/s
 
 `npm run db:seed` valida el JSON con Zod y hace upsert por `id`, así que se puede correr varias veces sin duplicar filas. Necesita que las tablas ya existan (`npm run db:migrate`).
 
-| Destino | Comando |
-| --- | --- |
-| Rama `dev` de Neon (usa `DATABASE_URL` de `.env.local`) | `npm run db:seed` |
-| Producción | `DATABASE_URL=<connection string de producción> npm run db:seed` |
+| Destino                                                 | Comando                                                          |
+| ------------------------------------------------------- | ---------------------------------------------------------------- |
+| Rama `dev` de Neon (usa `DATABASE_URL` de `.env.local`) | `npm run db:seed`                                                |
+| Producción                                              | `DATABASE_URL=<connection string de producción> npm run db:seed` |
 
 En PowerShell: `$env:DATABASE_URL="<connection string de producción>"; npm run db:seed`. Las variables ya definidas en el entorno tienen prioridad sobre `.env.local`. No escribir connection strings reales en el repositorio.
 
@@ -125,14 +125,14 @@ Todo el trabajo (migración, corrección de errores y mejoras) está cargado ah�
 
 ### Épicas
 
-| Épica | Contenido |
-| --- | --- |
-| [EH-5](https://matiasvaldez33.atlassian.net/browse/EH-5) | Fundaciones de la migración: Next.js, Neon, Vercel. Contiene las decisiones técnicas que aplican a todo el proyecto |
-| [EH-6](https://matiasvaldez33.atlassian.net/browse/EH-6) | Base de datos y capa de datos (Neon + Drizzle) |
-| [EH-7](https://matiasvaldez33.atlassian.net/browse/EH-7) | Frontend en Next.js (App Router) |
-| [EH-8](https://matiasvaldez33.atlassian.net/browse/EH-8) | Corrección de errores detectados en la revisión del código |
-| [EH-9](https://matiasvaldez33.atlassian.net/browse/EH-9) | Mejoras funcionales de la tienda |
-| [EH-10](https://matiasvaldez33.atlassian.net/browse/EH-10) | Calidad, tests, CI y documentación |
+| Épica                                                      | Contenido                                                                                                           |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [EH-5](https://matiasvaldez33.atlassian.net/browse/EH-5)   | Fundaciones de la migración: Next.js, Neon, Vercel. Contiene las decisiones técnicas que aplican a todo el proyecto |
+| [EH-6](https://matiasvaldez33.atlassian.net/browse/EH-6)   | Base de datos y capa de datos (Neon + Drizzle)                                                                      |
+| [EH-7](https://matiasvaldez33.atlassian.net/browse/EH-7)   | Frontend en Next.js (App Router)                                                                                    |
+| [EH-8](https://matiasvaldez33.atlassian.net/browse/EH-8)   | Corrección de errores detectados en la revisión del código                                                          |
+| [EH-9](https://matiasvaldez33.atlassian.net/browse/EH-9)   | Mejoras funcionales de la tienda                                                                                    |
+| [EH-10](https://matiasvaldez33.atlassian.net/browse/EH-10) | Calidad, tests, CI y documentación                                                                                  |
 
 ### Por dónde empezar
 
@@ -140,13 +140,13 @@ Las tareas sin bloqueos son **[EH-11](https://matiasvaldez33.atlassian.net/brows
 
 ### Etiquetas
 
-| Etiqueta | Significado |
-| --- | --- |
-| `migracion` | Parte del pasaje a Next.js + Neon + Vercel |
-| `bug` | Error detectado; siempre se entrega con un test de regresión |
-| `mejora` | Funcionalidad nueva |
-| `calidad` / `documentacion` | Herramientas, CI, tests y documentación |
-| `requiere-humano` | Necesita una acción de una persona (crear cuentas, cargar secretos); la IA solo guía y verifica |
+| Etiqueta                    | Significado                                                                                     |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `migracion`                 | Parte del pasaje a Next.js + Neon + Vercel                                                      |
+| `bug`                       | Error detectado; siempre se entrega con un test de regresión                                    |
+| `mejora`                    | Funcionalidad nueva                                                                             |
+| `calidad` / `documentacion` | Herramientas, CI, tests y documentación                                                         |
+| `requiere-humano`           | Necesita una acción de una persona (crear cuentas, cargar secretos); la IA solo guía y verifica |
 
 ### Convenciones para trabajar una tarea
 

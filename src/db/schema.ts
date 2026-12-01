@@ -25,9 +25,7 @@ export const products = pgTable(
     stock: integer("stock").notNull(),
     imageUrl: text("image_url").notNull(),
     category: categoryEnum("category").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     index("products_category_idx").on(t.category),
@@ -44,9 +42,7 @@ export const orders = pgTable("orders", {
   email: text("email").notNull(),
   totalCents: integer("total_cents").notNull(),
   status: text("status").notNull().default("pending"),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const orderItems = pgTable(
