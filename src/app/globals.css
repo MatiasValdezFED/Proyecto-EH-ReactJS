@@ -239,9 +239,18 @@ button:focus-visible {
   border-top-right-radius: 3rem !important;
 }
 
+/* Botón principal en el bordó de la marca, con texto blanco (contraste) en todos sus estados. */
 .btn-primary {
-  --bs-btn-color: #040404;
-  --bs-btn-bg: #72002eff !important;
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #72002e;
+  --bs-btn-border-color: #72002e;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #5a0024;
+  --bs-btn-hover-border-color: #5a0024;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #4a001e;
+  --bs-btn-active-border-color: #4a001e;
+  --bs-btn-focus-shadow-rgb: 114, 0, 46;
 }
 
 .productCard .btn {
