@@ -26,13 +26,9 @@ export type ProductView = {
 };
 
 /** Lista los productos ordenados por título; si se pasa `category`, solo los de esa categoría. */
-export async function getProducts(options?: {
-  category?: CategorySlug;
-}): Promise<ProductView[]> {
+export async function getProducts(options?: { category?: CategorySlug }): Promise<ProductView[]> {
   const query = db.select(productColumns).from(products);
-  const filtered = options?.category
-    ? query.where(eq(products.category, options.category))
-    : query;
+  const filtered = options?.category ? query.where(eq(products.category, options.category)) : query;
   return filtered.orderBy(asc(products.title));
 }
 
