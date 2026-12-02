@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./globals.css";
+import CartProvider from "@/components/cart/CartProvider";
 import NavBar from "@/components/layout/NavBar";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
 
@@ -17,8 +18,10 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body>
-        <NavBar />
-        {children}
+        <CartProvider>
+          <NavBar />
+          {children}
+        </CartProvider>
         <WhatsAppButton />
       </body>
     </html>
