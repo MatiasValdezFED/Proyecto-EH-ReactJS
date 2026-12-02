@@ -75,4 +75,30 @@ describe("AddToCart", () => {
       expect.any(String),
     );
   });
+
+  // Regresión de EH-29: no se debe anunciar "Producto añadido" si el carrito no cambió.
+  it("no muestra el toast de éxito si el carrito no cambió (added: 0)", async () => {
+    const user = userEvent.setup();
+    render(
+      <CartProvider>
+        <CartWidget />
+        <AddToCart product={product} />
+        <AddToCart product={product} />
+      </CartProvider>,
+    );
+
+    const [firstAdd, secondAdd] = screen.getAllByRole("button", { name: "Agregar al carrito" });
+    const [firstMore] = screen.getAllByRole("button", { name: "Agregar una unidad" });
+    await user.click(firstMore);
+    await user.click(firstMore);
+    await user.click(firstAdd); // lleva el carrito al máximo: único "Producto añadido" esperado
+    await user.click(secondAdd); // no cambia nada
+
+    expect(units()).toHaveTextContent("3");
+    const messages = vi.mocked(showToast).mock.calls.map(([message]) => message);
+    expect(messages).toEqual([
+      "Producto añadido",
+      "Solo hay 3 unidades disponibles; tu carrito ya tiene el máximo",
+    ]);
+  });
 });
