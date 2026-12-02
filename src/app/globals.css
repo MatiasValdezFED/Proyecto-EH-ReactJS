@@ -257,6 +257,88 @@ button:focus-visible {
   align-self: center;
 }
 
+/* Detalle de producto */
+
+.detailBack {
+  background: beige;
+  padding: 160px;
+}
+
+.detail {
+  display: flex;
+  flex-direction: row;
+  width: 45rem;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 70px;
+  border-radius: 40px !important;
+  box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
+}
+
+.bodyDetail {
+  display: block;
+  margin-left: 35px;
+}
+
+.cardImgDetail {
+  width: 63%;
+  height: 370px;
+  object-fit: cover;
+}
+
+.detailTitle {
+  font-size: 1.5rem;
+}
+
+.btnFinalizar {
+  margin-bottom: 20px;
+  margin-left: 10px;
+  border-radius: 9px;
+}
+
+/* ItemCount */
+
+.counterButton {
+  display: flex;
+  align-items: center;
+  padding-left: 35px;
+}
+
+.count {
+  margin-left: 25px;
+  margin-right: 25px;
+  font-weight: bold;
+}
+
+.plusLess {
+  width: 33px;
+  padding: 0.3em 0;
+  color: white;
+}
+.plusLess:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sinStock {
+  width: 100%;
+  margin: 0 0 10px;
+  text-align: center;
+  font-weight: bold;
+  color: #72002e;
+}
+
+.addButton {
+  margin: 25px;
+}
+.addButton button {
+  color: white;
+}
+.addButton button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Carrito */
 
 .tituloCarrito {
