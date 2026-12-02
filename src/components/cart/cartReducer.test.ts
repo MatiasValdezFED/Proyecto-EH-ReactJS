@@ -94,6 +94,29 @@ describe("cartReducer", () => {
   });
 });
 
+// Regresión de EH-29: antes, agregar un producto que ya estaba en el carrito se ignoraba.
+describe("agregar un producto que ya está en el carrito (EH-29)", () => {
+  const conStock10 = { ...lana, stock: 10 };
+  const cartWith = (quantity: number): CartState =>
+    cartReducer(initialCartState, { type: "ADD", item: conStock10, quantity });
+
+  it("2 + 3 con stock 10 suma 5", () => {
+    const state = cartReducer(cartWith(2), { type: "ADD", item: conStock10, quantity: 3 });
+    expect(selectQuantity(state, "lana")).toBe(5);
+  });
+
+  it("8 + 5 con stock 10 se recorta a 10", () => {
+    const state = cartReducer(cartWith(8), { type: "ADD", item: conStock10, quantity: 5 });
+    expect(selectQuantity(state, "lana")).toBe(10);
+  });
+
+  it("10 + 1 con stock 10 sigue en 10", () => {
+    const state = cartReducer(cartWith(10), { type: "ADD", item: conStock10, quantity: 1 });
+    expect(selectQuantity(state, "lana")).toBe(10);
+    expect(selectTotalUnits(state)).toBe(10);
+  });
+});
+
 describe("selectores del carrito", () => {
   it("devuelven 0 con el carrito vacío", () => {
     expect(selectTotalUnits(initialCartState)).toBe(0);

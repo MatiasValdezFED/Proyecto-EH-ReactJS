@@ -39,6 +39,21 @@ describe("useCart", () => {
     expect(second).toEqual({ added: 1, clamped: true, quantityInCart: 3 });
     expect(result.current.totalUnits).toBe(3);
   });
+
+  it("informa added: 0 cuando el carrito ya tiene el máximo (EH-29)", () => {
+    const { result } = renderHook(() => useCart(), { wrapper: CartProvider });
+
+    act(() => {
+      result.current.addItem(lana, 3);
+    });
+    let again;
+    act(() => {
+      again = result.current.addItem(lana, 1);
+    });
+
+    expect(again).toEqual({ added: 0, clamped: true, quantityInCart: 3 });
+    expect(result.current.totalUnits).toBe(3);
+  });
 });
 
 describe("carrito en la interfaz", () => {
