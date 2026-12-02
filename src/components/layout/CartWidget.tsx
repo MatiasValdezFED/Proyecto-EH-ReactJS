@@ -1,10 +1,10 @@
 "use client";
 
 import { FaCartShopping } from "react-icons/fa6";
+import { useCart } from "@/components/cart/CartProvider";
 
 export default function CartWidget() {
-  // TODO(EH-22): conectar al carrito
-  const unitCount = 0;
+  const { totalUnits: unitCount } = useCart();
 
   return (
     <div className="cart">

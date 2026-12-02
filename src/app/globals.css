@@ -256,3 +256,72 @@ button:focus-visible {
 .productCard .btn {
   align-self: center;
 }
+
+/* Carrito */
+
+.tituloCarrito {
+  margin: 0;
+  padding: 24px 0 0;
+  text-align: center;
+  font-size: 2em;
+}
+
+.articulosCarrito {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+  padding: 10px;
+  list-style: none;
+}
+
+.articuloCarrito {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-evenly;
+  align-items: center;
+  width: 50%;
+  margin-left: 25%;
+  padding: 0.5rem;
+  background-color: #72002e;
+  color: white;
+  border-radius: 1rem;
+}
+
+.articuloCarrito p {
+  margin: 0;
+}
+
+.artTitulo {
+  width: 200px;
+  margin: 0;
+}
+
+.carritoImagen {
+  width: 75px;
+  height: 75px;
+  object-fit: cover;
+  border-radius: 1rem;
+}
+
+.cartActions {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+}
+
+/* Botones de acción del carrito: sirven tanto para <button> como para <Link>. */
+.carritoFinalizar {
+  display: inline-block;
+  margin-bottom: 20px;
+  padding: 0.6em 1.2em;
+  border-radius: 9px !important;
+  background-color: #72002e;
+  color: white !important;
+  font-weight: bold;
+}
+.carritoFinalizar:hover {
+  background-color: #5a0024;
+}
