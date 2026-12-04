@@ -156,7 +156,7 @@ Las tareas sin bloqueos son **[EH-11](https://matiasvaldez33.atlassian.net/brows
 ### Convenciones para trabajar una tarea
 
 - **Rama:** `EH-<número>-descripcion-corta`, creada desde `main`. Ejemplo: `EH-11-init-nextjs`.
-- **Commits:** empiezan con la clave del ticket. Ejemplo: `EH-11: inicializa el proyecto Next.js`.
+- **Commits:** empiezan con la clave del ticket y siguen con un verbo en presente. Ejemplo: `EH-11 Inicializa el proyecto Next.js`.
 - **Pull request:** título `EH-<número>: ...` y, en la descripción, los criterios de aceptación del ticket marcados.
 - **Antes de cerrar una tarea:** que pasen lint, typecheck, tests y build (los comandos se definen en EH-13 y EH-14).
 
