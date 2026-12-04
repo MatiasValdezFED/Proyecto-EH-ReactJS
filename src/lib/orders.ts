@@ -57,3 +57,17 @@ export function buildOrder(
 
   return { ok: true, lines, totalCents };
 }
+
+/** Resumen de una orden ya creada, listo para mostrar y para armar el mensaje de WhatsApp. */
+export type OrderSummary = {
+  id: string;
+  /** Nombre y apellido juntos; vacío si el cliente no los completó. */
+  customerName: string;
+  items: { title: string; quantity: number; subtotalCents: number }[];
+  totalCents: number;
+};
+
+/** Número de orden que se muestra al cliente: los primeros 8 caracteres del id. */
+export function orderNumber(orderId: string): string {
+  return orderId.slice(0, 8);
+}
