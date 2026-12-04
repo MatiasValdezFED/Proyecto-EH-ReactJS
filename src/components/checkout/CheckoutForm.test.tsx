@@ -143,7 +143,9 @@ describe("CheckoutForm", () => {
     expect(push).not.toHaveBeenCalled();
     expect(screen.getByLabelText("Unidades en el carrito")).toHaveTextContent("2");
     expect(screen.queryByText(/Gracias/)).not.toBeInTheDocument();
-    expect(submit()).toBeEnabled();
+    // El botón se rehabilita cuando termina la transición, un render después del mensaje de error:
+    // leerlo al instante falla de vez en cuando en un runner lento (CI).
+    await waitFor(() => expect(submit()).toBeEnabled());
   });
 
   it("muestra los errores por campo que devuelve el servidor", async () => {

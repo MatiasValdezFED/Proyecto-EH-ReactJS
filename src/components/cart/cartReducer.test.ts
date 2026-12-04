@@ -117,6 +117,78 @@ describe("agregar un producto que ya está en el carrito (EH-29)", () => {
   });
 });
 
+describe("SET_QUANTITY (EH-34)", () => {
+  const withLana = (quantity: number): CartState =>
+    cartReducer(initialCartState, { type: "ADD", item: lana, quantity });
+
+  it("fija la cantidad dentro del rango", () => {
+    const state = cartReducer(withLana(1), {
+      type: "SET_QUANTITY",
+      productId: "lana",
+      quantity: 4,
+    });
+    expect(selectQuantity(state, "lana")).toBe(4);
+    const down = cartReducer(state, { type: "SET_QUANTITY", productId: "lana", quantity: 2 });
+    expect(selectQuantity(down, "lana")).toBe(2);
+  });
+
+  it("recorta al stock cuando la cantidad lo supera", () => {
+    const state = cartReducer(withLana(1), {
+      type: "SET_QUANTITY",
+      productId: "lana",
+      quantity: 99,
+    });
+    expect(selectQuantity(state, "lana")).toBe(5);
+  });
+
+  it("con 0 o menos elimina el producto y conserva los demás", () => {
+    let state = cartReducer(withLana(2), { type: "ADD", item: aguja, quantity: 1 });
+    state = cartReducer(state, { type: "SET_QUANTITY", productId: "lana", quantity: 0 });
+    expect(state.items.map((item) => item.productId)).toEqual(["aguja"]);
+
+    state = cartReducer(state, { type: "SET_QUANTITY", productId: "aguja", quantity: -3 });
+    expect(state.items).toEqual([]);
+  });
+
+  it("no toca el precio ni el stock del producto", () => {
+    const state = cartReducer(withLana(1), {
+      type: "SET_QUANTITY",
+      productId: "lana",
+      quantity: 3,
+    });
+    expect(state.items).toEqual([{ ...lana, quantity: 3 }]);
+  });
+
+  it("ignora un producto que no está y cantidades que no son enteros", () => {
+    const state = withLana(2);
+    expect(cartReducer(state, { type: "SET_QUANTITY", productId: "otro", quantity: 3 })).toBe(
+      state,
+    );
+    expect(cartReducer(state, { type: "SET_QUANTITY", productId: "lana", quantity: 1.5 })).toBe(
+      state,
+    );
+    expect(cartReducer(state, { type: "SET_QUANTITY", productId: "lana", quantity: NaN })).toBe(
+      state,
+    );
+  });
+
+  it("devuelve el mismo estado si la cantidad no cambia", () => {
+    const state = withLana(2);
+    expect(cartReducer(state, { type: "SET_QUANTITY", productId: "lana", quantity: 2 })).toBe(
+      state,
+    );
+  });
+
+  it("conserva el flag hydrated", () => {
+    const hydrated = cartReducer(initialCartState, {
+      type: "HYDRATE",
+      items: [{ ...lana, quantity: 1 }],
+    });
+    const state = cartReducer(hydrated, { type: "SET_QUANTITY", productId: "lana", quantity: 3 });
+    expect(state.hydrated).toBe(true);
+  });
+});
+
 describe("HYDRATE (EH-28)", () => {
   it("reemplaza el carrito por el guardado y lo marca como hidratado", () => {
     const state = cartReducer(initialCartState, {

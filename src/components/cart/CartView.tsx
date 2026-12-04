@@ -3,11 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FaRegTrashCan } from "react-icons/fa6";
+import QuantityStepper from "@/components/products/QuantityStepper";
 import { formatPrice } from "@/lib/format";
 import { useCart } from "./CartProvider";
 
 export default function CartView() {
-  const { items, hydrated, totalCents, removeItem, clearCart } = useCart();
+  const { items, hydrated, totalCents, removeItem, setQuantity, clearCart } = useCart();
 
   // Mientras se lee el carrito guardado no se muestra ni "vacío" ni los productos.
   if (!hydrated) return null;
@@ -38,7 +39,13 @@ export default function CartView() {
               height={75}
             />
             <h3 className="artTitulo">{item.title}</h3>
-            <p>Cantidad: {item.quantity}</p>
+            <QuantityStepper
+              value={item.quantity}
+              max={item.stock}
+              onChange={(quantity) => setQuantity(item.productId, quantity)}
+              decreaseLabel={`Restar una unidad de ${item.title}`}
+              increaseLabel={`Sumar una unidad de ${item.title}`}
+            />
             <p>Precio por unidad: {formatPrice(item.priceCents)}</p>
             <p>Subtotal: {formatPrice(item.priceCents * item.quantity)}</p>
             <button
