@@ -1,0 +1,190 @@
+import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useEffect } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createOrder, type CreateOrderResult } from "@/app/checkout/actions";
+import CartProvider, { useCart } from "@/components/cart/CartProvider";
+import CartWidget from "@/components/layout/CartWidget";
+import CheckoutForm from "./CheckoutForm";
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("@/lib/toast", () => ({ showToast: vi.fn() }));
+// La Server Action toca la base de datos: acá se reemplaza por un doble controlable.
+vi.mock("@/app/checkout/actions", () => ({ createOrder: vi.fn() }));
+
+const lana = {
+  productId: "lana",
+  title: "Lana fina 2-7",
+  priceCents: 120000,
+  imageUrl: "/images/logo.jpg",
+  stock: 5,
+};
+
+function SeedCart({ quantity }: { quantity: number }) {
+  const { addItem } = useCart();
+  useEffect(() => {
+    addItem(lana, quantity);
+    // Se carga una sola vez al montar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}
+
+function renderCheckout(quantity = 2) {
+  const user = userEvent.setup();
+  render(
+    <CartProvider>
+      {quantity > 0 && <SeedCart quantity={quantity} />}
+      <CartWidget />
+      <CheckoutForm />
+    </CartProvider>,
+  );
+  return user;
+}
+
+async function fillValid(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByLabelText("Teléfono *"), "1122334455");
+  await user.type(screen.getByLabelText("Email *"), "ana@example.com");
+  await user.type(screen.getByLabelText("Repetí tu email *"), "ana@example.com");
+}
+
+const submit = () => screen.getByRole("button", { name: /Enviar información|Enviando/ });
+
+describe("CheckoutForm", () => {
+  beforeEach(() => {
+    push.mockReset();
+    vi.mocked(createOrder).mockReset();
+  });
+
+  it("con el carrito vacío muestra el aviso y un link al catálogo, sin formulario", () => {
+    renderCheckout(0);
+
+    expect(screen.getByText("Tu carrito está vacío")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ver productos" })).toHaveAttribute("href", "/");
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  });
+
+  it("muestra el resumen con productos, cantidades y total", () => {
+    renderCheckout(2);
+
+    expect(screen.getByText("Lana fina 2-7")).toBeInTheDocument();
+    expect(screen.getByText("Cantidad: 2")).toBeInTheDocument();
+    expect(screen.getByText(/Total:/)).toHaveTextContent("2.400,00");
+  });
+
+  it("el teléfono descarta los caracteres que no son dígitos", async () => {
+    const user = renderCheckout();
+
+    await user.type(screen.getByLabelText("Teléfono *"), "11-2233 abc 4455");
+
+    expect(screen.getByLabelText("Teléfono *")).toHaveValue("1122334455");
+  });
+
+  it("muestra el error debajo de cada campo inválido y no envía", async () => {
+    const user = renderCheckout();
+
+    await user.type(screen.getByLabelText("Email *"), "no-es-un-mail");
+    await user.type(screen.getByLabelText("Repetí tu email *"), "otro@example.com");
+    await user.click(submit());
+
+    const phone = screen.getByLabelText("Teléfono *");
+    const email = screen.getByLabelText("Email *");
+    expect(phone).toHaveAttribute("aria-invalid", "true");
+    expect(phone).toHaveAccessibleDescription("El teléfono debe tener entre 8 y 15 dígitos.");
+    expect(email).toHaveAccessibleDescription("El correo electrónico no es válido.");
+    expect(screen.getByLabelText("Repetí tu email *")).toHaveAccessibleDescription(
+      "Los correos electrónicos no coinciden.",
+    );
+    expect(createOrder).not.toHaveBeenCalled();
+  });
+
+  it("envía solo productId y quantity por ítem, sin precios", async () => {
+    vi.mocked(createOrder).mockResolvedValue({ ok: true, orderId: "orden-1" });
+    const user = renderCheckout(2);
+
+    await fillValid(user);
+    await user.click(submit());
+
+    await waitFor(() => expect(createOrder).toHaveBeenCalledOnce());
+    expect(createOrder).toHaveBeenCalledWith(
+      expect.objectContaining({
+        phone: "1122334455",
+        email: "ana@example.com",
+        items: [{ productId: "lana", quantity: 2 }],
+      }),
+    );
+  });
+
+  it("si la orden sale bien vacía el carrito y navega a la página de éxito", async () => {
+    vi.mocked(createOrder).mockResolvedValue({ ok: true, orderId: "orden-1" });
+    const user = renderCheckout();
+
+    await fillValid(user);
+    expect(screen.getByLabelText("Unidades en el carrito")).toHaveTextContent("2");
+    await user.click(submit());
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/checkout/success?order=orden-1"));
+    expect(screen.getByLabelText("Unidades en el carrito")).not.toHaveTextContent("2");
+  });
+
+  it("si la acción falla muestra el mensaje, no vacía el carrito y no navega", async () => {
+    vi.mocked(createOrder).mockResolvedValue({
+      ok: false,
+      message: 'No hay stock suficiente de "Lana fina 2-7". Quedan 1 unidades.',
+    });
+    const user = renderCheckout();
+
+    await fillValid(user);
+    await user.click(submit());
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("No hay stock suficiente");
+    expect(push).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Unidades en el carrito")).toHaveTextContent("2");
+    expect(screen.queryByText(/Gracias/)).not.toBeInTheDocument();
+    expect(submit()).toBeEnabled();
+  });
+
+  it("muestra los errores por campo que devuelve el servidor", async () => {
+    vi.mocked(createOrder).mockResolvedValue({
+      ok: false,
+      message: "Revisá los datos del formulario.",
+      fieldErrors: { phone: ["Teléfono rechazado por el servidor."] },
+    });
+    const user = renderCheckout();
+
+    await fillValid(user);
+    await user.click(submit());
+
+    expect(await screen.findByText("Teléfono rechazado por el servidor.")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Revisá los datos del formulario.");
+  });
+
+  it("si la acción lanza un error inesperado muestra un mensaje genérico y no vacía el carrito", async () => {
+    vi.mocked(createOrder).mockRejectedValue(new Error("boom"));
+    const user = renderCheckout();
+
+    await fillValid(user);
+    await user.click(submit());
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos procesar tu pedido");
+    expect(screen.getByLabelText("Unidades en el carrito")).toHaveTextContent("2");
+  });
+
+  it('deshabilita el botón y muestra "Enviando..." mientras está pendiente; un doble clic crea una sola orden', async () => {
+    let resolve!: (result: CreateOrderResult) => void;
+    vi.mocked(createOrder).mockReturnValue(new Promise((r) => (resolve = r)));
+    const user = renderCheckout();
+
+    await fillValid(user);
+    await user.dblClick(submit());
+
+    expect(submit()).toBeDisabled();
+    expect(submit()).toHaveTextContent("Enviando...");
+    expect(createOrder).toHaveBeenCalledOnce();
+
+    await act(async () => resolve({ ok: true, orderId: "orden-1" }));
+    await waitFor(() => expect(push).toHaveBeenCalledOnce());
+    expect(createOrder).toHaveBeenCalledOnce();
+  });
+});

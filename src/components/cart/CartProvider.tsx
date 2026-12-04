@@ -27,6 +27,8 @@ type CartContextValue = {
   addItem: (item: Omit<CartItem, "quantity">, quantity: number) => AddItemResult;
   removeItem: (productId: string) => void;
   clearCart: () => void;
+  /** Vacía el carrito sin avisar: para después de una compra, donde el aviso sería confuso. */
+  resetCart: () => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -55,6 +57,10 @@ export default function CartProvider({ children }: { children: React.ReactNode }
     showToast("Carrito Vaciado", "linear-gradient(to right, red, red)");
   }, []);
 
+  const resetCart = useCallback(() => {
+    dispatch({ type: "CLEAR" });
+  }, []);
+
   const value = useMemo<CartContextValue>(
     () => ({
       items: state.items,
@@ -63,8 +69,9 @@ export default function CartProvider({ children }: { children: React.ReactNode }
       addItem,
       removeItem,
       clearCart,
+      resetCart,
     }),
-    [state, addItem, removeItem, clearCart],
+    [state, addItem, removeItem, clearCart, resetCart],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

@@ -407,3 +407,51 @@ button:focus-visible {
 .carritoFinalizar:hover {
   background-color: #5a0024;
 }
+
+/* Checkout */
+
+.checkout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.checkoutForm,
+.checkoutSummary {
+  flex: 1 1 320px;
+  max-width: 560px;
+}
+
+.checkoutField {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1rem;
+}
+
+.checkoutField input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #72002e;
+  border-radius: 0.5rem;
+}
+
+.checkoutField input[aria-invalid="true"] {
+  border-color: #b00020;
+}
+
+.checkoutError {
+  margin: 0.25rem 0 0;
+  color: #b00020;
+  font-size: 0.9em;
+}
+
+.checkoutSummary .articuloCarrito {
+  width: 100%;
+  margin-left: 0;
+}
+
+.checkoutSuccess {
+  padding: 2rem 1rem;
+  text-align: center;
+}
