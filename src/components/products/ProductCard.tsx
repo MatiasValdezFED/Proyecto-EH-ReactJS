@@ -1,13 +1,13 @@
-import Image from "next/image";
 import Link from "next/link";
 import { formatPrice } from "@/lib/format";
 import type { ProductView } from "@/lib/products";
+import ProductImage from "./ProductImage";
 
 export default function ProductCard({ product }: { product: ProductView }) {
   return (
     <div className="card productCard">
       <div className="card-body">
-        <Image
+        <ProductImage
           className="cardImg"
           src={product.imageUrl}
           alt={product.title}

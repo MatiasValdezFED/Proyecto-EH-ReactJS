@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 300" role="img" aria-label="Elásticos">
+  <rect width="288" height="300" fill="#f6e9ee"/>
+  <g stroke="#72002e" stroke-width="3">
+    <rect x="40" y="96" width="208" height="30" rx="4" fill="#a8325f"/>
+    <rect x="40" y="144" width="208" height="30" rx="4" fill="#c75b86"/>
+    <rect x="40" y="192" width="208" height="30" rx="4" fill="#d9a6b8"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round">
+    <path d="M56 111q10-8 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0"/>
+    <path d="M56 159q10-8 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0"/>
+    <path d="M56 207q10-8 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#72002e" stroke-opacity=".5"/>
+  </g>
+</svg>

@@ -114,7 +114,7 @@ Los productos que vivían en Firestore se exportaron una única vez a [`src/db/s
 
 En PowerShell: `$env:DATABASE_URL="<connection string de producción>"; npm run db:seed`. Las variables ya definidas en el entorno tienen prioridad sobre `.env.local`. No escribir connection strings reales en el repositorio.
 
-Las imágenes de los productos están en `firebasestorage.googleapis.com`; al portar el catálogo hay que habilitar ese dominio en `images.remotePatterns` de `next/image`.
+Las imágenes originales de Firebase Storage ya no están disponibles (el bucket devuelve HTTP 402). Cada producto usa una ilustración por categoría de `public/images/products/<categoría>.svg`, y `ProductCard` muestra `fallback.svg` si una imagen no carga. Si se cambian las rutas en `products.json`, hay que volver a correr el seed.
 
 ## Gestión del proyecto en Jira
 

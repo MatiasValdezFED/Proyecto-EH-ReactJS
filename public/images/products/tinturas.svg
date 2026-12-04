@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 300" role="img" aria-label="Tinturas">
+  <rect width="288" height="300" fill="#f6e9ee"/>
+  <g stroke="#72002e" stroke-width="3" stroke-linejoin="round">
+    <rect x="116" y="56" width="56" height="30" rx="4" fill="#72002e"/>
+    <path d="M122 86h44v22c24 10 40 30 40 56v70a12 12 0 0 1-12 12H94a12 12 0 0 1-12-12v-70c0-26 16-46 40-56z" fill="#d9a6b8"/>
+    <path d="M82 178h124v56a12 12 0 0 1-12 12H94a12 12 0 0 1-12-12z" fill="#a8325f"/>
+  </g>
+  <path d="M82 178q31-14 62 0t62 0" fill="none" stroke="#72002e" stroke-width="3"/>
+  <circle cx="122" cy="212" r="6" fill="#fff" fill-opacity=".5"/>
+  <circle cx="160" cy="226" r="4" fill="#fff" fill-opacity=".5"/>
+</svg>

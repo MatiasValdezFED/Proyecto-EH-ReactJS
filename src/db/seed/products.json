@@ -5,7 +5,7 @@
     "description": "Totora x kg",
     "priceCents": 80000,
     "stock": 3,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Totoras.jpg?alt=media&token=e1949047-70de-47a3-8b0f-7fbf113c5f06",
+    "imageUrl": "/images/products/tejidos.svg",
     "category": "tejidos"
   },
   {
@@ -14,7 +14,7 @@
     "description": "Hilo de coser",
     "priceCents": 40000,
     "stock": 0,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Hilo%20de%20coser.jpg?alt=media&token=ffc448d4-3d05-4c21-9856-0787a79994ad",
+    "imageUrl": "/images/products/hilos.svg",
     "category": "hilos"
   },
   {
@@ -23,7 +23,7 @@
     "description": "Avíos",
     "priceCents": 35000,
     "stock": 150,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Av%C3%ADos.jpg?alt=media&token=da8e5448-bc2b-4a36-9242-3b0649353f9f",
+    "imageUrl": "/images/products/lenceria.svg",
     "category": "lenceria"
   },
   {
@@ -32,7 +32,7 @@
     "description": "Cierre antidesgaste resitente",
     "priceCents": 32000,
     "stock": 25,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Cierres%20reforzados.jpg?alt=media&token=4aa2e942-c883-4b7d-8fba-5be05893f244",
+    "imageUrl": "/images/products/cierres.svg",
     "category": "cierres"
   },
   {
@@ -41,7 +41,7 @@
     "description": "Hilo reforzado con cera",
     "priceCents": 38000,
     "stock": 10,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Hilo%20Encerado.jpg?alt=media&token=6580b130-4c35-40d3-866c-130a6dab435c",
+    "imageUrl": "/images/products/hilos.svg",
     "category": "hilos"
   },
   {
@@ -50,7 +50,7 @@
     "description": "Lana semigorda 4-7",
     "priceCents": 150000,
     "stock": 25,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Lana%20semigorda%204-7.jpg?alt=media&token=54a64b60-9d0a-42b5-a6c8-b90e475ca34c",
+    "imageUrl": "/images/products/lanas.svg",
     "category": "lanas"
   },
   {
@@ -59,7 +59,7 @@
     "description": "Lana fina 2-7",
     "priceCents": 120000,
     "stock": 25,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Lana%20fina%202-7.jpg?alt=media&token=07e89cbe-531b-4620-b1c1-4012c663031e",
+    "imageUrl": "/images/products/lanas.svg",
     "category": "lanas"
   },
   {
@@ -68,7 +68,7 @@
     "description": "Aguja Crochet",
     "priceCents": 60000,
     "stock": 15,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Aguja%20Crochet.jpg?alt=media&token=313033c0-d5f1-46f5-ab59-2724990d089a",
+    "imageUrl": "/images/products/tejidos.svg",
     "category": "tejidos"
   },
   {
@@ -77,7 +77,7 @@
     "description": "Anilina",
     "priceCents": 75000,
     "stock": 20,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Anilina.jpg?alt=media&token=1c9e153a-f6e5-4f3c-b7d5-8b6511b582d2",
+    "imageUrl": "/images/products/tinturas.svg",
     "category": "tinturas"
   },
   {
@@ -86,7 +86,7 @@
     "description": "Elástico para boxer",
     "priceCents": 70000,
     "stock": 15,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/El%C3%A1stico%20para%20boxer.jpg?alt=media&token=a82e6e4f-391a-4850-b963-2891199c6ce1",
+    "imageUrl": "/images/products/elasticos.svg",
     "category": "elasticos"
   },
   {
@@ -95,7 +95,7 @@
     "description": "Hilo en hebras",
     "priceCents": 45000,
     "stock": 10,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Hilo%20en%20hebras.jpg?alt=media&token=d64b87f3-6128-419f-8987-8b297d3d6474",
+    "imageUrl": "/images/products/hilos.svg",
     "category": "hilos"
   },
   {
@@ -104,7 +104,7 @@
     "description": "Cierres",
     "priceCents": 50000,
     "stock": 60,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/entre-hilos-ecommerce.appspot.com/o/Cierres.jpg?alt=media&token=8b86db36-3398-4b58-85d4-9db0f8ee35db",
+    "imageUrl": "/images/products/cierres.svg",
     "category": "cierres"
   }
 ]

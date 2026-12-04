@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 300" role="img" aria-label="Imagen no disponible">
+  <rect width="288" height="300" fill="#f6e9ee"/>
+  <circle cx="144" cy="150" r="56" fill="none" stroke="#72002e" stroke-opacity=".6" stroke-width="3"/>
+  <path d="M112 150c14-22 50-22 64 0M112 150c14 22 50 22 64 0" fill="none" stroke="#72002e" stroke-opacity=".6" stroke-width="3"/>
+  <path d="M144 94v112" fill="none" stroke="#72002e" stroke-opacity=".6" stroke-width="3" stroke-dasharray="4 6"/>
+</svg>

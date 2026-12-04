@@ -1,0 +1,30 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+
+/** Imagen local que se muestra cuando la foto de un producto no carga. */
+export const FALLBACK_IMAGE = "/images/products/fallback.svg";
+
+type ProductImageProps = {
+  src: string;
+  alt: string;
+  className?: string;
+  width: number;
+  height: number;
+  sizes?: string;
+};
+
+export default function ProductImage({ src, alt, ...props }: ProductImageProps) {
+  // Guarda el `src` que falló (no un booleano) para que cambiar de producto reintente la carga.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  return (
+    <Image
+      {...props}
+      alt={alt}
+      src={failedSrc === src ? FALLBACK_IMAGE : src}
+      onError={() => setFailedSrc(src)}
+    />
+  );
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 300" role="img" aria-label="Hilos">
+  <rect width="288" height="300" fill="#f6e9ee"/>
+  <g stroke="#72002e" stroke-width="3" stroke-linecap="round">
+    <rect x="74" y="80" width="140" height="22" rx="4" fill="#d9a6b8"/>
+    <rect x="74" y="198" width="140" height="22" rx="4" fill="#d9a6b8"/>
+    <rect x="84" y="102" width="120" height="96" fill="#a8325f"/>
+    <path d="M84 118h120M84 134h120M84 150h120M84 166h120M84 182h120" fill="none" stroke="#72002e" stroke-opacity=".45"/>
+    <path d="M204 150c28 0 38 40 58 56" fill="none" stroke="#a8325f" stroke-width="4"/>
+  </g>
+</svg>
