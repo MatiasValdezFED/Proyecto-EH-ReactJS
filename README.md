@@ -1,8 +1,8 @@
 # Entre Hilos · Ecommerce en React JS
 
-Tienda online para **Entre Hilos**, una mercería familiar. Permite recorrer el catálogo por categoría, ver el detalle de cada producto, armar un carrito y enviar la orden de compra, que queda guardada en Firebase.
+Tienda online para **Entre Hilos**, una mercería familiar. Permite recorrer el catálogo por categoría, ver el detalle de cada producto, armar un carrito y enviar la orden de compra, que queda guardada en una base de datos Postgres (Neon).
 
-> **Estado:** hay una migración planificada a **Next.js + Postgres (Neon) + Vercel**. Este README describe la versión actual (Vite + Firebase). El plan completo y su avance están en Jira (ver [Gestión del proyecto](#gestión-del-proyecto-en-jira)).
+> **Estado:** la app ya corre sobre **Next.js + Postgres (Neon) + Vercel**; el código original (Vite + Firebase) se eliminó. El plan completo y las tareas pendientes están en Jira (ver [Gestión del proyecto](#gestión-del-proyecto-en-jira)).
 
 ## Demo
 
@@ -16,11 +16,11 @@ La motivación principal de este trabajo fue crear una tienda ecommerce para el 
 
 ## Funcionalidades
 
-- **Catálogo** con todos los productos y filtro por categoría: Hilos, Tejidos, Cierres, Elásticos y Lanas.
+- **Catálogo** con todos los productos y filtro por categoría: Hilos, Tejidos, Cierres, Elásticos, Lanas, Lencería y Tinturas.
 - **Detalle de producto** con descripción, stock y precio, y un contador para elegir la cantidad sin superar el stock.
 - **Botón "Seguir comprando"** en el detalle, después de agregar un producto, para seguir navegando sin pasar por el carrito.
 - **Carrito** con subtotal por producto, precio total, eliminación de productos y opción de vaciarlo. El ícono de la barra de navegación muestra la cantidad de unidades.
-- **Checkout** con validación de campos obligatorios (teléfono y email), formato de email y confirmación del email. Al enviar, la orden se guarda en Firestore y se muestra su número.
+- **Checkout** con validación de campos obligatorios (teléfono y email), formato de email y confirmación del email. Al enviar, la orden se guarda en la base de datos y se muestra su número.
 - **Botón flotante de WhatsApp** para contactar al local.
 - **Alertas** (Toastify) al agregar, borrar, vaciar o enviar el carrito, y un indicador de carga mientras se traen los productos.
 
@@ -28,82 +28,87 @@ Algunas lógicas de validación del checkout y el Loading fueron investigadas po
 
 ## Tecnologías
 
-| Uso                           | Herramienta                                                                                      |
-| ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| Interfaz                      | [React 18](https://react.dev/)                                                                   |
-| Entorno de desarrollo y build | [Vite 4](https://vitejs.dev/)                                                                    |
-| Navegación                    | [React Router 6](https://reactrouter.com/)                                                       |
-| Estilos y componentes         | [Bootstrap 5](https://getbootstrap.com/) y [React-Bootstrap](https://react-bootstrap.github.io/) |
-| Base de datos                 | [Firebase / Cloud Firestore](https://firebase.google.com/docs/firestore)                         |
-| Alertas                       | [Toastify](https://apvarun.github.io/toastify-js/)                                               |
-| Íconos                        | [React-Icons](https://react-icons.github.io/react-icons/)                                        |
+| Uso                   | Herramienta                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------ |
+| Framework             | [Next.js 16](https://nextjs.org/) (App Router) y [React 19](https://react.dev/)                  |
+| Lenguaje              | [TypeScript](https://www.typescriptlang.org/)                                                    |
+| Estilos y componentes | [Bootstrap 5](https://getbootstrap.com/) y [React-Bootstrap](https://react-bootstrap.github.io/) |
+| Base de datos         | [Postgres en Neon](https://neon.tech/) con [Drizzle ORM](https://orm.drizzle.team/)              |
+| Validación            | [Zod](https://zod.dev/)                                                                          |
+| Alertas               | [Toastify](https://apvarun.github.io/toastify-js/)                                               |
+| Íconos                | [React-Icons](https://react-icons.github.io/react-icons/)                                        |
+| Tests                 | [Vitest](https://vitest.dev/) y [Testing Library](https://testing-library.com/)                  |
+| Publicación           | [Vercel](https://vercel.com/)                                                                    |
 
 ## Cómo correrlo localmente
 
-Requisitos: [Node.js](https://nodejs.org/) 18 o superior y npm.
+Requisitos: [Node.js](https://nodejs.org/) 20 o superior, npm y una base Postgres en [Neon](https://neon.tech/).
 
 ```bash
 git clone https://github.com/MatiasValdezFED/Proyecto-EH-ReactJS.git
 cd Proyecto-EH-ReactJS
 npm install
+cp .env.example .env.local   # y completar DATABASE_URL con tu connection string de Neon
+npm run db:migrate           # crea las tablas
+npm run db:seed              # carga los productos
 npm run dev
 ```
 
-Después abrí http://localhost:5173/ en el navegador.
+Después abrí http://localhost:3000/ en el navegador.
 
 ### Scripts
 
-| Comando           | Qué hace                                                  |
-| ----------------- | --------------------------------------------------------- |
-| `npm run dev`     | Levanta el servidor de desarrollo con recarga automática. |
-| `npm run build`   | Genera la versión de producción en la carpeta `dist/`.    |
-| `npm run preview` | Sirve localmente la versión generada por `build`.         |
-| `npm run lint`    | Revisa el código con ESLint.                              |
+| Comando               | Qué hace                                                        |
+| --------------------- | --------------------------------------------------------------- |
+| `npm run dev`         | Levanta el servidor de desarrollo con recarga automática.       |
+| `npm run build`       | Genera la versión de producción.                                |
+| `npm run start`       | Sirve la versión generada por `build`.                          |
+| `npm run lint`        | Revisa el código con ESLint.                                    |
+| `npm run typecheck`   | Revisa los tipos con TypeScript.                                |
+| `npm run format`      | Da formato al código con Prettier (`format:check` solo revisa). |
+| `npm test`            | Corre los tests con Vitest (`test:watch` queda escuchando).     |
+| `npm run db:generate` | Genera una migración de Drizzle a partir de `src/db/schema.ts`. |
+| `npm run db:migrate`  | Aplica las migraciones de `drizzle/` a la base.                 |
+| `npm run db:studio`   | Abre Drizzle Studio para mirar la base.                         |
+| `npm run db:seed`     | Carga los productos de `src/db/seed/products.json`.             |
 
 ## Estructura del proyecto
 
 ```
 src/
-├── main.jsx                      # Punto de entrada: inicializa Firebase y monta la app
-├── App.jsx                       # Rutas de la aplicación
-├── index.css                     # Estilos propios
-├── assets/images/                # Logo y video de fondo
-├── context/
-│   └── ShoppingCartContext.jsx   # Estado global del carrito
-└── components/
-    ├── NavBar.jsx                # Barra de navegación, categorías y botón de WhatsApp
-    ├── CartWidget.jsx            # Ícono del carrito con contador
-    ├── ItemListContainer.jsx     # Trae los productos de Firestore (todos o por categoría)
-    ├── ItemList.jsx              # Grilla de productos
-    ├── Item.jsx                  # Tarjeta de un producto
-    ├── ItemDetailConteiner.jsx   # Trae un producto por id
-    ├── ItemDetail.jsx            # Vista de detalle
-    ├── ItemCount.jsx             # Contador de cantidad
-    ├── Cart.jsx                  # Carrito
-    ├── Checkout.jsx              # Formulario y envío de la orden
-    └── Loading.jsx               # Indicador de carga
+├── app/            # Rutas (App Router), layout raíz y estilos globales
+├── components/     # Componentes: layout, productos, carrito y checkout
+├── db/             # Esquema de Drizzle, conexión y seed de productos
+└── lib/            # Consultas, validación, formato y utilidades
+drizzle/            # Migraciones SQL
+scripts/            # Seed de la base (db:seed)
+public/             # Logo, video de fondo e imágenes de productos
 ```
 
 ### Rutas
 
-| Ruta                  | Pantalla                        |
-| --------------------- | ------------------------------- |
-| `/`                   | Catálogo completo               |
-| `/category/:category` | Catálogo filtrado por categoría |
-| `/item/:id`           | Detalle de un producto          |
-| `/cart`               | Carrito                         |
-| `/checkout`           | Finalizar compra                |
+| Ruta                   | Pantalla                            |
+| ---------------------- | ----------------------------------- |
+| `/`                    | Catálogo completo                   |
+| `/category/[category]` | Catálogo filtrado por categoría     |
+| `/item/[id]`           | Detalle de un producto              |
+| `/cart`                | Carrito                             |
+| `/checkout`            | Finalizar compra                    |
+| `/checkout/success`    | Confirmación con el número de orden |
 
-## Datos en Firebase
+## Base de datos
 
-La configuración del proyecto de Firebase está en `src/main.jsx`. La app usa dos colecciones de Firestore:
+La base es Postgres en Neon y el esquema está en [`src/db/schema.ts`](src/db/schema.ts):
 
-- **`productos`**: cada documento tiene `title`, `description`, `price`, `stock`, `imagen` (URL de la imagen) y `category` (una de las categorías de la barra de navegación, escrita igual).
-- **`ordenes`**: se crea un documento por cada compra con `apellido`, `name`, `phone`, `email`, `Carrito` (los productos con su cantidad), `Total` y `Fecha`.
+- **`products`**: `id`, `title`, `description`, `price_cents`, `stock`, `image_url`, `category` y `created_at`. Los precios se guardan en centavos.
+- **`orders`**: una fila por compra, con los datos del comprador, el total en centavos y el estado.
+- **`order_items`**: los productos de cada orden, con el título y el precio unitario al momento de comprar y la cantidad.
+
+Al enviar el checkout, la Server Action `createOrder` valida los datos con Zod y, en una transacción, guarda la orden y descuenta el stock.
 
 ## Seed de productos (Neon)
 
-Los productos que vivían en Firestore se exportaron una única vez a [`src/db/seed/products.json`](src/db/seed/products.json) (con `scripts/export-firestore.ts`, que ya no hace falta correr: el SDK `firebase` no es dependencia del proyecto). Ese JSON es la fuente del seed y conserva los ids originales, para no romper las URLs `/item/<id>`. La colección `ordenes` no se migró (eran pedidos de prueba).
+Los productos que vivían en Firestore se exportaron una única vez a [`src/db/seed/products.json`](src/db/seed/products.json) (el script de exportación se eliminó junto con el código de Firebase). Ese JSON es la fuente del seed y conserva los ids originales, para no romper las URLs `/item/<id>`. La colección `ordenes` no se migró (eran pedidos de prueba).
 
 `npm run db:seed` valida el JSON con Zod y hace upsert por `id`, así que se puede correr varias veces sin duplicar filas. Necesita que las tablas ya existan (`npm run db:migrate`).
 
@@ -151,7 +156,7 @@ Las tareas sin bloqueos son **[EH-11](https://matiasvaldez33.atlassian.net/brows
 ### Convenciones para trabajar una tarea
 
 - **Rama:** `EH-<número>-descripcion-corta`, creada desde `main`. Ejemplo: `EH-11-init-nextjs`.
-- **Commits:** empiezan con la clave del ticket. Ejemplo: `EH-11: mueve el código Vite a legacy-vite/`.
+- **Commits:** empiezan con la clave del ticket. Ejemplo: `EH-11: inicializa el proyecto Next.js`.
 - **Pull request:** título `EH-<número>: ...` y, en la descripción, los criterios de aceptación del ticket marcados.
 - **Antes de cerrar una tarea:** que pasen lint, typecheck, tests y build (los comandos se definen en EH-13 y EH-14).
 
