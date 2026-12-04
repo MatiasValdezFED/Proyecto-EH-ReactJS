@@ -29,6 +29,8 @@ type CartContextValue = {
   totalCents: number;
   addItem: (item: Omit<CartItem, "quantity">, quantity: number) => AddItemResult;
   removeItem: (productId: string) => void;
+  /** Fija la cantidad de un producto del carrito (limitada al stock; 0 lo elimina). */
+  setQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
   /** Vacía el carrito sin avisar: para después de una compra, donde el aviso sería confuso. */
   resetCart: () => void;
@@ -80,6 +82,10 @@ export default function CartProvider({ children }: { children: React.ReactNode }
     showToast("Producto Borrado", "linear-gradient(to right, black, black)");
   }, []);
 
+  const setQuantity = useCallback((productId: string, quantity: number) => {
+    dispatch({ type: "SET_QUANTITY", productId, quantity });
+  }, []);
+
   const clearCart = useCallback(() => {
     dispatch({ type: "CLEAR" });
     showToast("Carrito Vaciado", "linear-gradient(to right, red, red)");
@@ -97,10 +103,11 @@ export default function CartProvider({ children }: { children: React.ReactNode }
       totalCents: selectTotalCents(state),
       addItem,
       removeItem,
+      setQuantity,
       clearCart,
       resetCart,
     }),
-    [state, addItem, removeItem, clearCart, resetCart],
+    [state, addItem, removeItem, setQuantity, clearCart, resetCart],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

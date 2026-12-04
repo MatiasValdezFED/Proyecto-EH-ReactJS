@@ -374,6 +374,16 @@ button:focus-visible {
   margin: 0;
 }
 
+/* El contador del carrito no lleva el margen lateral que tiene en el detalle. */
+.articuloCarrito .counterButton {
+  padding-left: 0;
+}
+
+.articuloCarrito .count {
+  margin-left: 12px;
+  margin-right: 12px;
+}
+
 .artTitulo {
   width: 200px;
   margin: 0;

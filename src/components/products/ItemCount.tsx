@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import QuantityStepper from "./QuantityStepper";
 
 type ItemCountProps = {
   stock: number;
@@ -15,29 +16,14 @@ export default function ItemCount({ stock, onAdd }: ItemCountProps) {
   return (
     <>
       {outOfStock && <p className="sinStock">Sin stock</p>}
-      <div className="counterButton">
-        <button
-          type="button"
-          className="plusLess"
-          aria-label="Quitar una unidad"
-          disabled={outOfStock || quantity <= 1}
-          onClick={() => setQuantity((current) => Math.max(1, current - 1))}
-        >
-          −
-        </button>
-        <span className="count" aria-live="polite">
-          {outOfStock ? 0 : quantity}
-        </span>
-        <button
-          type="button"
-          className="plusLess"
-          aria-label="Agregar una unidad"
-          disabled={outOfStock || quantity >= stock}
-          onClick={() => setQuantity((current) => Math.min(stock, current + 1))}
-        >
-          +
-        </button>
-      </div>
+      <QuantityStepper
+        value={outOfStock ? 0 : quantity}
+        max={stock}
+        onChange={setQuantity}
+        decreaseLabel="Quitar una unidad"
+        increaseLabel="Agregar una unidad"
+        disabled={outOfStock}
+      />
       <div className="addButton">
         <button type="button" disabled={outOfStock} onClick={() => onAdd(quantity)}>
           Agregar al carrito

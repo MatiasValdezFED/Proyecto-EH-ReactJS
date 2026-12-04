@@ -17,6 +17,7 @@ export type CartState = {
 export type CartAction =
   | { type: "ADD"; item: Omit<CartItem, "quantity">; quantity: number }
   | { type: "REMOVE"; productId: string }
+  | { type: "SET_QUANTITY"; productId: string; quantity: number }
   | { type: "CLEAR" }
   /** Reemplaza el carrito por el guardado (al montar o cuando cambia en otra pestaña). */
   | { type: "HYDRATE"; items: CartItem[] };
@@ -28,6 +29,10 @@ export const initialCartState: CartState = { items: [], hydrated: false };
  *
  * `ADD` suma la cantidad a un producto que ya está en el carrito sin superar el stock. Si hay que
  * recortar no falla: quien llama compara `selectQuantity` antes y después para decidir el mensaje.
+ *
+ * `SET_QUANTITY` fija la cantidad exacta de un producto que ya está en el carrito: la limita al
+ * stock y, si es 0 o menos, lo elimina. Una cantidad que no es un entero o un producto que no está
+ * no cambian nada.
  */
 export function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
@@ -56,6 +61,26 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
         ...state,
         items: state.items.filter((item) => item.productId !== action.productId),
       };
+    case "SET_QUANTITY": {
+      const { productId, quantity } = action;
+      const existing = state.items.find((item) => item.productId === productId);
+      if (!existing || !Number.isInteger(quantity)) {
+        return state;
+      }
+      if (quantity <= 0) {
+        return { ...state, items: state.items.filter((item) => item.productId !== productId) };
+      }
+      const nextQuantity = Math.min(quantity, existing.stock);
+      if (nextQuantity === existing.quantity) {
+        return state;
+      }
+      return {
+        ...state,
+        items: state.items.map((item) =>
+          item.productId === productId ? { ...item, quantity: nextQuantity } : item,
+        ),
+      };
+    }
     case "CLEAR":
       return { ...state, items: [] };
     case "HYDRATE":
