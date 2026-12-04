@@ -1,5 +1,7 @@
 # Entre Hilos · Ecommerce en React JS
 
+[![CI](https://github.com/MatiasValdezFED/Proyecto-EH-ReactJS/actions/workflows/ci.yml/badge.svg)](https://github.com/MatiasValdezFED/Proyecto-EH-ReactJS/actions/workflows/ci.yml)
+
 Tienda online para **Entre Hilos**, una mercería familiar. Permite recorrer el catálogo por categoría, ver el detalle de cada producto, armar un carrito y enviar la orden de compra, que queda guardada en una base de datos Postgres (Neon).
 
 > **Estado:** la app ya corre sobre **Next.js + Postgres (Neon) + Vercel**; el código original (Vite + Firebase) se eliminó. El plan completo y las tareas pendientes están en Jira (ver [Gestión del proyecto](#gestión-del-proyecto-en-jira)).
@@ -71,6 +73,10 @@ Después abrí http://localhost:3000/ en el navegador.
 | `npm run db:migrate`  | Aplica las migraciones de `drizzle/` a la base.                 |
 | `npm run db:studio`   | Abre Drizzle Studio para mirar la base.                         |
 | `npm run db:seed`     | Carga los productos de `src/db/seed/products.json`.             |
+
+### Integración continua
+
+[GitHub Actions](.github/workflows/ci.yml) corre en cada pull request y en cada push a `main`: `lint`, `typecheck`, `format:check`, `test` y `build` (Node 22). El build usa un `DATABASE_URL` de mentira porque las páginas que leen la base son dinámicas y no la consultan al compilar. Para que nada se mergee sin pasar la CI, en GitHub: **Settings → Branches →** regla para `main` exigiendo el check `ci`.
 
 ## Estructura del proyecto
 
