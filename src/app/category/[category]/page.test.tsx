@@ -8,10 +8,26 @@ vi.mock("next/navigation", () => ({
   notFound: vi.fn(() => {
     throw new Error("NEXT_NOT_FOUND");
   }),
+  // El toolbar de búsqueda (componente de cliente) usa el router y la ruta actual.
+  useRouter: () => ({ replace: vi.fn() }),
+  usePathname: () => "/category/lanas",
 }));
 vi.mock("@/lib/products", () => ({ getProducts: vi.fn() }));
 
-const params = (category: string) => ({ params: Promise.resolve({ category }) });
+const params = (category: string, searchParams: Record<string, string | string[]> = {}) => ({
+  params: Promise.resolve({ category }),
+  searchParams: Promise.resolve(searchParams),
+});
+
+const lana = {
+  id: "lana",
+  title: "Lana fina 2-7",
+  description: "Lana x 100 g",
+  priceCents: 120000,
+  stock: 3,
+  imageUrl: "/images/products/lanas.svg",
+  category: "lanas" as const,
+};
 
 describe("CategoryPage", () => {
   beforeEach(() => {
@@ -24,7 +40,11 @@ describe("CategoryPage", () => {
 
     render(await CategoryPage(params("tinturas")));
 
-    expect(getProducts).toHaveBeenCalledWith({ category: "tinturas" });
+    expect(getProducts).toHaveBeenCalledWith({
+      category: "tinturas",
+      query: undefined,
+      sort: "name",
+    });
     expect(screen.getByRole("heading", { name: "Tinturas" })).toBeInTheDocument();
     expect(screen.getByText("Todavía no hay productos en esta categoría.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver el catálogo completo" })).toHaveAttribute(
@@ -35,17 +55,7 @@ describe("CategoryPage", () => {
   });
 
   it("con productos muestra las tarjetas y no el estado vacío", async () => {
-    vi.mocked(getProducts).mockResolvedValue([
-      {
-        id: "lana",
-        title: "Lana fina 2-7",
-        description: "Lana x 100 g",
-        priceCents: 120000,
-        stock: 3,
-        imageUrl: "/images/products/lanas.svg",
-        category: "lanas",
-      },
-    ]);
+    vi.mocked(getProducts).mockResolvedValue([lana]);
 
     render(await CategoryPage(params("lanas")));
 
@@ -57,5 +67,41 @@ describe("CategoryPage", () => {
     vi.mocked(getProducts).mockRejectedValue(new Error("db caída"));
 
     await expect(CategoryPage(params("lanas"))).rejects.toThrow("db caída");
+  });
+
+  it("combina la búsqueda y el orden de la URL con el filtro de la categoría", async () => {
+    vi.mocked(getProducts).mockResolvedValue([lana]);
+
+    render(await CategoryPage(params("lanas", { q: " fina ", sort: "price-desc" })));
+
+    expect(getProducts).toHaveBeenCalledWith({
+      category: "lanas",
+      query: "fina",
+      sort: "price-desc",
+    });
+    expect(screen.getByText("1 resultado para «fina»")).toBeInTheDocument();
+    expect(screen.getByRole("searchbox", { name: "Buscar productos" })).toHaveValue("fina");
+    expect(screen.getByRole("combobox", { name: "Ordenar por" })).toHaveValue("price-desc");
+  });
+
+  it("un orden inválido no rompe la página: usa el orden por defecto", async () => {
+    vi.mocked(getProducts).mockResolvedValue([lana]);
+
+    render(await CategoryPage(params("lanas", { sort: "invalido" })));
+
+    expect(getProducts).toHaveBeenCalledWith({ category: "lanas", query: undefined, sort: "name" });
+    expect(screen.getByRole("heading", { name: "Lana fina 2-7" })).toBeInTheDocument();
+  });
+
+  it("sin resultados para la búsqueda avisa y ofrece limpiarla conservando el orden", async () => {
+    vi.mocked(getProducts).mockResolvedValue([]);
+
+    render(await CategoryPage(params("lanas", { q: "zzz", sort: "price-asc" })));
+
+    expect(screen.getByText("No encontramos productos para «zzz»")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Limpiar la búsqueda" })).toHaveAttribute(
+      "href",
+      "/category/lanas?sort=price-asc",
+    );
   });
 });

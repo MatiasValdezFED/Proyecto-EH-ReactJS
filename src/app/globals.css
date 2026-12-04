@@ -197,6 +197,50 @@ button:focus-visible {
   gap: 20px;
 }
 
+/* Buscador y orden del catálogo */
+
+.catalogToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 24px 75px 0;
+  background: beige;
+  color: #213547;
+}
+
+.catalogToolbar__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.catalogToolbar__field:first-child {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.catalogToolbar input,
+.catalogToolbar select {
+  padding: 0.5em 0.75em;
+  border: 1px solid #72002eff;
+  border-radius: 8px;
+  font: inherit;
+  background: white;
+  color: #213547;
+}
+
+.catalogToolbar button {
+  color: white;
+}
+
+.catalogSummary {
+  margin: 0;
+  padding: 16px 75px 0;
+  background: beige;
+  color: #213547;
+}
+
 .emptyState {
   background: beige;
   color: #213547;
