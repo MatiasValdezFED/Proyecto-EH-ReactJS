@@ -40,7 +40,7 @@ const AUTOCOMPLETE: Record<FieldName, string> = {
 
 /** Formulario de compra: valida en el cliente, envía el pedido con `createOrder` y vacía el carrito si salió bien. */
 export default function CheckoutForm() {
-  const { items, totalCents, resetCart } = useCart();
+  const { items, hydrated, totalCents, resetCart } = useCart();
   const router = useRouter();
   const [values, setValues] = useState<FormValues>(emptyValues);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -57,6 +57,9 @@ export default function CheckoutForm() {
       </div>
     );
   }
+
+  // Mientras se lee el carrito guardado no hay que mostrar "Tu carrito está vacío".
+  if (!hydrated) return null;
 
   if (items.length === 0) {
     return (

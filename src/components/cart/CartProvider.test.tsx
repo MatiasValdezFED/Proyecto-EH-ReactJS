@@ -1,8 +1,10 @@
 import { act, render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import CartWidget from "@/components/layout/CartWidget";
 import CartProvider, { useCart } from "./CartProvider";
+import { CART_STORAGE_KEY } from "./cartStorage";
 import CartView from "./CartView";
 
 vi.mock("@/lib/toast", () => ({ showToast: vi.fn() }));
@@ -91,5 +93,119 @@ describe("carrito en la interfaz", () => {
     await user.click(screen.getByRole("button", { name: "Eliminar Lana fina 2-7" }));
     expect(screen.getByLabelText("Unidades en el carrito")).toHaveTextContent("0");
     expect(screen.getByRole("link", { name: "Ver productos" })).toHaveAttribute("href", "/");
+  });
+});
+
+// EH-28: el carrito sobrevive a la recarga.
+describe("persistencia del carrito en localStorage (EH-28)", () => {
+  const stored = { ...lana, quantity: 2 };
+  const read = () => window.localStorage.getItem(CART_STORAGE_KEY);
+
+  it("guarda el carrito al agregar y lo recupera al montar de nuevo (recarga)", () => {
+    const first = renderHook(() => useCart(), { wrapper: CartProvider });
+    act(() => {
+      first.result.current.addItem(lana, 2);
+    });
+    expect(JSON.parse(read()!)).toEqual({ items: [stored] });
+    first.unmount();
+
+    const reloaded = renderHook(() => useCart(), { wrapper: CartProvider });
+    expect(reloaded.result.current.hydrated).toBe(true);
+    expect(reloaded.result.current.items).toEqual([stored]);
+    expect(reloaded.result.current.totalUnits).toBe(2);
+  });
+
+  it("no pisa lo guardado con el carrito vacío inicial", () => {
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ items: [stored] }));
+    renderHook(() => useCart(), { wrapper: CartProvider });
+    expect(JSON.parse(read()!)).toEqual({ items: [stored] });
+  });
+
+  it.each([
+    ["JSON roto", "{esto no es json"],
+    ["un esquema inválido", JSON.stringify({ items: [{ ...stored, quantity: -3 }] })],
+    ["un tipo incorrecto", JSON.stringify("hola")],
+  ])("un valor corrupto (%s) no rompe la app y queda un carrito vacío", (_caso, raw) => {
+    window.localStorage.setItem(CART_STORAGE_KEY, raw);
+    const { result } = renderHook(() => useCart(), { wrapper: CartProvider });
+
+    expect(result.current.hydrated).toBe(true);
+    expect(result.current.items).toEqual([]);
+    expect(read()).toBeNull();
+  });
+
+  it("después de vaciar el carrito (compra exitosa) una recarga lo encuentra vacío", () => {
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ items: [stored] }));
+    const first = renderHook(() => useCart(), { wrapper: CartProvider });
+    act(() => {
+      first.result.current.resetCart();
+    });
+    expect(read()).toBeNull();
+    first.unmount();
+
+    const reloaded = renderHook(() => useCart(), { wrapper: CartProvider });
+    expect(reloaded.result.current.items).toEqual([]);
+  });
+
+  it("sincroniza con otra pestaña a través del evento storage", () => {
+    const { result } = renderHook(() => useCart(), { wrapper: CartProvider });
+
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: CART_STORAGE_KEY,
+          newValue: JSON.stringify({ items: [stored] }),
+          storageArea: window.localStorage,
+        }),
+      );
+    });
+    expect(result.current.items).toEqual([stored]);
+
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: CART_STORAGE_KEY,
+          newValue: null,
+          storageArea: window.localStorage,
+        }),
+      );
+    });
+    expect(result.current.items).toEqual([]);
+  });
+
+  it("ignora eventos storage de otras claves", () => {
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ items: [stored] }));
+    const { result } = renderHook(() => useCart(), { wrapper: CartProvider });
+
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: "otra-clave",
+          newValue: null,
+          storageArea: window.localStorage,
+        }),
+      );
+    });
+    expect(result.current.items).toEqual([stored]);
+  });
+
+  it("antes de hidratar el CartWidget no muestra el número (render de servidor)", () => {
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ items: [stored] }));
+    const html = renderToString(
+      <CartProvider>
+        <CartWidget />
+      </CartProvider>,
+    );
+    expect(html).not.toContain("Unidades en el carrito");
+  });
+
+  it("después de hidratar el CartWidget muestra las unidades guardadas", () => {
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ items: [stored] }));
+    render(
+      <CartProvider>
+        <CartWidget />
+      </CartProvider>,
+    );
+    expect(screen.getByLabelText("Unidades en el carrito")).toHaveTextContent("2");
   });
 });

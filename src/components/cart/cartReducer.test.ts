@@ -117,6 +117,37 @@ describe("agregar un producto que ya está en el carrito (EH-29)", () => {
   });
 });
 
+describe("HYDRATE (EH-28)", () => {
+  it("reemplaza el carrito por el guardado y lo marca como hidratado", () => {
+    const state = cartReducer(initialCartState, {
+      type: "HYDRATE",
+      items: [{ ...lana, quantity: 2 }],
+    });
+    expect(state).toEqual({ items: [{ ...lana, quantity: 2 }], hydrated: true });
+  });
+
+  it("con una lista vacía deja el carrito vacío pero hidratado", () => {
+    const state = cartReducer(initialCartState, { type: "HYDRATE", items: [] });
+    expect(state).toEqual({ items: [], hydrated: true });
+  });
+
+  it("descarta lo que hubiera antes de hidratar", () => {
+    const withItem = cartReducer(initialCartState, { type: "ADD", item: aguja, quantity: 1 });
+    const state = cartReducer(withItem, { type: "HYDRATE", items: [{ ...lana, quantity: 1 }] });
+    expect(state.items.map((item) => item.productId)).toEqual(["lana"]);
+  });
+
+  it("las demás acciones conservan el flag hydrated", () => {
+    let state = cartReducer(initialCartState, { type: "HYDRATE", items: [] });
+    state = cartReducer(state, { type: "ADD", item: lana, quantity: 1 });
+    expect(state.hydrated).toBe(true);
+    state = cartReducer(state, { type: "REMOVE", productId: "lana" });
+    expect(state.hydrated).toBe(true);
+    state = cartReducer(state, { type: "CLEAR" });
+    expect(state.hydrated).toBe(true);
+  });
+});
+
 describe("selectores del carrito", () => {
   it("devuelven 0 con el carrito vacío", () => {
     expect(selectTotalUnits(initialCartState)).toBe(0);

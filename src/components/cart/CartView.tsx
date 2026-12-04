@@ -7,7 +7,10 @@ import { formatPrice } from "@/lib/format";
 import { useCart } from "./CartProvider";
 
 export default function CartView() {
-  const { items, totalCents, removeItem, clearCart } = useCart();
+  const { items, hydrated, totalCents, removeItem, clearCart } = useCart();
+
+  // Mientras se lee el carrito guardado no se muestra ni "vacío" ni los productos.
+  if (!hydrated) return null;
 
   if (items.length === 0) {
     return (

@@ -22,12 +22,13 @@ const lana = {
 };
 
 function SeedCart({ quantity }: { quantity: number }) {
-  const { addItem } = useCart();
+  const { addItem, hydrated } = useCart();
   useEffect(() => {
-    addItem(lana, quantity);
-    // Se carga una sola vez al montar.
+    // Se espera a que el provider lea el carrito guardado: hidratar reemplaza lo que haya.
+    if (hydrated) addItem(lana, quantity);
+    // Se carga una sola vez, cuando el carrito termina de hidratar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [hydrated]);
   return null;
 }
 

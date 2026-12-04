@@ -10,14 +10,18 @@ export type CartItem = {
 
 export type CartState = {
   items: CartItem[];
+  /** `true` cuando ya se leyó el carrito guardado. Antes no hay que mostrar ni guardar nada. */
+  hydrated: boolean;
 };
 
 export type CartAction =
   | { type: "ADD"; item: Omit<CartItem, "quantity">; quantity: number }
   | { type: "REMOVE"; productId: string }
-  | { type: "CLEAR" };
+  | { type: "CLEAR" }
+  /** Reemplaza el carrito por el guardado (al montar o cuando cambia en otra pestaña). */
+  | { type: "HYDRATE"; items: CartItem[] };
 
-export const initialCartState: CartState = { items: [] };
+export const initialCartState: CartState = { items: [], hydrated: false };
 
 /**
  * Reducer puro del carrito.
@@ -38,18 +42,24 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       const nextQuantity = Math.min((existing?.quantity ?? 0) + quantity, item.stock);
 
       if (!existing) {
-        return { items: [...state.items, { ...item, quantity: nextQuantity }] };
+        return { ...state, items: [...state.items, { ...item, quantity: nextQuantity }] };
       }
       return {
+        ...state,
         items: state.items.map((cartItem) =>
           cartItem.productId === item.productId ? { ...item, quantity: nextQuantity } : cartItem,
         ),
       };
     }
     case "REMOVE":
-      return { items: state.items.filter((item) => item.productId !== action.productId) };
+      return {
+        ...state,
+        items: state.items.filter((item) => item.productId !== action.productId),
+      };
     case "CLEAR":
-      return initialCartState;
+      return { ...state, items: [] };
+    case "HYDRATE":
+      return { items: action.items, hydrated: true };
   }
 }
 
