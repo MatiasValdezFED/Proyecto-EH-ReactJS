@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildOrder, type OrderProduct } from "./orders";
+import { buildOrder, orderNumber, type OrderProduct } from "./orders";
 
 const lana: OrderProduct = { id: "lana", title: "Lana fina 2-7", priceCents: 120000, stock: 5 };
 const aguja: OrderProduct = { id: "aguja", title: "Aguja de tejer", priceCents: 45050, stock: 10 };
@@ -81,5 +81,11 @@ describe("buildOrder", () => {
     );
     expect(ok).toMatchObject({ ok: true, totalCents: 5 * 120000 });
     expect(ok.ok && ok.lines).toHaveLength(1);
+  });
+});
+
+describe("orderNumber", () => {
+  it("devuelve los primeros 8 caracteres del id", () => {
+    expect(orderNumber("0a1b2c3d-1111-4222-8333-444455556666")).toBe("0a1b2c3d");
   });
 });

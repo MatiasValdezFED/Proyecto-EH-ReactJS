@@ -509,3 +509,20 @@ button:focus-visible {
   padding: 2rem 1rem;
   text-align: center;
 }
+
+.orderSummary {
+  max-width: 560px;
+  width: 100%;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.orderSummary li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid rgba(114, 0, 46, 0.25);
+}
