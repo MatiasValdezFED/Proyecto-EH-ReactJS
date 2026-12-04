@@ -21,7 +21,7 @@ La motivación principal de este trabajo fue crear una tienda ecommerce para el 
 - **Catálogo** con todos los productos y filtro por categoría: Hilos, Tejidos, Cierres, Elásticos, Lanas, Lencería y Tinturas.
 - **Detalle de producto** con descripción, stock y precio, y un contador para elegir la cantidad sin superar el stock.
 - **Botón "Seguir comprando"** en el detalle, después de agregar un producto, para seguir navegando sin pasar por el carrito.
-- **Carrito** con subtotal por producto, precio total, eliminación de productos y opción de vaciarlo. El ícono de la barra de navegación muestra la cantidad de unidades.
+- **Carrito** con subtotal por producto, precio total, eliminación de productos y opción de vaciarlo. El ícono de la barra de navegación muestra la cantidad de unidades. El carrito se guarda en el navegador (`localStorage`, clave `entre-hilos:cart:v1`): sobrevive a recargar la página, se sincroniza entre pestañas y queda vacío después de una compra.
 - **Checkout** con validación de campos obligatorios (teléfono y email), formato de email y confirmación del email. Al enviar, la orden se guarda en la base de datos y se muestra su número.
 - **Botón flotante de WhatsApp** para contactar al local.
 - **Alertas** (Toastify) al agregar, borrar, vaciar o enviar el carrito, y un indicador de carga mientras se traen los productos.

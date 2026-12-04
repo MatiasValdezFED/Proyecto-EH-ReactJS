@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useReducer } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from "react";
 import { showToast } from "@/lib/toast";
 import {
   cartReducer,
@@ -10,6 +10,7 @@ import {
   selectTotalUnits,
   type CartItem,
 } from "./cartReducer";
+import { CART_STORAGE_KEY, parseStoredCart, readStoredCart, writeStoredCart } from "./cartStorage";
 
 export type AddItemResult = {
   /** Unidades que realmente se sumaron (puede ser menos que las pedidas si se alcanzó el stock). */
@@ -22,6 +23,8 @@ export type AddItemResult = {
 
 type CartContextValue = {
   items: CartItem[];
+  /** `false` hasta que se leyó el carrito guardado: antes de eso el carrito aparece vacío. */
+  hydrated: boolean;
   totalUnits: number;
   totalCents: number;
   addItem: (item: Omit<CartItem, "quantity">, quantity: number) => AddItemResult;
@@ -35,6 +38,31 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 export default function CartProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, initialCartState);
+
+  // Se lee `localStorage` en un efecto, nunca durante el render, para no romper la hidratación.
+  useEffect(() => {
+    dispatch({ type: "HYDRATE", items: readStoredCart() });
+  }, []);
+
+  // Se guarda recién después de hidratar: si no, el carrito vacío inicial pisaría el guardado.
+  useEffect(() => {
+    if (state.hydrated) writeStoredCart(state.items);
+  }, [state.hydrated, state.items]);
+
+  // Sincroniza entre pestañas: `storage` solo se dispara en las otras pestañas, no en la que escribe.
+  useEffect(() => {
+    function handleStorage(event: StorageEvent) {
+      if (event.storageArea !== window.localStorage) return;
+      // `key === null` es `localStorage.clear()`.
+      if (event.key !== null && event.key !== CART_STORAGE_KEY) return;
+      dispatch({
+        type: "HYDRATE",
+        items: parseStoredCart(event.key === null ? null : event.newValue),
+      });
+    }
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
 
   const addItem = useCallback<CartContextValue["addItem"]>(
     (item, quantity) => {
@@ -64,6 +92,7 @@ export default function CartProvider({ children }: { children: React.ReactNode }
   const value = useMemo<CartContextValue>(
     () => ({
       items: state.items,
+      hydrated: state.hydrated,
       totalUnits: selectTotalUnits(state),
       totalCents: selectTotalCents(state),
       addItem,
