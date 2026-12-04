@@ -19,6 +19,7 @@ La motivación principal de este trabajo fue crear una tienda ecommerce para el 
 ## Funcionalidades
 
 - **Catálogo** con todos los productos y filtro por categoría: Hilos, Tejidos, Cierres, Elásticos, Lanas, Lencería y Tinturas.
+- **Búsqueda y orden** del catálogo por nombre y precio. El estado vive en la URL (`/?q=lana&sort=price-asc`, también dentro de una categoría) y el formulario funciona sin JavaScript.
 - **Detalle de producto** con descripción, stock y precio, y un contador para elegir la cantidad sin superar el stock.
 - **Botón "Seguir comprando"** en el detalle, después de agregar un producto, para seguir navegando sin pasar por el carrito.
 - **Carrito** con subtotal por producto, precio total, cambio de cantidades con los botones − y + (sin superar el stock), eliminación de productos y opción de vaciarlo. El ícono de la barra de navegación muestra la cantidad de unidades. El carrito se guarda en el navegador (`localStorage`, clave `entre-hilos:cart:v1`): sobrevive a recargar la página, se sincroniza entre pestañas y queda vacío después de una compra.
