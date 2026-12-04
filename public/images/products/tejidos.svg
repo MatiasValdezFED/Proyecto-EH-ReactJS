@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 300" role="img" aria-label="Tejidos">
+  <rect width="288" height="300" fill="#f6e9ee"/>
+  <rect x="56" y="70" width="176" height="160" rx="6" fill="#d9a6b8" stroke="#72002e" stroke-width="3"/>
+  <g stroke="#a8325f" stroke-width="10" stroke-linecap="round">
+    <path d="M76 100h136M76 130h136M76 160h136M76 190h136" fill="none"/>
+  </g>
+  <g stroke="#72002e" stroke-opacity=".55" stroke-width="8" stroke-linecap="round">
+    <path d="M96 84v132M128 84v132M160 84v132M192 84v132" fill="none" stroke-dasharray="18 22"/>
+  </g>
+  <g stroke="#72002e" stroke-width="5" stroke-linecap="round">
+    <path d="M214 56L112 258" fill="none"/>
+    <circle cx="214" cy="56" r="7" fill="#72002e"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 300" role="img" aria-label="Lencería">
+  <rect width="288" height="300" fill="#f6e9ee"/>
+  <g stroke="#72002e" stroke-width="3" stroke-linejoin="round">
+    <path d="M64 100c0 52 30 78 56 78 8 0 16-4 24-12 8 8 16 12 24 12 26 0 56-26 56-78-16 6-34 6-46-6-12 12-26 12-34 12s-22 0-34-12c-12 12-30 12-46 6z" fill="#c75b86"/>
+    <path d="M100 100c-2 24 4 42 20 52M188 100c2 24-4 42-20 52" fill="none" stroke-opacity=".5"/>
+  </g>
+  <g fill="#fff" stroke="#72002e" stroke-width="3">
+    <circle cx="144" cy="200" r="9"/>
+    <circle cx="144" cy="232" r="9"/>
+    <circle cx="144" cy="264" r="9"/>
+  </g>
+</svg>

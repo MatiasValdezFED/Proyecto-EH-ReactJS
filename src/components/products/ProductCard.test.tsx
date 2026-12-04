@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ProductView } from "@/lib/products";
 import ProductCard from "./ProductCard";
+import { FALLBACK_IMAGE } from "./ProductImage";
 
 const product: ProductView = {
   id: "abc123",
@@ -19,6 +20,16 @@ describe("ProductCard", () => {
     expect(screen.getByRole("heading", { name: "Lana fina 2-7" })).toBeInTheDocument();
     expect(screen.getByText(/1\.200,00/)).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Lana fina 2-7" })).toBeInTheDocument();
+  });
+
+  it("muestra la imagen de respaldo cuando la foto no carga", () => {
+    render(<ProductCard product={product} />);
+    const img = screen.getByRole("img", { name: "Lana fina 2-7" });
+    fireEvent.error(img);
+    expect(screen.getByRole("img", { name: "Lana fina 2-7" })).toHaveAttribute(
+      "src",
+      FALLBACK_IMAGE,
+    );
   });
 
   it("enlaza al detalle del producto", () => {

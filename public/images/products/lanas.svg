@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 300" role="img" aria-label="Lanas">
+  <rect width="288" height="300" fill="#f6e9ee"/>
+  <circle cx="144" cy="150" r="82" fill="#c75b86" stroke="#72002e" stroke-width="3"/>
+  <g fill="none" stroke="#72002e" stroke-opacity=".5" stroke-width="3" stroke-linecap="round">
+    <path d="M80 120c40 26 88 26 128 0"/>
+    <path d="M66 150c46 30 110 30 156 0"/>
+    <path d="M70 182c44 24 104 24 148 0"/>
+    <path d="M100 82c-8 40-8 96 0 136"/>
+    <path d="M188 82c8 40 8 96 0 136"/>
+  </g>
+  <path d="M214 214c22 14 36 18 52 14" fill="none" stroke="#c75b86" stroke-width="5" stroke-linecap="round"/>
+</svg>

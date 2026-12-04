@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 300" role="img" aria-label="Cierres">
+  <rect width="288" height="300" fill="#f6e9ee"/>
+  <rect x="112" y="40" width="64" height="220" rx="6" fill="#d9a6b8" stroke="#72002e" stroke-width="3"/>
+  <g stroke="#72002e" stroke-width="3">
+    <path d="M144 50v120" fill="none" stroke-dasharray="6 6"/>
+    <path d="M122 46h44v14h-44z" fill="#a8325f"/>
+    <path d="M128 60h32l-6 90h-20z" fill="#a8325f"/>
+    <rect x="136" y="150" width="16" height="44" rx="6" fill="#72002e"/>
+  </g>
+  <g stroke="#72002e" stroke-opacity=".5" stroke-width="3">
+    <path d="M120 200h48M120 214h48M120 228h48M120 242h48" fill="none"/>
+  </g>
+</svg>
