@@ -4,10 +4,19 @@ import "./globals.css";
 import CartProvider from "@/components/cart/CartProvider";
 import NavBar from "@/components/layout/NavBar";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, getSiteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Entre Hilos Mercería",
-  description: "Entre Hilos - Tienda online",
+  metadataBase: getSiteUrl(),
+  title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    locale: "es_AR",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getProducts } from "@/lib/products";
-import CategoryPage from "./page";
+import CategoryPage, { generateMetadata } from "./page";
 
 // `notFound()` de Next interrumpe el render lanzando un error; se simula igual.
 vi.mock("next/navigation", () => ({
@@ -103,5 +103,25 @@ describe("CategoryPage", () => {
       "href",
       "/category/lanas?sort=price-asc",
     );
+  });
+
+  describe("generateMetadata (EH-37)", () => {
+    it("el título es el nombre de la categoría", async () => {
+      const metadata = await generateMetadata({
+        params: Promise.resolve({ category: "lenceria" }),
+      });
+
+      expect(metadata.title).toBe("Lencería");
+      expect(metadata.description).toContain("Lencería");
+      expect(metadata.openGraph?.title).toBe("Lencería");
+      // Sin imagen propia, la vista previa usa la de la marca.
+      expect(metadata.openGraph?.images).toEqual(["/opengraph-image.png"]);
+    });
+
+    it("con una categoría inexistente no define título (la página responde 404)", async () => {
+      const metadata = await generateMetadata({ params: Promise.resolve({ category: "zapatos" }) });
+
+      expect(metadata).toEqual({});
+    });
   });
 });

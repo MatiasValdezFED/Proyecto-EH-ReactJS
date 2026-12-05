@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getProductById } from "@/lib/products";
 import ItemNotFound from "./not-found";
-import ItemPage from "./page";
+import ItemPage, { generateMetadata } from "./page";
 
 // `notFound()` de Next interrumpe el render lanzando un error; se simula igual.
 vi.mock("next/navigation", () => ({
@@ -59,5 +59,46 @@ describe("ItemNotFound", () => {
       "href",
       "/",
     );
+  });
+
+  describe("generateMetadata (EH-37)", () => {
+    const product = {
+      id: "lana",
+      title: "Lana fina 2-7",
+      description: "Lana de buena calidad. ".repeat(20),
+      priceCents: 120000,
+      stock: 3,
+      imageUrl: "/images/products/lanas.svg",
+      category: "lanas" as const,
+    };
+
+    it("usa el título del producto, la descripción recortada a 160 caracteres y su imagen", async () => {
+      vi.mocked(getProductById).mockResolvedValue({ ...product, imageUrl: "/images/lana.jpg" });
+
+      const metadata = await generateMetadata(params("lana"));
+
+      expect(metadata.title).toBe("Lana fina 2-7");
+      expect(typeof metadata.description).toBe("string");
+      expect((metadata.description as string).length).toBeLessThanOrEqual(160);
+      expect(metadata.openGraph?.images).toEqual(["/images/lana.jpg"]);
+      expect(metadata.openGraph?.title).toBe("Lana fina 2-7");
+    });
+
+    it("si la imagen del producto es un SVG usa la imagen de marca para la vista previa", async () => {
+      vi.mocked(getProductById).mockResolvedValue(product);
+
+      const metadata = await generateMetadata(params("lana"));
+
+      expect(metadata.openGraph?.images).toEqual(["/opengraph-image.png"]);
+    });
+
+    it("con un producto inexistente devuelve un título genérico y no rompe", async () => {
+      vi.mocked(getProductById).mockResolvedValue(null);
+
+      const metadata = await generateMetadata(params("no-existe"));
+
+      expect(metadata.title).toBe("Producto no encontrado");
+      expect(notFound).not.toHaveBeenCalled();
+    });
   });
 });
