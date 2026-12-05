@@ -4,13 +4,17 @@
 
 Tienda online para **Entre Hilos**, una mercería familiar. Permite recorrer el catálogo por categoría, ver el detalle de cada producto, armar un carrito y enviar la orden de compra, que queda guardada en una base de datos Postgres (Neon).
 
-> **Estado:** la app ya corre sobre **Next.js + Postgres (Neon) + Vercel**; el código original (Vite + Firebase) se eliminó. El plan completo y las tareas pendientes están en Jira (ver [Gestión del proyecto](#gestión-del-proyecto-en-jira)).
+> **Estado:** la app corre sobre **Next.js + Postgres (Neon) + Vercel**. El plan y las tareas están en Jira (ver [Gestión del proyecto](#gestión-del-proyecto-en-jira)); el origen del proyecto, en la [Historia](#historia).
 
 ## Demo
 
 Versión publicada en Vercel: **https://entre-hilos-mocha.vercel.app/**
 
 Cada push a `main` se publica en producción y cada pull request genera un Preview Deployment con su propia URL.
+
+![Recorrido de compra: catálogo, detalle de producto, carrito y checkout](docs/recorrido-de-compra.png)
+
+_Recorrido de compra: catálogo, detalle de producto, carrito y checkout._
 
 ### Hola! gracias por ver mi proyecto!
 
@@ -47,9 +51,26 @@ Algunas lógicas de validación del checkout y el Loading fueron investigadas po
 | Tests                 | [Vitest](https://vitest.dev/) y [Testing Library](https://testing-library.com/)                  |
 | Publicación           | [Vercel](https://vercel.com/)                                                                    |
 
+## Arquitectura
+
+```mermaid
+flowchart LR
+    B["Navegador"] -->|"GET de páginas"| N["Next.js en Vercel<br/>Server Components"]
+    B -->|"envío del checkout"| A["Server Action<br/>createOrder"]
+    N -->|"lecturas: Drizzle + Neon HTTP"| D[("Postgres en Neon")]
+    A -->|"transacción: Drizzle + Neon WebSocket"| D
+    P["proxy.ts"] -.->|"404 antes del render"| B
+```
+
+- **Next.js (App Router).** Las páginas son Server Components que leen la base directamente, así que el navegador recibe HTML ya armado (bueno para SEO y para la vista previa al compartir un enlace). Solo lo que necesita estado en el navegador (carrito, barra de navegación, formulario del checkout) es componente de cliente.
+- **Server Actions.** El checkout no tiene una API REST aparte: `createOrder` valida con Zod, recalcula precios y total con los datos de la base (nunca confía en los del cliente) y guarda la orden en una transacción que también descuenta el stock.
+- **Postgres en Neon + Drizzle.** Un modelo relacional encaja con productos, órdenes e ítems, y las transacciones evitan vender stock que no hay. Neon escala a cero y se integra con Vercel; Drizzle da tipos de TypeScript desde el esquema y migraciones en SQL versionadas en `drizzle/`.
+- **Carrito en `localStorage`.** No hay cuentas de usuario: el carrito vive en el navegador y la orden se guarda recién al confirmar la compra.
+- **Vercel.** Despliegue automático desde GitHub, con un Preview Deployment por pull request.
+
 ## Cómo correrlo localmente
 
-Requisitos: [Node.js](https://nodejs.org/) 20 o superior, npm y una base Postgres en [Neon](https://neon.tech/).
+Requisitos: [Node.js](https://nodejs.org/) 20 o superior, npm y una base Postgres en [Neon](https://neon.tech/) (alcanza con el plan gratuito).
 
 ```bash
 git clone https://github.com/MatiasValdezFED/Proyecto-EH-ReactJS.git
@@ -63,7 +84,7 @@ npm run dev
 
 Después abrí http://localhost:3000/ en el navegador.
 
-`NEXT_PUBLIC_SITE_URL` (opcional) es la URL pública del sitio y arma los enlaces absolutos del sitemap, de robots y de la vista previa. Si falta, en Vercel se usa la URL de producción del proyecto y, en local, `http://localhost:3000`.
+`DATABASE_URL` es la única variable obligatoria. `DATABASE_URL_UNPOOLED` (conexión directa, sin pooler) es opcional: si existe, `db:migrate` la usa y, si no, usa `DATABASE_URL`. `NEXT_PUBLIC_SITE_URL` (opcional) es la URL pública del sitio y arma los enlaces absolutos del sitemap, de robots y de la vista previa. Si falta, en Vercel se usa la URL de producción del proyecto y, en local, `http://localhost:3000`.
 
 ### Scripts
 
@@ -92,10 +113,13 @@ src/
 ├── app/            # Rutas (App Router), layout raíz y estilos globales
 ├── components/     # Componentes: layout, productos, carrito y checkout
 ├── db/             # Esquema de Drizzle, conexión y seed de productos
-└── lib/            # Consultas, validación, formato y utilidades
+├── lib/            # Consultas, validación, formato y utilidades
+└── proxy.ts        # 404 antes del render (categorías y órdenes inválidas)
 drizzle/            # Migraciones SQL
 scripts/            # Seed de la base (db:seed)
 public/             # Logo, video de fondo e imágenes de productos
+docs/               # Imágenes del README
+.github/workflows/  # Integración continua
 ```
 
 ### Rutas
@@ -114,19 +138,27 @@ public/             # Logo, video de fondo e imágenes de productos
 
 **Estados HTTP.** Las páginas se transmiten con `loading.tsx`, así que una vez que empieza la respuesta el status ya no se puede cambiar a 404 (ver la sección "Status codes" de la doc de `loading` de Next). Por eso `src/proxy.ts` devuelve 404 antes del render, sin consultar la base, para una categoría que no existe y para un `/checkout/success?order=` que no es un UUID. Un producto o una orden con formato válido pero inexistente se resuelve con la base: la página muestra el "no encontrado" con `<meta name="robots" content="noindex">`, pero responde 200.
 
-## Base de datos
+## Modelo de datos
 
-La base es Postgres en Neon y el esquema está en [`src/db/schema.ts`](src/db/schema.ts):
+La base es Postgres en Neon y el esquema está en [`src/db/schema.ts`](src/db/schema.ts). El dinero se guarda siempre en **centavos enteros** y se formatea solo al mostrarlo.
 
-- **`products`**: `id`, `title`, `description`, `price_cents`, `stock`, `image_url`, `category` y `created_at`. Los precios se guardan en centavos.
-- **`orders`**: una fila por compra, con los datos del comprador, el total en centavos y el estado.
-- **`order_items`**: los productos de cada orden, con el título y el precio unitario al momento de comprar y la cantidad.
+```mermaid
+erDiagram
+    products ||--o{ order_items : "se vende en"
+    orders ||--|{ order_items : "contiene"
+```
+
+| Tabla         | Campos principales                                                                                                                                                                                             |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `products`    | `id` (texto, PK), `title`, `description`, `price_cents`, `stock`, `image_url`, `category` (enum de las 7 categorías), `created_at`. Checks: precio y stock ≥ 0.                                                |
+| `orders`      | `id` (UUID, PK), `first_name`, `last_name`, `phone`, `email`, `total_cents`, `status` (por defecto `pending`), `created_at`.                                                                                   |
+| `order_items` | `id` (serial, PK), `order_id` (→ `orders`, borrado en cascada), `product_id` (→ `products`), `title_snapshot`, `unit_price_cents`, `quantity` (> 0). El título y el precio quedan fijos al momento de comprar. |
 
 Al enviar el checkout, la Server Action `createOrder` valida los datos con Zod y, en una transacción, guarda la orden y descuenta el stock.
 
 ## Seed de productos (Neon)
 
-Los productos que vivían en Firestore se exportaron una única vez a [`src/db/seed/products.json`](src/db/seed/products.json) (el script de exportación se eliminó junto con el código de Firebase). Ese JSON es la fuente del seed y conserva los ids originales, para no romper las URLs `/item/<id>`. La colección `ordenes` no se migró (eran pedidos de prueba).
+El catálogo vive en [`src/db/seed/products.json`](src/db/seed/products.json), que es la fuente del seed. Los ids de los productos se conservaron desde la versión original (ver [Historia](#historia)) para no romper las URLs `/item/<id>`.
 
 `npm run db:seed` valida el JSON con Zod y hace upsert por `id`, así que se puede correr varias veces sin duplicar filas. Necesita que las tablas ya existan (`npm run db:migrate`).
 
@@ -137,7 +169,7 @@ Los productos que vivían en Firestore se exportaron una única vez a [`src/db/s
 
 En PowerShell: `$env:DATABASE_URL="<connection string de producción>"; npm run db:seed`. Las variables ya definidas en el entorno tienen prioridad sobre `.env.local`. No escribir connection strings reales en el repositorio.
 
-Las imágenes originales de Firebase Storage ya no están disponibles (el bucket devuelve HTTP 402). Cada producto usa una ilustración por categoría de `public/images/products/<categoría>.svg`, y `ProductCard` muestra `fallback.svg` si una imagen no carga. Si se cambian las rutas en `products.json`, hay que volver a correr el seed.
+Cada producto usa una ilustración por categoría de `public/images/products/<categoría>.svg` (las fotos originales ya no están disponibles), y `ProductCard` muestra `fallback.svg` si una imagen no carga. Si se cambian las rutas en `products.json`, hay que volver a correr el seed.
 
 ## Gestión del proyecto en Jira
 
@@ -159,7 +191,7 @@ Todo el trabajo (migración, corrección de errores y mejoras) está cargado ah�
 
 ### Por dónde empezar
 
-Las tareas sin bloqueos son **[EH-11](https://matiasvaldez33.atlassian.net/browse/EH-11)** (inicializar Next.js) y **[EH-12](https://matiasvaldez33.atlassian.net/browse/EH-12)** (crear la base en Neon). Para ver qué se puede hacer en cada momento, filtrar en Jira las tareas "Por hacer" cuyos bloqueos ya estén terminados.
+Para ver qué se puede hacer en cada momento, filtrar en Jira las tareas "Por hacer" cuyos bloqueos ya estén terminados.
 
 ### Etiquetas
 
@@ -176,9 +208,13 @@ Las tareas sin bloqueos son **[EH-11](https://matiasvaldez33.atlassian.net/brows
 - **Rama:** `EH-<número>-descripcion-corta`, creada desde `main`. Ejemplo: `EH-11-init-nextjs`.
 - **Commits:** empiezan con la clave del ticket y siguen con un verbo en presente. Ejemplo: `EH-11 Inicializa el proyecto Next.js`.
 - **Pull request:** título `EH-<número>: ...` y, en la descripción, los criterios de aceptación del ticket marcados.
-- **Antes de cerrar una tarea:** que pasen lint, typecheck, tests y build (los comandos se definen en EH-13 y EH-14).
+- **Antes de cerrar una tarea:** que pasen `npm run lint`, `typecheck`, `format:check`, `test` y `build` (los mismos checks que corre la CI).
 
 Con la app [GitHub for Jira](https://marketplace.atlassian.com/apps/1219592/github-for-jira) instalada en el sitio de Jira, las ramas, commits y pull requests que incluyen la clave aparecen solos en cada ticket.
+
+## Historia
+
+El proyecto nació como una app de React con Vite y Firebase (Firestore y Storage), hecha durante una formación en React JS. En noviembre de 2026 se migró a Next.js, Postgres (Neon) y Vercel (épicas [EH-5](https://matiasvaldez33.atlassian.net/browse/EH-5) a [EH-7](https://matiasvaldez33.atlassian.net/browse/EH-7)). Los productos se exportaron una sola vez de Firestore al JSON del seed, conservando sus ids; los pedidos de prueba no se migraron y las imágenes de Storage se reemplazaron por ilustraciones locales porque el bucket dejó de estar disponible.
 
 ## Agradecimientos
 
