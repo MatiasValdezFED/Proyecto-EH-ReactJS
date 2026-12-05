@@ -1,16 +1,16 @@
 import "server-only";
 import { asc, eq } from "drizzle-orm";
-import { z } from "zod";
 import { db } from "@/db";
 import { orderItems, orders } from "@/db/schema";
 import type { OrderSummary } from "@/lib/orders";
+import { isOrderId } from "@/lib/validation/order-id";
 
 /**
  * Devuelve el resumen de la orden, o `null` si no existe. El id llega de la URL: si no es un UUID
  * se descarta sin consultar la base.
  */
 export async function getOrderSummary(orderId: string): Promise<OrderSummary | null> {
-  if (!z.uuid().safeParse(orderId).success) return null;
+  if (!isOrderId(orderId)) return null;
 
   const [order] = await db
     .select({

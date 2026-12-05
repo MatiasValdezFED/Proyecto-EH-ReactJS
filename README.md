@@ -112,6 +112,8 @@ public/             # Logo, video de fondo e imágenes de productos
 | `/sitemap.xml`         | Sitemap (home, categorías y productos)   |
 | `/robots.txt`          | Reglas para buscadores                   |
 
+**Estados HTTP.** Las páginas se transmiten con `loading.tsx`, así que una vez que empieza la respuesta el status ya no se puede cambiar a 404 (ver la sección "Status codes" de la doc de `loading` de Next). Por eso `src/proxy.ts` devuelve 404 antes del render, sin consultar la base, para una categoría que no existe y para un `/checkout/success?order=` que no es un UUID. Un producto o una orden con formato válido pero inexistente se resuelve con la base: la página muestra el "no encontrado" con `<meta name="robots" content="noindex">`, pero responde 200.
+
 ## Base de datos
 
 La base es Postgres en Neon y el esquema está en [`src/db/schema.ts`](src/db/schema.ts):
