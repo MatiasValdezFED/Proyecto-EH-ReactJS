@@ -48,15 +48,12 @@ a:hover {
 
 body {
   margin: 0;
-  /* Deja lugar al botón flotante de WhatsApp para que no tape los botones del final de la página. */
-  padding: 0 0 5rem;
+  padding: 0;
   overflow-wrap: break-word;
-}
-
-@media (min-width: 768px) {
-  body {
-    padding-bottom: 0;
-  }
+  /* El footer queda al final de la pantalla aunque la página sea corta. */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 h1 {
@@ -169,6 +166,58 @@ button:focus-visible {
   border-radius: 45%;
   font-size: 15px;
   padding: 2px;
+}
+
+/* Footer */
+
+.siteFooter {
+  margin-top: auto;
+  background-color: #72002eff;
+  color: white;
+  /* Deja lugar al botón flotante de WhatsApp para que no tape el final de la página. */
+  padding: 1.5rem 0 5.5rem;
+}
+
+.siteFooter__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.siteFooter p {
+  margin: 0;
+}
+
+.siteFooter__name {
+  font-weight: bold;
+}
+
+.siteFooter__address {
+  font-size: 0.9em;
+  opacity: 0.85;
+}
+
+.siteFooter nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.siteFooter a {
+  color: white;
+  text-decoration: underline !important;
+}
+
+@media (min-width: 768px) {
+  .siteFooter {
+    padding-bottom: 1.5rem;
+  }
+
+  /* Alineado a la izquierda: a la derecha queda el botón flotante de WhatsApp. */
+  .siteFooter__inner {
+    flex-direction: row;
+    align-items: center;
+    gap: 3rem;
+  }
 }
 
 /* Botón flotante de WhatsApp */
@@ -359,6 +408,34 @@ button:focus-visible {
 
 .emptyState a {
   color: #72002eff;
+}
+
+.emptyState a.btn {
+  color: white;
+}
+
+/* Página 404 */
+
+.notFound {
+  flex: 1;
+}
+
+.notFound h1 {
+  color: #72002eff;
+}
+
+.notFound__categories {
+  margin-top: 2rem;
+}
+
+.notFound__categories ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* ProductCard */
@@ -735,4 +812,85 @@ button:focus-visible {
   gap: 1rem;
   padding: 0.4rem 0;
   border-bottom: 1px solid rgba(114, 0, 46, 0.25);
+}
+
+/* Nosotros */
+
+.aboutBack {
+  flex: 1;
+  background: beige;
+  color: #213547;
+  padding: 24px var(--page-gutter) 48px;
+}
+
+.about {
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.aboutTitle {
+  margin: 0 0 1rem;
+  color: #72002eff;
+}
+
+.aboutSection h2 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.25rem;
+  color: #72002eff;
+}
+
+.aboutSection h2:first-child {
+  margin-top: 0;
+}
+
+.aboutColumns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.aboutHours div {
+  display: flex;
+  flex-direction: column;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid rgba(114, 0, 46, 0.25);
+}
+
+.aboutHours dt {
+  font-weight: bold;
+}
+
+.aboutHours dd {
+  margin: 0;
+}
+
+.aboutWhatsapp {
+  display: block;
+  margin-top: 1.5rem;
+}
+
+.aboutMap {
+  width: 100%;
+  min-height: 300px;
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
+}
+
+@media (min-width: 576px) {
+  .aboutWhatsapp {
+    display: inline-block;
+  }
+}
+
+@media (min-width: 768px) {
+  .aboutColumns {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .aboutMap {
+    min-height: 380px;
+  }
 }

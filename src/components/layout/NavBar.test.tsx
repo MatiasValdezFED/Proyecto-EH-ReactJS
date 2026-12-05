@@ -42,6 +42,15 @@ describe("NavBar", () => {
     }
   });
 
+  it("el enlace a Nosotros está dentro del menú colapsable (EH-23)", () => {
+    renderNavBar();
+
+    const menu = document.getElementById("menu-categorias") as HTMLElement;
+    expect(within(menu).getByRole("link", { name: "Nosotros" }).getAttribute("href")).toBe(
+      "/nosotros",
+    );
+  });
+
   it("el carrito queda fuera del menú colapsable, así que se ve siempre (EH-39)", () => {
     renderNavBar();
 

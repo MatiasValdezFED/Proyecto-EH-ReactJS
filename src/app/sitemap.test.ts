@@ -26,9 +26,10 @@ describe("sitemap", () => {
     for (const { slug } of CATEGORIES) {
       expect(urls).toContain(`https://entre-hilos.example.com/category/${slug}`);
     }
+    expect(urls).toContain("https://entre-hilos.example.com/nosotros");
     expect(urls).toContain("https://entre-hilos.example.com/item/p1");
     expect(urls).toContain("https://entre-hilos.example.com/item/p2");
-    expect(urls).toHaveLength(1 + CATEGORIES.length + 2);
+    expect(urls).toHaveLength(1 + 1 + CATEGORIES.length + 2);
   });
 
   it("no incluye el carrito ni el checkout", async () => {
