@@ -25,7 +25,8 @@ La motivación principal de este trabajo fue crear una tienda ecommerce para el 
 - **Botón "Seguir comprando"** en el detalle, después de agregar un producto, para seguir navegando sin pasar por el carrito.
 - **Carrito** con subtotal por producto, precio total, cambio de cantidades con los botones − y + (sin superar el stock), eliminación de productos y opción de vaciarlo. El ícono de la barra de navegación muestra la cantidad de unidades. El carrito se guarda en el navegador (`localStorage`, clave `entre-hilos:cart:v1`): sobrevive a recargar la página, se sincroniza entre pestañas y queda vacío después de una compra.
 - **Checkout** con validación de campos obligatorios (teléfono y email), formato de email y confirmación del email. Al enviar, la orden se guarda en la base de datos y se muestra su número.
-- **Botón flotante de WhatsApp** para contactar al local.
+- **Diseño responsive (mobile first):** sin scroll horizontal desde 360 px. La barra de navegación se pliega en un menú por debajo de 768 px (el carrito siempre queda visible), el catálogo pasa de 1 columna (< 576 px) a 2 (< 992 px), 3 y 4 en escritorio, el detalle apila imagen y datos en celular, y los botones del carrito y el checkout ocupan todo el ancho. Los campos de formulario usan 16 px para evitar el zoom automático de iOS.
+- **Botón flotante de WhatsApp** para contactar al local (más chico en celular, con espacio al final de la página para que no tape los botones).
 - **Alertas** (Toastify) al agregar, borrar, vaciar o enviar el carrito, y un indicador de carga mientras se traen los productos.
 
 Algunas lógicas de validación del checkout y el Loading fueron investigadas por fuera de las clases, en Internet y con ChatGPT.

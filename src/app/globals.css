@@ -15,6 +15,26 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
+
+  /* Margen lateral de las pantallas: crece con el ancho (mobile first). */
+  --page-gutter: 16px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-gutter: 40px;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --page-gutter: 75px;
+  }
+}
+
+img,
+video {
+  max-width: 100%;
 }
 
 a {
@@ -28,11 +48,19 @@ a:hover {
 
 body {
   margin: 0;
-  padding: 0;
+  /* Deja lugar al botón flotante de WhatsApp para que no tape los botones del final de la página. */
+  padding: 0 0 5rem;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 768px) {
+  body {
+    padding-bottom: 0;
+  }
 }
 
 h1 {
-  font-size: 3.2em;
+  font-size: clamp(1.9rem, 7vw, 3.2rem);
   line-height: 1.1;
 }
 
@@ -70,13 +98,49 @@ button:focus-visible {
 }
 
 .imgLogo {
-  width: 90px;
+  width: 56px;
   height: auto;
 }
 
+@media (min-width: 768px) {
+  .imgLogo {
+    width: 90px;
+  }
+}
+
+/* El carrito queda entre el logo y el botón del menú, siempre visible. */
+.navCart {
+  margin-left: auto;
+  margin-right: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .navCart {
+    order: 3;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+.mainNav .navbar-toggler {
+  border-color: rgba(255, 255, 255, 0.6);
+  background-color: transparent !important;
+}
+.mainNav .navbar-toggler-icon {
+  filter: invert(1);
+}
+
 .linkNav {
+  display: block;
+  padding: 0.6rem 0;
   color: white;
-  margin: 10px;
+}
+
+@media (min-width: 768px) {
+  .linkNav {
+    margin: 10px;
+    padding: 0;
+  }
 }
 .linkNav:hover {
   color: white;
@@ -111,19 +175,29 @@ button:focus-visible {
 
 .whatsappButton {
   position: fixed;
-  bottom: 30px;
-  right: 30px;
+  bottom: 16px;
+  right: 16px;
   z-index: 50;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 65px;
-  height: 65px;
+  width: 52px;
+  height: 52px;
   background-color: green;
   color: white;
   border-radius: 50%;
-  font-size: 50px;
+  font-size: 38px;
   box-shadow: 0px 1px 10px rgba(0, 0, 0, 0.3);
+}
+
+@media (min-width: 768px) {
+  .whatsappButton {
+    bottom: 30px;
+    right: 30px;
+    width: 65px;
+    height: 65px;
+    font-size: 50px;
+  }
 }
 .whatsappButton:hover {
   color: white;
@@ -134,7 +208,7 @@ button:focus-visible {
 .loading {
   text-align: center;
   background: beige;
-  padding: 50px;
+  padding: 50px var(--page-gutter);
   min-height: 70vh;
 }
 
@@ -142,7 +216,8 @@ button:focus-visible {
 
 .greetingContainer {
   position: relative;
-  min-height: 25vh;
+  min-height: clamp(160px, 25vh, 320px);
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -155,7 +230,7 @@ button:focus-visible {
   padding: 0 1rem;
   text-align: center;
   font-weight: bold;
-  font-size: 25px;
+  font-size: clamp(1.25rem, 5.5vw, 1.6rem);
   font-style: italic;
   color: white;
 }
@@ -183,18 +258,37 @@ button:focus-visible {
 
 .categoryTitle {
   margin: 0;
-  padding: 24px 75px 0;
+  padding: 24px var(--page-gutter) 0;
   background: beige;
   color: #72002eff;
-  font-size: 2em;
+  font-size: clamp(1.5rem, 6vw, 2rem);
 }
 
 .productos__grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  /* 1 columna en celular, 2 en tablet y 3–4 en escritorio. */
+  grid-template-columns: 1fr;
   background-color: beige;
-  padding: 75px;
+  padding: 24px var(--page-gutter) 48px;
   gap: 20px;
+}
+
+@media (min-width: 576px) {
+  .productos__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .productos__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1400px) {
+  .productos__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 /* Buscador y orden del catálogo */
@@ -204,7 +298,7 @@ button:focus-visible {
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 16px;
-  padding: 24px 75px 0;
+  padding: 24px var(--page-gutter) 0;
   background: beige;
   color: #213547;
 }
@@ -220,12 +314,26 @@ button:focus-visible {
   max-width: 420px;
 }
 
+@media (max-width: 575.98px) {
+  .catalogToolbar__field,
+  .catalogToolbar__field:first-child {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .catalogToolbar button {
+    width: 100%;
+  }
+}
+
 .catalogToolbar input,
 .catalogToolbar select {
   padding: 0.5em 0.75em;
   border: 1px solid #72002eff;
   border-radius: 8px;
   font: inherit;
+  /* 16 px como mínimo: evita el zoom automático de iOS al enfocar el campo. */
+  font-size: max(16px, 1em);
   background: white;
   color: #213547;
 }
@@ -236,7 +344,7 @@ button:focus-visible {
 
 .catalogSummary {
   margin: 0;
-  padding: 16px 75px 0;
+  padding: 16px var(--page-gutter) 0;
   background: beige;
   color: #213547;
 }
@@ -245,7 +353,7 @@ button:focus-visible {
   background: beige;
   color: #213547;
   text-align: center;
-  padding: 75px;
+  padding: 48px var(--page-gutter);
   min-height: 50vh;
 }
 
@@ -258,8 +366,8 @@ button:focus-visible {
 .productCard {
   width: 100%;
   text-align: center;
-  --bs-card-spacer-y: 2rem;
-  --bs-card-spacer-x: 3rem;
+  --bs-card-spacer-y: 1.5rem;
+  --bs-card-spacer-x: 1.5rem;
   box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
   border-radius: 0 !important;
   border-top-left-radius: 3rem !important;
@@ -277,7 +385,7 @@ button:focus-visible {
 .cardImg {
   object-fit: cover;
   width: 100%;
-  height: 300px;
+  height: 220px;
   border-radius: 0 !important;
   border-top-left-radius: 3rem !important;
   border-top-right-radius: 3rem !important;
@@ -305,29 +413,59 @@ button:focus-visible {
 
 .detailBack {
   background: beige;
-  padding: 160px;
+  padding: 24px var(--page-gutter) 48px;
 }
 
+/* Mobile: imagen arriba y datos abajo. */
 .detail {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   width: 45rem;
   max-width: 100%;
   margin: 0 auto;
-  padding: 70px;
-  border-radius: 40px !important;
+  padding: 1.5rem;
+  border-radius: 24px !important;
   box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
 }
 
 .bodyDetail {
   display: block;
-  margin-left: 35px;
+  margin-top: 1.5rem;
 }
 
 .cardImgDetail {
-  width: 63%;
-  height: 370px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 450 / 370;
   object-fit: cover;
+}
+
+/* Escritorio: dos columnas. */
+@media (min-width: 768px) {
+  .detailBack {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+
+  .detail {
+    flex-direction: row;
+    width: 55rem;
+    padding: 3rem;
+    border-radius: 40px !important;
+  }
+
+  .bodyDetail {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-top: 0;
+    margin-left: 35px;
+  }
+
+  .cardImgDetail {
+    width: 50%;
+    height: 370px;
+    aspect-ratio: auto;
+  }
 }
 
 .detailTitle {
@@ -335,9 +473,17 @@ button:focus-visible {
 }
 
 .btnFinalizar {
-  margin-bottom: 20px;
-  margin-left: 10px;
+  display: block;
+  margin-bottom: 12px;
   border-radius: 9px;
+}
+
+@media (min-width: 576px) {
+  .btnFinalizar {
+    display: inline-block;
+    margin-left: 10px;
+    margin-bottom: 20px;
+  }
 }
 
 /* ItemCount */
@@ -345,7 +491,14 @@ button:focus-visible {
 .counterButton {
   display: flex;
   align-items: center;
-  padding-left: 35px;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .counterButton {
+    justify-content: flex-start;
+    padding-left: 35px;
+  }
 }
 
 .count {
@@ -355,7 +508,7 @@ button:focus-visible {
 }
 
 .plusLess {
-  width: 33px;
+  width: 44px;
   padding: 0.3em 0;
   color: white;
 }
@@ -373,7 +526,15 @@ button:focus-visible {
 }
 
 .addButton {
-  margin: 25px;
+  margin: 25px 0;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .addButton {
+    margin: 25px;
+    text-align: left;
+  }
 }
 .addButton button {
   color: white;
@@ -403,15 +564,37 @@ button:focus-visible {
 
 .articuloCarrito {
   display: flex;
-  flex-direction: row;
-  justify-content: space-evenly;
+  /* Mobile: los datos del ítem se apilan. */
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  width: 50%;
-  margin-left: 25%;
-  padding: 0.5rem;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 1rem 0.5rem;
   background-color: #72002e;
   color: white;
   border-radius: 1rem;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .articuloCarrito {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    width: 90%;
+    margin-left: 5%;
+    padding: 0.5rem;
+    text-align: left;
+  }
+}
+
+@media (min-width: 1200px) {
+  .articuloCarrito {
+    width: 60%;
+    margin-left: 20%;
+  }
 }
 
 .articuloCarrito p {
@@ -429,8 +612,14 @@ button:focus-visible {
 }
 
 .artTitulo {
-  width: 200px;
+  max-width: 100%;
   margin: 0;
+}
+
+@media (min-width: 768px) {
+  .artTitulo {
+    width: 200px;
+  }
 }
 
 .carritoImagen {
@@ -445,21 +634,39 @@ button:focus-visible {
   flex-direction: column;
   flex-wrap: wrap;
   align-content: center;
-  align-items: center;
+  /* Mobile: los botones ocupan todo el ancho. */
+  align-items: stretch;
+  padding: 0 var(--page-gutter);
+  text-align: center;
+}
+
+@media (min-width: 576px) {
+  .cartActions {
+    align-items: center;
+  }
 }
 
 /* Botones de acción del carrito: sirven tanto para <button> como para <Link>. */
 .carritoFinalizar {
-  display: inline-block;
+  display: block;
+  width: 100%;
   margin-bottom: 20px;
   padding: 0.6em 1.2em;
   border-radius: 9px !important;
+  text-align: center;
   background-color: #72002e;
   color: white !important;
   font-weight: bold;
 }
 .carritoFinalizar:hover {
   background-color: #5a0024;
+}
+
+@media (min-width: 576px) {
+  .carritoFinalizar {
+    display: inline-block;
+    width: auto;
+  }
 }
 
 /* Checkout */
@@ -474,7 +681,8 @@ button:focus-visible {
 
 .checkoutForm,
 .checkoutSummary {
-  flex: 1 1 320px;
+  flex: 1 1 min(320px, 100%);
+  min-width: 0;
   max-width: 560px;
 }
 
@@ -488,6 +696,8 @@ button:focus-visible {
   padding: 0.5rem 0.75rem;
   border: 1px solid #72002e;
   border-radius: 0.5rem;
+  /* 16 px como mínimo: evita el zoom automático de iOS al enfocar el campo. */
+  font-size: 1rem;
 }
 
 .checkoutField input[aria-invalid="true"] {
