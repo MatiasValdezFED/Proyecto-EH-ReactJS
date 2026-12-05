@@ -26,6 +26,7 @@ La motivación principal de este trabajo fue crear una tienda ecommerce para el 
 - **Carrito** con subtotal por producto, precio total, cambio de cantidades con los botones − y + (sin superar el stock), eliminación de productos y opción de vaciarlo. El ícono de la barra de navegación muestra la cantidad de unidades. El carrito se guarda en el navegador (`localStorage`, clave `entre-hilos:cart:v1`): sobrevive a recargar la página, se sincroniza entre pestañas y queda vacío después de una compra.
 - **Checkout** con validación de campos obligatorios (teléfono y email), formato de email y confirmación del email. Al enviar, la orden se guarda en la base de datos y se muestra su número.
 - **Diseño responsive (mobile first):** sin scroll horizontal desde 360 px. La barra de navegación se pliega en un menú por debajo de 768 px (el carrito siempre queda visible), el catálogo pasa de 1 columna (< 576 px) a 2 (< 992 px), 3 y 4 en escritorio, el detalle apila imagen y datos en celular, y los botones del carrito y el checkout ocupan todo el ancho. Los campos de formulario usan 16 px para evitar el zoom automático de iOS.
+- **SEO y vista previa al compartir:** cada página tiene su `<title>` (`Lanas | Entre Hilos`), descripción y Open Graph en español (`es_AR`). Incluye favicon, imagen de vista previa de 1200×630 con el logo, `/sitemap.xml` (home, categorías y productos, leídos de la base) y `/robots.txt` (excluye `/cart` y `/checkout`). La vista previa de un producto usa su imagen si es PNG, JPG o WebP; con SVG usa la imagen de la marca, porque WhatsApp y LinkedIn no muestran SVG.
 - **Botón flotante de WhatsApp** para contactar al local (más chico en celular, con espacio al final de la página para que no tape los botones).
 - **Alertas** (Toastify) al agregar, borrar, vaciar o enviar el carrito, y un indicador de carga mientras se traen los productos.
 
@@ -60,6 +61,8 @@ npm run dev
 ```
 
 Después abrí http://localhost:3000/ en el navegador.
+
+`NEXT_PUBLIC_SITE_URL` (opcional) es la URL pública del sitio y arma los enlaces absolutos del sitemap, de robots y de la vista previa. Si falta, en Vercel se usa la URL de producción del proyecto y, en local, `http://localhost:3000`.
 
 ### Scripts
 
@@ -104,6 +107,8 @@ public/             # Logo, video de fondo e imágenes de productos
 | `/cart`                | Carrito                                  |
 | `/checkout`            | Finalizar compra                         |
 | `/checkout/success`    | Resumen de la orden y envío por WhatsApp |
+| `/sitemap.xml`         | Sitemap (home, categorías y productos)   |
+| `/robots.txt`          | Reglas para buscadores                   |
 
 ## Base de datos
 

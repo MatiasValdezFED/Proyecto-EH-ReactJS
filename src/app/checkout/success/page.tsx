@@ -7,7 +7,7 @@ import { orderNumber } from "@/lib/orders";
 import { buildWhatsAppOrderUrl } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
-  title: "¡Gracias por tu compra! | Entre Hilos Mercería",
+  title: "¡Gracias por tu compra!",
 };
 
 // La orden se lee de la base en cada request: no se toca la base durante el build (lo necesita la CI).

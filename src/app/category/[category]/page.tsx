@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CatalogResults from "@/components/products/CatalogResults";
 import CatalogToolbar from "@/components/products/CatalogToolbar";
@@ -5,10 +6,29 @@ import Hero from "@/components/products/Hero";
 import { buildCatalogHref } from "@/lib/catalog-search";
 import { CATEGORIES, isCategorySlug } from "@/lib/categories";
 import { getProducts } from "@/lib/products";
+import { buildOpenGraph } from "@/lib/seo";
 import { parseCatalogSearchParams } from "@/lib/validation/catalog";
 
 // Consulta la base en cada request: no se toca la base durante el build (lo necesita la CI).
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ category: string }>;
+}): Promise<Metadata> {
+  const { category } = await params;
+  const label = CATEGORIES.find((c) => c.slug === category)?.label;
+  // Una categoría inexistente la resuelve la página con `notFound()`.
+  if (!label) return {};
+
+  const description = `${label} en Entre Hilos Mercería. Mirá los productos y armá tu pedido online.`;
+  return {
+    title: label,
+    description,
+    openGraph: buildOpenGraph({ title: label, description }),
+  };
+}
 
 export default async function CategoryPage({
   params,
