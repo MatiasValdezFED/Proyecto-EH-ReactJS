@@ -27,6 +27,7 @@ La motivación principal de este trabajo fue crear una tienda ecommerce para el 
 - **Checkout** con validación de campos obligatorios (teléfono y email), formato de email y confirmación del email. Al enviar, la orden se guarda en la base de datos y se muestra su número.
 - **Diseño responsive (mobile first):** sin scroll horizontal desde 360 px. La barra de navegación se pliega en un menú por debajo de 768 px (el carrito siempre queda visible), el catálogo pasa de 1 columna (< 576 px) a 2 (< 992 px), 3 y 4 en escritorio, el detalle apila imagen y datos en celular, y los botones del carrito y el checkout ocupan todo el ancho. Los campos de formulario usan 16 px para evitar el zoom automático de iOS.
 - **SEO y vista previa al compartir:** cada página tiene su `<title>` (`Lanas | Entre Hilos`), descripción y Open Graph en español (`es_AR`). Incluye favicon, imagen de vista previa de 1200×630 con el logo, `/sitemap.xml` (home, categorías y productos, leídos de la base) y `/robots.txt` (excluye `/cart` y `/checkout`). La vista previa de un producto usa su imagen si es PNG, JPG o WebP; con SVG usa la imagen de la marca, porque WhatsApp y LinkedIn no muestran SVG.
+- **Nosotros, 404 y footer:** la página `/nosotros` tiene la historia del local, la dirección, los horarios, un mapa de Google Maps y un botón de WhatsApp; se enlaza desde la barra de navegación y desde el footer. Una ruta que no existe muestra una 404 con el estilo del sitio, un enlace al inicio y las categorías. **Los datos del local (dirección, horarios, mapa y email) son ficticios**: viven en `STORE_INFO` (`src/lib/config.ts`) y hay que reemplazarlos por los reales.
 - **Botón flotante de WhatsApp** para contactar al local (más chico en celular, con espacio al final de la página para que no tape los botones).
 - **Alertas** (Toastify) al agregar, borrar, vaciar o enviar el carrito, y un indicador de carga mientras se traen los productos.
 
@@ -107,8 +108,11 @@ public/             # Logo, video de fondo e imágenes de productos
 | `/cart`                | Carrito                                  |
 | `/checkout`            | Finalizar compra                         |
 | `/checkout/success`    | Resumen de la orden y envío por WhatsApp |
+| `/nosotros`            | Historia, dirección, horarios y mapa     |
 | `/sitemap.xml`         | Sitemap (home, categorías y productos)   |
 | `/robots.txt`          | Reglas para buscadores                   |
+
+**Estados HTTP.** Las páginas se transmiten con `loading.tsx`, así que una vez que empieza la respuesta el status ya no se puede cambiar a 404 (ver la sección "Status codes" de la doc de `loading` de Next). Por eso `src/proxy.ts` devuelve 404 antes del render, sin consultar la base, para una categoría que no existe y para un `/checkout/success?order=` que no es un UUID. Un producto o una orden con formato válido pero inexistente se resuelve con la base: la página muestra el "no encontrado" con `<meta name="robots" content="noindex">`, pero responde 200.
 
 ## Base de datos
 

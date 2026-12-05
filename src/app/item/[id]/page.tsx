@@ -37,6 +37,9 @@ export async function generateMetadata({
 export default async function ItemPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const product = await loadProduct(id);
+  // Un producto inexistente responde 200 con `noindex` y no 404: la respuesta ya empezó a
+  // transmitirse (loading.tsx) y saber si existe requiere la base, que el proxy no debe consultar.
+  // Ver `src/lib/route-guards.ts`.
   if (!product) notFound();
 
   return (

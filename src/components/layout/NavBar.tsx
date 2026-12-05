@@ -60,6 +60,9 @@ export default function NavBar() {
                 {label}
               </Link>
             ))}
+            <Link className="linkNav" href="/nosotros" onClick={() => setExpanded(false)}>
+              Nosotros
+            </Link>
           </Nav>
         </Navbar.Collapse>
       </Container>

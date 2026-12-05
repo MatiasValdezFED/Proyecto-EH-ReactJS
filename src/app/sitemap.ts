@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: absoluteUrl("/"), changeFrequency: "weekly", priority: 1 },
+    { url: absoluteUrl("/nosotros"), changeFrequency: "monthly" as const, priority: 0.5 },
     ...CATEGORIES.map(({ slug }) => ({
       url: absoluteUrl(`/category/${slug}`),
       changeFrequency: "weekly" as const,
