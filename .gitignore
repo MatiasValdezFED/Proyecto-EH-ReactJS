@@ -36,3 +36,6 @@ next-env.d.ts
 *.env
 vercel.env
 .vercel
+
+# Capturas de tiendas de terceros del rediseño (uso interno, no versionar)
+docs/rediseno/capturas/
