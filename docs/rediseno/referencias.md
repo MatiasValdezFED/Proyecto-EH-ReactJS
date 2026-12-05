@@ -1,6 +1,6 @@
 # Rediseño: tiendas de referencia y dirección visual
 
-Documento de la tarea [EH-45](https://matiasvaldez33.atlassian.net/browse/EH-45), parte de la épica [EH-44](https://matiasvaldez33.atlassian.net/browse/EH-44). Fija **qué se quiere imitar** antes de tocar código. La dirección (paleta, tipografía, animación) está propuesta y **pendiente de aprobación del dueño** (ver "Decisiones pendientes").
+Documento de la tarea [EH-45](https://matiasvaldez33.atlassian.net/browse/EH-45), parte de la épica [EH-44](https://matiasvaldez33.atlassian.net/browse/EH-44). Fija **qué se quiere imitar** antes de tocar código. La dirección (paleta, tipografía, animación) fue **aprobada por el dueño** el 5 de diciembre de 2026 (ver "Decisiones aprobadas por el dueño").
 
 ## Cómo se hizo
 
@@ -140,12 +140,12 @@ Reglas:
 └────────────────────────────────────────────────────┘
 ```
 
-## Decisiones pendientes del dueño
+## Decisiones aprobadas por el dueño (5 de diciembre de 2026)
 
-1. **Tipografía:** A (Fraunces + Inter) o B (Plus Jakarta Sans + Inter).
-2. **Fondo y acento:** aprobar el crema cálido `#FAF6F0` y la mostaza `#C98B2B`, o mantener el beige actual.
-3. **Héroe:** hoy el sitio tiene un video de lanas (`public/videos/lanas2.mp4`) y no hay fotos reales de productos. Opciones: conservar el video optimizado (EH-55) o usar una imagen.
-4. **Cuando EH-45 esté aprobado**, ajustar las descripciones de las tareas de la épica que cambien de alcance.
+1. **Tipografía:** opción A, Fraunces (títulos) + Inter (texto).
+2. **Fondo y acento:** crema cálido `#FAF6F0` y mostaza `#C98B2B` (siempre con texto oscuro), manteniendo el bordó `#72002E` de marca.
+3. **Héroe:** se conserva el video de lanas (`public/videos/lanas2.mp4`), optimizado y con imagen de portada (EH-55).
+4. Ninguna de las tareas de la épica cambia de alcance con estas decisiones.
 
 ## Capturas (solo uso interno, no versionadas)
 
