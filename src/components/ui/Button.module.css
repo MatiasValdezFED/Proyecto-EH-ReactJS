@@ -1,0 +1,135 @@
+/* Botón del sistema de diseño (EH-46). Todo sale de src/styles/tokens.css. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.button:active:not(:disabled, [aria-disabled="true"]) {
+  transform: translateY(1px);
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Cargando: se ve ocupado, no deshabilitado. */
+.button.loading {
+  opacity: 1;
+  cursor: progress;
+}
+
+/* Variantes. El color se repite en :hover porque `a:hover` global tiene más especificidad. */
+
+.primary,
+.primary:visited {
+  background-color: var(--color-brand);
+  color: var(--color-on-brand);
+}
+.primary:hover:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--color-brand-dark);
+  color: var(--color-on-brand);
+}
+.primary:active:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--color-brand-darker);
+}
+
+.secondary,
+.secondary:visited {
+  background-color: transparent;
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+.secondary:hover:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--color-surface-tint);
+  color: var(--color-brand-dark);
+}
+.secondary:active:not(:disabled, [aria-disabled="true"]) {
+  background-color: color-mix(in srgb, var(--color-brand) 12%, transparent);
+}
+
+.ghost,
+.ghost:visited {
+  background-color: transparent;
+  color: var(--color-brand);
+}
+.ghost:hover:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--color-surface-tint);
+  color: var(--color-brand-dark);
+}
+.ghost:active:not(:disabled, [aria-disabled="true"]) {
+  background-color: color-mix(in srgb, var(--color-brand) 12%, transparent);
+}
+
+/* Tamaños: `md` y `lg` cumplen los 44 px mínimos de área táctil. */
+
+.sm {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+.md {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--text-base);
+}
+.lg {
+  min-height: 3.25rem;
+  padding: var(--space-3) var(--space-8);
+  font-size: var(--text-lg);
+  border-radius: var(--radius-lg);
+}
+
+.fullWidth {
+  display: flex;
+  width: 100%;
+}
+
+/* Indicador de carga: el único giro continuo del sistema (es un estado, no decoración). */
+.spinner {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+  .button:active:not(:disabled, [aria-disabled="true"]) {
+    transform: none;
+  }
+  /* Sin giro: el anillo abierto igual indica que hay algo en curso. */
+  .spinner {
+    animation: none;
+  }
+}
