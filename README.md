@@ -39,17 +39,18 @@ Algunas lógicas de validación del checkout y el Loading fueron investigadas po
 
 ## Tecnologías
 
-| Uso                   | Herramienta                                                                                      |
-| --------------------- | ------------------------------------------------------------------------------------------------ |
-| Framework             | [Next.js 16](https://nextjs.org/) (App Router) y [React 19](https://react.dev/)                  |
-| Lenguaje              | [TypeScript](https://www.typescriptlang.org/)                                                    |
-| Estilos y componentes | [Bootstrap 5](https://getbootstrap.com/) y [React-Bootstrap](https://react-bootstrap.github.io/) |
-| Base de datos         | [Postgres en Neon](https://neon.tech/) con [Drizzle ORM](https://orm.drizzle.team/)              |
-| Validación            | [Zod](https://zod.dev/)                                                                          |
-| Alertas               | [Toastify](https://apvarun.github.io/toastify-js/)                                               |
-| Íconos                | [React-Icons](https://react-icons.github.io/react-icons/)                                        |
-| Tests                 | [Vitest](https://vitest.dev/) y [Testing Library](https://testing-library.com/)                  |
-| Publicación           | [Vercel](https://vercel.com/)                                                                    |
+| Uso                   | Herramienta                                                                                                                                                                                                                                                                        |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework             | [Next.js 16](https://nextjs.org/) (App Router) y [React 19](https://react.dev/)                                                                                                                                                                                                    |
+| Lenguaje              | [TypeScript](https://www.typescriptlang.org/)                                                                                                                                                                                                                                      |
+| Estilos y componentes | [Sistema de diseño propio](docs/rediseno/sistema-de-diseno.md): tokens CSS, CSS Modules y componentes base. [Bootstrap 5](https://getbootstrap.com/) y [React-Bootstrap](https://react-bootstrap.github.io/) siguen cargados solo de forma transitoria (se retiran en el rediseño) |
+| Tipografía            | [Fraunces](https://fonts.google.com/specimen/Fraunces) (títulos) e [Inter](https://fonts.google.com/specimen/Inter) (texto), autoalojadas con `next/font`                                                                                                                          |
+| Base de datos         | [Postgres en Neon](https://neon.tech/) con [Drizzle ORM](https://orm.drizzle.team/)                                                                                                                                                                                                |
+| Validación            | [Zod](https://zod.dev/)                                                                                                                                                                                                                                                            |
+| Alertas               | [Toastify](https://apvarun.github.io/toastify-js/)                                                                                                                                                                                                                                 |
+| Íconos                | [React-Icons](https://react-icons.github.io/react-icons/)                                                                                                                                                                                                                          |
+| Tests                 | [Vitest](https://vitest.dev/) y [Testing Library](https://testing-library.com/)                                                                                                                                                                                                    |
+| Publicación           | [Vercel](https://vercel.com/)                                                                                                                                                                                                                                                      |
 
 ## Arquitectura
 
@@ -111,14 +112,15 @@ Después abrí http://localhost:3000/ en el navegador.
 ```
 src/
 ├── app/            # Rutas (App Router), layout raíz y estilos globales
-├── components/     # Componentes: layout, productos, carrito y checkout
+├── components/     # Componentes: layout, productos, carrito, checkout y ui (base del sistema de diseño)
 ├── db/             # Esquema de Drizzle, conexión y seed de productos
 ├── lib/            # Consultas, validación, formato y utilidades
+├── styles/         # Tokens de diseño (tokens.css): colores, tipografía, espaciado, radios, sombras y movimiento
 └── proxy.ts        # 404 antes del render (categorías y órdenes inválidas)
 drizzle/            # Migraciones SQL
 scripts/            # Seed de la base (db:seed)
 public/             # Logo, video de fondo e imágenes de productos
-docs/               # Imágenes del README
+docs/               # Imágenes del README y documentos del rediseño (docs/rediseno)
 .github/workflows/  # Integración continua
 ```
 

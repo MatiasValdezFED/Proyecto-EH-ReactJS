@@ -1,11 +1,30 @@
 import type { Metadata } from "next";
+import { Fraunces, Inter } from "next/font/google";
 import "bootstrap/dist/css/bootstrap.min.css";
+import "@/styles/tokens.css";
 import "./globals.css";
 import CartProvider from "@/components/cart/CartProvider";
 import Footer from "@/components/layout/Footer";
 import NavBar from "@/components/layout/NavBar";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, getSiteUrl } from "@/lib/site";
+
+// Tipografías autoalojadas por next/font: `display: swap` y fallback con métricas ajustadas
+// (evita el salto de layout al cargar). Exponen variables CSS que consume `tokens.css`.
+// Fraunces solo se usa en títulos (peso 600): un único peso estático pesa mucho menos que la variable.
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: "600",
+  display: "swap",
+  preload: false,
+  variable: "--font-fraunces",
+});
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  variable: "--font-inter",
+});
 
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
@@ -26,7 +45,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
+    <html lang="es" className={`${fraunces.variable} ${inter.variable}`}>
       <body>
         <CartProvider>
           <NavBar />

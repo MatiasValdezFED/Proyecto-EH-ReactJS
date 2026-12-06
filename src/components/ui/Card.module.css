@@ -1,0 +1,56 @@
+.card {
+  position: relative;
+  box-sizing: border-box;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.tint {
+  background-color: var(--color-surface-tint);
+}
+
+.padding-none {
+  padding: 0;
+}
+.padding-sm {
+  padding: var(--space-3);
+}
+.padding-md {
+  padding: var(--space-5);
+}
+.padding-lg {
+  padding: var(--space-8);
+}
+
+/* La sombra grande vive en un pseudo-elemento y solo se anima su opacidad (no la sombra). */
+.interactive {
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.interactive::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+.interactive:hover {
+  transform: translateY(-2px);
+}
+.interactive:hover::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interactive,
+  .interactive::after {
+    transition: none;
+  }
+  .interactive:hover {
+    transform: none;
+  }
+}

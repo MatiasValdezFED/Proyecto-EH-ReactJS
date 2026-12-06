@@ -1,0 +1,36 @@
+.skeleton {
+  display: block;
+  background-color: color-mix(in srgb, var(--color-brand) 10%, var(--color-bg));
+  /* Respira con opacidad: es un estado de carga, el único movimiento en bucle permitido. */
+  animation: pulse 1.4s var(--ease-standard) infinite;
+}
+
+.text {
+  width: 100%;
+  height: 1em;
+  border-radius: var(--radius-sm);
+}
+
+.rect {
+  width: 100%;
+  height: 8rem;
+  border-radius: var(--radius-md);
+}
+
+.circle {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
