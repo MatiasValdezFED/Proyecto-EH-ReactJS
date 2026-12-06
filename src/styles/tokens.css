@@ -1,0 +1,127 @@
+/* Tokens de diseño de Entre Hilos (EH-46).
+   Única fuente de colores, tipografía, espaciado, radios, sombras y movimiento.
+   Los valores salen de la dirección visual aprobada en docs/rediseno/referencias.md.
+   Regla: ningún otro archivo CSS lleva colores hex ni medidas sueltas; si falta un valor, se agrega acá. */
+
+:root {
+  /* ───────── Color: marca ───────── */
+  --color-brand: #72002e;
+  --color-brand-dark: #5a0024; /* hover */
+  --color-brand-darker: #4a001e; /* presionado */
+  --color-brand-rgb: 114, 0, 46; /* para sombras de foco de Bootstrap */
+  --color-on-brand: #ffffff; /* texto sobre la marca (contraste 12,0) */
+
+  /* ───────── Color: neutros y superficies ───────── */
+  --color-bg: #faf6f0; /* fondo de página (crema cálido) */
+  --color-surface: #ffffff; /* tarjetas, campos de formulario */
+  --color-surface-tint: #fbf1f4; /* tarjetas e ilustraciones (rosado suave) */
+  --color-text: #2a1a20; /* texto principal (contraste 15,4 sobre el fondo) */
+  --color-text-muted: #6b5560; /* texto de apoyo (contraste 6,3 sobre el fondo) */
+  --color-border: color-mix(in srgb, var(--color-brand) 25%, transparent);
+  --color-border-strong: var(--color-brand);
+  --color-overlay: rgb(0 0 0 / 50%);
+
+  /* ───────── Color: acento (siempre con texto oscuro) ───────── */
+  --color-accent: #c98b2b;
+  --color-on-accent: var(--color-text); /* contraste 5,7 */
+
+  /* ───────── Color: estados ───────── */
+  --color-success: #2f6b4f;
+  --color-success-soft: #e6f2ec;
+  --color-error: #b00020;
+  --color-error-soft: #fdeaed;
+  --color-warning: #7a4b00; /* texto de aviso: contraste 6,7 sobre el fondo de aviso */
+  --color-warning-soft: #fff3d6;
+  --color-whatsapp: #008000; /* botón flotante; con texto blanco */
+  --color-focus: var(--color-brand);
+
+  /* ───────── Tipografía ───────── */
+  /* `--font-fraunces` y `--font-inter` las define next/font en src/app/layout.tsx. */
+  --font-heading: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* Escala fluida: cada paso crece con el ancho de pantalla, sin saltos por breakpoint. */
+  --text-xs: clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
+  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+  --text-xl: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.25rem + 1.2vw, 2rem);
+  --text-3xl: clamp(1.9rem, 1.4rem + 2.2vw, 2.75rem);
+  --text-4xl: clamp(2.25rem, 1.5rem + 3.5vw, 3.5rem);
+
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-normal: 1.5;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ───────── Espaciado (base de 4 px) ───────── */
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem; /* 8 */
+  --space-2-5: 0.625rem; /* 10 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.25rem; /* 20 */
+  --space-6: 1.5rem; /* 24 */
+  --space-8: 2rem; /* 32 */
+  --space-10: 2.5rem; /* 40 */
+  --space-12: 3rem; /* 48 */
+  --space-16: 4rem; /* 64 */
+  --space-20: 5rem; /* 80 */
+
+  /* Margen lateral de las pantallas: crece con el ancho (mobile first). */
+  --page-gutter: var(--space-4);
+  --container-max: 82.5rem; /* 1320 px */
+  --container-narrow: 45rem; /* 720 px */
+
+  /* ───────── Radios ───────── */
+  --radius-sm: 0.25rem; /* 4 */
+  --radius-md: 0.5rem; /* 8 */
+  --radius-lg: 1rem; /* 16 */
+  --radius-xl: 1.5rem; /* 24 */
+  --radius-2xl: 2.5rem; /* 40 */
+  --radius-3xl: 3rem; /* 48: tarjetas de producto */
+  --radius-pill: 999px;
+
+  /* ───────── Sombras (3 niveles) ───────── */
+  --shadow-sm: 0 1px 3px rgb(42 26 32 / 12%);
+  --shadow-md: 0 7px 29px rgb(100 100 111 / 20%);
+  --shadow-lg: 0 18px 48px rgb(42 26 32 / 22%);
+
+  /* ───────── Movimiento (ver "Principios de animación" en referencias.md) ───────── */
+  --duration-fast: 150ms; /* microinteracción: hover, presionado */
+  --duration-base: 300ms; /* estándar: zoom de tarjeta, panel lateral */
+  --duration-slow: 450ms; /* entrada destacada: héroe, secciones */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.25, 0.8, 0.25, 1);
+
+  /* ───────── Capas ───────── */
+  --z-sticky: 20;
+  --z-floating: 50;
+  --z-overlay: 100;
+
+  /* ───────── Puente con Bootstrap (se retira con EH-48, ver docs/rediseno/sistema-de-diseno.md) ───────── */
+  --bs-body-font-family: var(--font-body);
+  --bs-body-color: var(--color-text);
+  --bs-body-bg: var(--color-surface);
+  --bs-link-color: var(--color-brand);
+  --bs-link-hover-color: var(--color-brand-dark);
+  --bs-heading-color: inherit;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-gutter: var(--space-10);
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --page-gutter: var(--space-20);
+  }
+}

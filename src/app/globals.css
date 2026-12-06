@@ -1,35 +1,22 @@
 /* Estilos globales y del layout raíz (NavBar, CartWidget, botón de WhatsApp).
-   Los estilos de cada pantalla se portan junto con la pantalla (catálogo, detalle, carrito, checkout). */
+   Los estilos de cada pantalla se portan junto con la pantalla (catálogo, detalle, carrito, checkout).
+   Colores, tipografía, espaciado, radios, sombras y movimiento salen de src/styles/tokens.css:
+   acá no van colores hex ni medidas sueltas (solo 1–2 px de bordes y tamaños de imagen o ícono). */
 
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  /* Solo tema claro: el diseño y la paleta aprobada no tienen versión oscura. */
+  color-scheme: light;
+  font-family: var(--font-body);
+  line-height: var(--leading-normal);
+  font-weight: var(--weight-regular);
+  color: var(--color-text);
+  background-color: var(--color-surface);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
-
-  /* Margen lateral de las pantallas: crece con el ancho (mobile first). */
-  --page-gutter: 16px;
-}
-
-@media (min-width: 768px) {
-  :root {
-    --page-gutter: 40px;
-  }
-}
-
-@media (min-width: 1200px) {
-  :root {
-    --page-gutter: 75px;
-  }
 }
 
 img,
@@ -38,17 +25,19 @@ video {
 }
 
 a {
-  font-weight: 500;
-  color: #646cff;
+  font-weight: var(--weight-medium);
+  color: var(--color-brand);
   text-decoration: none !important;
 }
 a:hover {
-  color: #535bf2;
+  color: var(--color-brand-dark);
 }
 
 body {
   margin: 0;
   padding: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
   overflow-wrap: break-word;
   /* El footer queda al final de la pantalla aunque la página sea corta. */
   min-height: 100vh;
@@ -56,42 +45,52 @@ body {
   flex-direction: column;
 }
 
-h1 {
-  font-size: clamp(1.9rem, 7vw, 3.2rem);
-  line-height: 1.1;
+/* Fraunces solo en los títulos grandes (h1–h3): los h4–h6 (por ejemplo el nombre en la tarjeta de
+   producto) quedan en Inter, así las pantallas que no tienen títulos grandes no descargan Fraunces. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
 }
 
-button {
-  border-radius: 8px;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: var(--weight-semibold);
+}
+
+h1 {
+  font-size: var(--text-3xl);
+  line-height: var(--leading-tight);
+}
+
+/* Estilo heredado de los botones sueltos. Los botones nuevos usan `Button` (src/components/ui),
+   que lleva la clase `ui-button` y queda fuera de esta regla. */
+button:not(.ui-button) {
+  border-radius: var(--radius-md);
   border: none !important;
   padding: 0.6em 1.2em;
   font-size: 1em;
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   font-family: inherit;
-  background-color: #72002eff !important;
+  background-color: var(--color-brand) !important;
   cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* NavBar */
 
 .mainNav {
-  background-color: #72002eff !important;
-  color: white;
+  background-color: var(--color-brand) !important;
+  color: var(--color-on-brand);
 }
 
 .imgLogo {
@@ -108,7 +107,7 @@ button:focus-visible {
 /* El carrito queda entre el logo y el botón del menú, siempre visible. */
 .navCart {
   margin-left: auto;
-  margin-right: 0.5rem;
+  margin-right: var(--space-2);
 }
 
 @media (min-width: 768px) {
@@ -120,7 +119,7 @@ button:focus-visible {
 }
 
 .mainNav .navbar-toggler {
-  border-color: rgba(255, 255, 255, 0.6);
+  border-color: color-mix(in srgb, var(--color-on-brand) 60%, transparent);
   background-color: transparent !important;
 }
 .mainNav .navbar-toggler-icon {
@@ -129,18 +128,18 @@ button:focus-visible {
 
 .linkNav {
   display: block;
-  padding: 0.6rem 0;
-  color: white;
+  padding: var(--space-2-5) 0;
+  color: var(--color-on-brand);
 }
 
 @media (min-width: 768px) {
   .linkNav {
-    margin: 10px;
+    margin: var(--space-2-5);
     padding: 0;
   }
 }
 .linkNav:hover {
-  color: white;
+  color: var(--color-on-brand);
 }
 
 /* CartWidget */
@@ -153,7 +152,7 @@ button:focus-visible {
 .carritoLogo {
   display: inline-block;
   padding: 0.6em 1.2em;
-  color: white;
+  color: var(--color-on-brand);
   line-height: 0;
 }
 
@@ -161,10 +160,10 @@ button:focus-visible {
   position: absolute;
   top: 0;
   right: 0;
-  background-color: red;
-  color: white;
+  background-color: var(--color-error);
+  color: var(--color-on-brand);
   border-radius: 45%;
-  font-size: 15px;
+  font-size: var(--text-sm);
   padding: 2px;
 }
 
@@ -172,16 +171,16 @@ button:focus-visible {
 
 .siteFooter {
   margin-top: auto;
-  background-color: #72002eff;
-  color: white;
+  background-color: var(--color-brand);
+  color: var(--color-on-brand);
   /* Deja lugar al botón flotante de WhatsApp para que no tape el final de la página. */
-  padding: 1.5rem 0 5.5rem;
+  padding: var(--space-6) 0 calc(var(--space-16) + var(--space-6));
 }
 
 .siteFooter__inner {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .siteFooter p {
@@ -189,7 +188,7 @@ button:focus-visible {
 }
 
 .siteFooter__name {
-  font-weight: bold;
+  font-weight: var(--weight-bold);
 }
 
 .siteFooter__address {
@@ -199,24 +198,24 @@ button:focus-visible {
 
 .siteFooter nav {
   display: flex;
-  gap: 1.5rem;
+  gap: var(--space-6);
 }
 
 .siteFooter a {
-  color: white;
+  color: var(--color-on-brand);
   text-decoration: underline !important;
 }
 
 @media (min-width: 768px) {
   .siteFooter {
-    padding-bottom: 1.5rem;
+    padding-bottom: var(--space-6);
   }
 
   /* Alineado a la izquierda: a la derecha queda el botón flotante de WhatsApp. */
   .siteFooter__inner {
     flex-direction: row;
     align-items: center;
-    gap: 3rem;
+    gap: var(--space-12);
   }
 }
 
@@ -224,40 +223,40 @@ button:focus-visible {
 
 .whatsappButton {
   position: fixed;
-  bottom: 16px;
-  right: 16px;
-  z-index: 50;
+  bottom: var(--space-4);
+  right: var(--space-4);
+  z-index: var(--z-floating);
   display: flex;
   align-items: center;
   justify-content: center;
   width: 52px;
   height: 52px;
-  background-color: green;
-  color: white;
+  background-color: var(--color-whatsapp);
+  color: var(--color-on-brand);
   border-radius: 50%;
   font-size: 38px;
-  box-shadow: 0px 1px 10px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-lg);
 }
 
 @media (min-width: 768px) {
   .whatsappButton {
-    bottom: 30px;
-    right: 30px;
+    bottom: var(--space-8);
+    right: var(--space-8);
     width: 65px;
     height: 65px;
     font-size: 50px;
   }
 }
 .whatsappButton:hover {
-  color: white;
+  color: var(--color-on-brand);
 }
 
 /* Loading */
 
 .loading {
   text-align: center;
-  background: beige;
-  padding: 50px var(--page-gutter);
+  background: var(--color-bg);
+  padding: var(--space-12) var(--page-gutter);
   min-height: 70vh;
 }
 
@@ -276,12 +275,14 @@ button:focus-visible {
   position: relative;
   z-index: 5;
   margin: 0;
-  padding: 0 1rem;
+  padding: 0 var(--space-4);
   text-align: center;
-  font-weight: bold;
-  font-size: clamp(1.25rem, 5.5vw, 1.6rem);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-xl);
   font-style: italic;
-  color: white;
+  /* Inter se carga sin cursiva: se permite la inclinación sintética hasta que el héroe se rediseñe (EH-50). */
+  font-synthesis: style;
+  color: var(--color-on-brand);
 }
 
 .video {
@@ -299,7 +300,7 @@ button:focus-visible {
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--color-overlay);
   mix-blend-mode: overlay;
 }
 
@@ -307,19 +308,19 @@ button:focus-visible {
 
 .categoryTitle {
   margin: 0;
-  padding: 24px var(--page-gutter) 0;
-  background: beige;
-  color: #72002eff;
-  font-size: clamp(1.5rem, 6vw, 2rem);
+  padding: var(--space-6) var(--page-gutter) 0;
+  background: var(--color-bg);
+  color: var(--color-brand);
+  font-size: var(--text-2xl);
 }
 
 .productos__grid {
   display: grid;
   /* 1 columna en celular, 2 en tablet y 3–4 en escritorio. */
   grid-template-columns: 1fr;
-  background-color: beige;
-  padding: 24px var(--page-gutter) 48px;
-  gap: 20px;
+  background-color: var(--color-bg);
+  padding: var(--space-6) var(--page-gutter) var(--space-12);
+  gap: var(--space-5);
 }
 
 @media (min-width: 576px) {
@@ -346,16 +347,16 @@ button:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 16px;
-  padding: 24px var(--page-gutter) 0;
-  background: beige;
-  color: #213547;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--page-gutter) 0;
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
 .catalogToolbar__field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .catalogToolbar__field:first-child {
@@ -378,40 +379,40 @@ button:focus-visible {
 .catalogToolbar input,
 .catalogToolbar select {
   padding: 0.5em 0.75em;
-  border: 1px solid #72002eff;
-  border-radius: 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
   font: inherit;
   /* 16 px como mínimo: evita el zoom automático de iOS al enfocar el campo. */
   font-size: max(16px, 1em);
-  background: white;
-  color: #213547;
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .catalogToolbar button {
-  color: white;
+  color: var(--color-on-brand);
 }
 
 .catalogSummary {
   margin: 0;
-  padding: 16px var(--page-gutter) 0;
-  background: beige;
-  color: #213547;
+  padding: var(--space-4) var(--page-gutter) 0;
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
 .emptyState {
-  background: beige;
-  color: #213547;
+  background: var(--color-bg);
+  color: var(--color-text);
   text-align: center;
-  padding: 48px var(--page-gutter);
+  padding: var(--space-12) var(--page-gutter);
   min-height: 50vh;
 }
 
 .emptyState a {
-  color: #72002eff;
+  color: var(--color-brand);
 }
 
 .emptyState a.btn {
-  color: white;
+  color: var(--color-on-brand);
 }
 
 /* Página 404 */
@@ -421,18 +422,18 @@ button:focus-visible {
 }
 
 .notFound h1 {
-  color: #72002eff;
+  color: var(--color-brand);
 }
 
 .notFound__categories {
-  margin-top: 2rem;
+  margin-top: var(--space-8);
 }
 
 .notFound__categories ul {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem 1.25rem;
+  gap: var(--space-2) var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -443,20 +444,20 @@ button:focus-visible {
 .productCard {
   width: 100%;
   text-align: center;
-  --bs-card-spacer-y: 1.5rem;
-  --bs-card-spacer-x: 1.5rem;
-  box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
+  --bs-card-spacer-y: var(--space-6);
+  --bs-card-spacer-x: var(--space-6);
+  box-shadow: var(--shadow-md);
   border-radius: 0 !important;
-  border-top-left-radius: 3rem !important;
-  border-top-right-radius: 3rem !important;
+  border-top-left-radius: var(--radius-3xl) !important;
+  border-top-right-radius: var(--radius-3xl) !important;
 }
 
 .productCard .card-body {
   display: flex;
   flex-direction: column;
   border-radius: 0 !important;
-  border-top-left-radius: 3rem !important;
-  border-top-right-radius: 3rem !important;
+  border-top-left-radius: var(--radius-3xl) !important;
+  border-top-right-radius: var(--radius-3xl) !important;
 }
 
 .cardImg {
@@ -464,22 +465,22 @@ button:focus-visible {
   width: 100%;
   height: 220px;
   border-radius: 0 !important;
-  border-top-left-radius: 3rem !important;
-  border-top-right-radius: 3rem !important;
+  border-top-left-radius: var(--radius-3xl) !important;
+  border-top-right-radius: var(--radius-3xl) !important;
 }
 
-/* Botón principal en el bordó de la marca, con texto blanco (contraste) en todos sus estados. */
+/* Botón principal de Bootstrap en el bordó de la marca, con texto blanco (contraste) en todos sus estados. */
 .btn-primary {
-  --bs-btn-color: #fff;
-  --bs-btn-bg: #72002e;
-  --bs-btn-border-color: #72002e;
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: #5a0024;
-  --bs-btn-hover-border-color: #5a0024;
-  --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: #4a001e;
-  --bs-btn-active-border-color: #4a001e;
-  --bs-btn-focus-shadow-rgb: 114, 0, 46;
+  --bs-btn-color: var(--color-on-brand);
+  --bs-btn-bg: var(--color-brand);
+  --bs-btn-border-color: var(--color-brand);
+  --bs-btn-hover-color: var(--color-on-brand);
+  --bs-btn-hover-bg: var(--color-brand-dark);
+  --bs-btn-hover-border-color: var(--color-brand-dark);
+  --bs-btn-active-color: var(--color-on-brand);
+  --bs-btn-active-bg: var(--color-brand-darker);
+  --bs-btn-active-border-color: var(--color-brand-darker);
+  --bs-btn-focus-shadow-rgb: var(--color-brand-rgb);
 }
 
 .productCard .btn {
@@ -489,8 +490,8 @@ button:focus-visible {
 /* Detalle de producto */
 
 .detailBack {
-  background: beige;
-  padding: 24px var(--page-gutter) 48px;
+  background: var(--color-bg);
+  padding: var(--space-6) var(--page-gutter) var(--space-12);
 }
 
 /* Mobile: imagen arriba y datos abajo. */
@@ -500,14 +501,14 @@ button:focus-visible {
   width: 45rem;
   max-width: 100%;
   margin: 0 auto;
-  padding: 1.5rem;
-  border-radius: 24px !important;
-  box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
+  padding: var(--space-6);
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--shadow-md);
 }
 
 .bodyDetail {
   display: block;
-  margin-top: 1.5rem;
+  margin-top: var(--space-6);
 }
 
 .cardImgDetail {
@@ -520,22 +521,22 @@ button:focus-visible {
 /* Escritorio: dos columnas. */
 @media (min-width: 768px) {
   .detailBack {
-    padding-top: 64px;
-    padding-bottom: 64px;
+    padding-top: var(--space-16);
+    padding-bottom: var(--space-16);
   }
 
   .detail {
     flex-direction: row;
     width: 55rem;
-    padding: 3rem;
-    border-radius: 40px !important;
+    padding: var(--space-12);
+    border-radius: var(--radius-2xl) !important;
   }
 
   .bodyDetail {
     flex: 1 1 0;
     min-width: 0;
     margin-top: 0;
-    margin-left: 35px;
+    margin-left: var(--space-8);
   }
 
   .cardImgDetail {
@@ -546,20 +547,20 @@ button:focus-visible {
 }
 
 .detailTitle {
-  font-size: 1.5rem;
+  font-size: var(--text-xl);
 }
 
 .btnFinalizar {
   display: block;
-  margin-bottom: 12px;
-  border-radius: 9px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-md);
 }
 
 @media (min-width: 576px) {
   .btnFinalizar {
     display: inline-block;
-    margin-left: 10px;
-    margin-bottom: 20px;
+    margin-left: var(--space-2-5);
+    margin-bottom: var(--space-5);
   }
 }
 
@@ -574,20 +575,20 @@ button:focus-visible {
 @media (min-width: 768px) {
   .counterButton {
     justify-content: flex-start;
-    padding-left: 35px;
+    padding-left: var(--space-8);
   }
 }
 
 .count {
-  margin-left: 25px;
-  margin-right: 25px;
-  font-weight: bold;
+  margin-left: var(--space-6);
+  margin-right: var(--space-6);
+  font-weight: var(--weight-bold);
 }
 
 .plusLess {
   width: 44px;
   padding: 0.3em 0;
-  color: white;
+  color: var(--color-on-brand);
 }
 .plusLess:disabled {
   opacity: 0.5;
@@ -596,25 +597,25 @@ button:focus-visible {
 
 .sinStock {
   width: 100%;
-  margin: 0 0 10px;
+  margin: 0 0 var(--space-2-5);
   text-align: center;
-  font-weight: bold;
-  color: #72002e;
+  font-weight: var(--weight-bold);
+  color: var(--color-brand);
 }
 
 .addButton {
-  margin: 25px 0;
+  margin: var(--space-6) 0;
   text-align: center;
 }
 
 @media (min-width: 768px) {
   .addButton {
-    margin: 25px;
+    margin: var(--space-6);
     text-align: left;
   }
 }
 .addButton button {
-  color: white;
+  color: var(--color-on-brand);
 }
 .addButton button:disabled {
   opacity: 0.5;
@@ -625,17 +626,17 @@ button:focus-visible {
 
 .tituloCarrito {
   margin: 0;
-  padding: 24px 0 0;
+  padding: var(--space-6) 0 0;
   text-align: center;
-  font-size: 2em;
+  font-size: var(--text-2xl);
 }
 
 .articulosCarrito {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-4);
   margin: 0;
-  padding: 10px;
+  padding: var(--space-2-5);
   list-style: none;
 }
 
@@ -645,13 +646,13 @@ button:focus-visible {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   width: 100%;
   margin: 0;
-  padding: 1rem 0.5rem;
-  background-color: #72002e;
-  color: white;
-  border-radius: 1rem;
+  padding: var(--space-4) var(--space-2);
+  background-color: var(--color-brand);
+  color: var(--color-on-brand);
+  border-radius: var(--radius-lg);
   text-align: center;
 }
 
@@ -662,7 +663,7 @@ button:focus-visible {
     justify-content: space-evenly;
     width: 90%;
     margin-left: 5%;
-    padding: 0.5rem;
+    padding: var(--space-2);
     text-align: left;
   }
 }
@@ -684,8 +685,8 @@ button:focus-visible {
 }
 
 .articuloCarrito .count {
-  margin-left: 12px;
-  margin-right: 12px;
+  margin-left: var(--space-3);
+  margin-right: var(--space-3);
 }
 
 .artTitulo {
@@ -703,7 +704,7 @@ button:focus-visible {
   width: 75px;
   height: 75px;
   object-fit: cover;
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
 }
 
 .cartActions {
@@ -727,16 +728,16 @@ button:focus-visible {
 .carritoFinalizar {
   display: block;
   width: 100%;
-  margin-bottom: 20px;
+  margin-bottom: var(--space-5);
   padding: 0.6em 1.2em;
-  border-radius: 9px !important;
+  border-radius: var(--radius-md) !important;
   text-align: center;
-  background-color: #72002e;
-  color: white !important;
-  font-weight: bold;
+  background-color: var(--color-brand);
+  color: var(--color-on-brand) !important;
+  font-weight: var(--weight-bold);
 }
 .carritoFinalizar:hover {
-  background-color: #5a0024;
+  background-color: var(--color-brand-dark);
 }
 
 @media (min-width: 576px) {
@@ -751,9 +752,9 @@ button:focus-visible {
 .checkout {
   display: flex;
   flex-wrap: wrap;
-  gap: 2rem;
+  gap: var(--space-8);
   justify-content: center;
-  padding: 1rem;
+  padding: var(--space-4);
 }
 
 .checkoutForm,
@@ -766,24 +767,24 @@ button:focus-visible {
 .checkoutField {
   display: flex;
   flex-direction: column;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4);
 }
 
 .checkoutField input {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #72002e;
-  border-radius: 0.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
   /* 16 px como mínimo: evita el zoom automático de iOS al enfocar el campo. */
   font-size: 1rem;
 }
 
 .checkoutField input[aria-invalid="true"] {
-  border-color: #b00020;
+  border-color: var(--color-error);
 }
 
 .checkoutError {
-  margin: 0.25rem 0 0;
-  color: #b00020;
+  margin: var(--space-1) 0 0;
+  color: var(--color-error);
   font-size: 0.9em;
 }
 
@@ -793,14 +794,14 @@ button:focus-visible {
 }
 
 .checkoutSuccess {
-  padding: 2rem 1rem;
+  padding: var(--space-8) var(--space-4);
   text-align: center;
 }
 
 .orderSummary {
   max-width: 560px;
   width: 100%;
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-4);
   padding: 0;
   list-style: none;
   text-align: left;
@@ -809,18 +810,18 @@ button:focus-visible {
 .orderSummary li {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid rgba(114, 0, 46, 0.25);
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 /* Nosotros */
 
 .aboutBack {
   flex: 1;
-  background: beige;
-  color: #213547;
-  padding: 24px var(--page-gutter) 48px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  padding: var(--space-6) var(--page-gutter) var(--space-12);
 }
 
 .about {
@@ -829,14 +830,14 @@ button:focus-visible {
 }
 
 .aboutTitle {
-  margin: 0 0 1rem;
-  color: #72002eff;
+  margin: 0 0 var(--space-4);
+  color: var(--color-brand);
 }
 
 .aboutSection h2 {
-  margin: 1.5rem 0 0.5rem;
-  font-size: 1.25rem;
-  color: #72002eff;
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: var(--text-xl);
+  color: var(--color-brand);
 }
 
 .aboutSection h2:first-child {
@@ -846,19 +847,19 @@ button:focus-visible {
 .aboutColumns {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.5rem;
-  margin-top: 1.5rem;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
 }
 
 .aboutHours div {
   display: flex;
   flex-direction: column;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid rgba(114, 0, 46, 0.25);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .aboutHours dt {
-  font-weight: bold;
+  font-weight: var(--weight-bold);
 }
 
 .aboutHours dd {
@@ -867,15 +868,15 @@ button:focus-visible {
 
 .aboutWhatsapp {
   display: block;
-  margin-top: 1.5rem;
+  margin-top: var(--space-6);
 }
 
 .aboutMap {
   width: 100%;
   min-height: 300px;
   border: 0;
-  border-radius: 1rem;
-  box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
 }
 
 @media (min-width: 576px) {
