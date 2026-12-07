@@ -58,6 +58,7 @@ La escala fluida: `--text-base` va de 16 a 17 px y `--text-3xl` (el `h1`) de 30 
 | Sombras    | `--shadow-sm` (reposo) · `--shadow-md` (tarjeta) · `--shadow-lg` (flotante o elevada)                                                   |
 | Movimiento | `--duration-fast` 150 ms · `-base` 300 ms · `-slow` 450 ms; `--ease-standard`, `--ease-out`, `--ease-emphasized`                        |
 | Capas      | `--z-sticky` 20 · `--z-floating` 50 · `--z-overlay` 100                                                                                 |
+| Header     | `--header-height` 72 px (lo que ocupa en el flujo) · `--header-height-compact` 56 px (lo que se ve al hacer scroll)                     |
 
 Las duraciones y curvas son las de los [principios de animación](referencias.md#principios-de-animación); la infraestructura para animar está en la sección [Movimiento](#movimiento-eh-47).
 
@@ -73,13 +74,15 @@ Las duraciones y curvas son las de los [principios de animación](referencias.md
 
 Están en `src/components/ui/`, cada uno con su CSS Module y su test. No tienen lógica de negocio: solo presentación y accesibilidad. Los estilos solo usan tokens y respetan `prefers-reduced-motion`.
 
-| Componente  | Props principales                                                                                            | Notas                                                                                                                                                                                                           |
-| ----------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`    | `variant` (`primary` · `secondary` · `ghost`), `size` (`sm` · `md` · `lg`), `loading`, `fullWidth`, `href`   | Con `href` se renderiza como enlace de Next con el mismo aspecto. `loading` bloquea la acción y avisa `aria-busy`. `md` y `lg` tienen 44 px de alto mínimo.                                                     |
-| `Badge`     | `variant` (`neutral` · `brand` · `accent` · `success` · `error` · `warning`)                                 | Para "Últimas unidades", "Sin stock", "Nuevo". El acento lleva texto oscuro.                                                                                                                                    |
-| `Card`      | `as` (`div` · `article` · `section` · `aside` · `li`), `padding`, `tone` (`surface` · `tint`), `interactive` | `interactive` sube 2 px y acentúa la sombra al pasar el mouse; solo se anima `transform` y `opacity`.                                                                                                           |
-| `Container` | `as`, `size` (`default` 1320 px · `narrow` 720 px)                                                           | Centra y aplica `--page-gutter` a los costados.                                                                                                                                                                 |
-| `Skeleton`  | `shape` (`text` · `rect` · `circle`), `width`, `height`                                                      | Decorativo (`aria-hidden`): la pantalla debe avisar la carga con `aria-busy`. Pulsa con opacidad; es el único movimiento en bucle permitido junto al indicador de `Button`, porque comunica un estado de carga. |
+| Componente   | Props principales                                                                                            | Notas                                                                                                                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`     | `variant` (`primary` · `secondary` · `ghost`), `size` (`sm` · `md` · `lg`), `loading`, `fullWidth`, `href`   | Con `href` se renderiza como enlace de Next con el mismo aspecto. `loading` bloquea la acción y avisa `aria-busy`. `md` y `lg` tienen 44 px de alto mínimo.                                                     |
+| `Badge`      | `variant` (`neutral` · `brand` · `accent` · `success` · `error` · `warning`)                                 | Para "Últimas unidades", "Sin stock", "Nuevo". El acento lleva texto oscuro.                                                                                                                                    |
+| `Card`       | `as` (`div` · `article` · `section` · `aside` · `li`), `padding`, `tone` (`surface` · `tint`), `interactive` | `interactive` sube 2 px y acentúa la sombra al pasar el mouse; solo se anima `transform` y `opacity`.                                                                                                           |
+| `Container`  | `as`, `size` (`default` 1320 px · `narrow` 720 px)                                                           | Centra y aplica `--page-gutter` a los costados.                                                                                                                                                                 |
+| `IconButton` | `label` (nombre accesible), atributos de `<button>` y `ref`                                                  | Botón redondo de 44 px que solo lleva un ícono; el ícono se oculta a los lectores y el nombre sale de `label`.                                                                                                  |
+| `Drawer`     | `open`, `onClose`, `title`, `side` (`right` · `left`), `id`                                                  | Panel lateral modal; ver [Header y navegación](#header-y-navegación-eh-48).                                                                                                                                     |
+| `Skeleton`   | `shape` (`text` · `rect` · `circle`), `width`, `height`                                                      | Decorativo (`aria-hidden`): la pantalla debe avisar la carga con `aria-busy`. Pulsa con opacidad; es el único movimiento en bucle permitido junto al indicador de `Button`, porque comunica un estado de carga. |
 
 Ejemplo:
 
@@ -100,16 +103,78 @@ Los tests no dependen de los nombres de clase (los CSS Modules los vuelven únic
 
 Los `<button>` y `<a class="btn">` de las pantallas actuales todavía usan el estilo global heredado (`button:not(.ui-button)` en `globals.css`, ya sobre tokens). `Button` lleva la clase `ui-button`, que lo deja fuera de esa regla. Cada pantalla pasa a `Button` cuando se rediseña (EH-48 a EH-52); al terminar, la regla heredada se elimina.
 
+## Header y navegación (EH-48)
+
+Tarea [EH-48](https://matiasvaldez33.atlassian.net/browse/EH-48). Reemplaza la barra de `react-bootstrap` por un encabezado propio. Los archivos están en `src/components/layout/` (`NavBar`, `HeaderSearch`, `CartWidget`, cada uno con su CSS Module y su test) y `src/components/ui/` (`Drawer`, `IconButton`).
+
+### Cómo se comporta
+
+| Pieza                | Comportamiento                                                                                                                                                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header fijo          | `position: sticky`. Ocupa siempre `--header-height` en el flujo; al pasar los 8 px de scroll solo cambia el alto **visible** de la barra (72 → 56 px), el logo (56 → 40 px) y aparecen sombra y desenfoque. El contenido no se mueve: CLS 0 medido. |
+| Categorías           | Desde 1024 px van en la barra. Por debajo, en un panel lateral (con 8 entradas no entran en 768 px). Los enlaces de la barra están siempre en el HTML del servidor.                                                                                 |
+| Enlace activo        | `aria-current="page"` según `usePathname()`, también dentro del panel.                                                                                                                                                                              |
+| Buscador             | Un ícono abre una barra sobre el header. Normaliza con `normalizeQuery` y envía a `/?q=…` con `buildCatalogHref`, igual que el catálogo; sin texto no navega. Se cierra con Esc, con el botón o al buscar, y devuelve el foco al ícono.             |
+| Contador del carrito | Un salto breve (300 ms, una vez) cuando cambia la cantidad; no se anima al cargar la página.                                                                                                                                                        |
+
+### `Drawer` (reutilizable)
+
+Panel lateral modal que usa el menú móvil y que reutilizará el mini-carrito ([EH-49](https://matiasvaldez33.atlassian.net/browse/EH-49)).
+
+- Es un `role="dialog"` con `aria-modal`, nombrado por su título. Se dibuja en `document.body` con un portal porque el header es `sticky` y crea su propio contexto de apilamiento (un panel dentro quedaría por debajo del botón de WhatsApp).
+- **Foco**: entra al primer control al abrir, queda atrapado con Tab y Shift+Tab, y vuelve al botón que lo abrió al cerrar.
+- **Cierre**: Esc, botón "Cerrar", tocar el fondo, elegir un enlace, cambiar la ruta, o agrandar la ventana hasta que las categorías pasen a la barra.
+- Mientras está abierto la página no se desplaza. Cerrado queda `inert` y con `aria-hidden`.
+- Animación: solo `transform` (panel) y `opacity` (fondo), 300 ms.
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<IconButton label="Abrir carrito" aria-expanded={open} aria-controls="mini-carrito" onClick={() => setOpen(true)}>
+  <FaBagShopping />
+</IconButton>
+<Drawer id="mini-carrito" open={open} onClose={() => setOpen(false)} title="Tu carrito">
+  …
+</Drawer>
+```
+
+### Movimiento reducido
+
+Ni el panel, ni el buscador, ni el header, ni el contador declaran su propia excepción: los cubre la regla global de [Movimiento](#movimiento-eh-47), que anula todas las transiciones y animaciones.
+
+### Capturas y medición
+
+Capturas a 360, 768 y 1280 px en [`capturas-eh-48/`](capturas-eh-48/): barra completa y compacta, panel lateral abierto y buscador abierto. En 768 px las categorías van en el panel (con 8 entradas no entran en la barra); desde 1024 px van en la barra.
+
+| Caso                        | Rendimiento | Accesibilidad | LCP       | CLS   | TBT   | JS de `/` (crudo / gzip) |
+| --------------------------- | ----------- | ------------- | --------- | ----- | ----- | ------------------------ |
+| Antes (`main`, EH-47)       | 88          | —             | 2,4–2,5 s | 0,201 | 10 ms | 732,9 KB / 226,4 KB      |
+| Con el header nuevo (EH-48) | 87          | 100           | 2,4 s     | 0,213 | 10 ms | 707,4 KB / 218,0 KB      |
+
+Medido el 7 de diciembre de 2026 con Lighthouse móvil, 3 corridas idénticas, sobre `next build && next start`.
+
+- **JS: −25,5 KB crudo / −8,4 KB gzip** al retirar `react-bootstrap`.
+- **CLS +0,012, anterior a esta tarea.** Todo el CLS es el desplazamiento del footer: la home muestra primero `loading.tsx` (corta) y después el contenido largo, y el footer salta. El header, 10 px más bajo que la barra de Bootstrap, solo cambia el punto desde el que parte el footer. Lo corrige [EH-51](https://matiasvaldez33.atlassian.net/browse/EH-51) (estados de carga con altura reservada). Dentro del header el CLS es 0: el contenido (`main`) queda en 72 px antes, durante y después de compactar.
+- **Dos regresiones encontradas midiendo y corregidas** (con ellas el LCP subía a 2,6 s y el puntaje a 86):
+  1. El título "Menú" del panel es un `h2`, y los `h1`–`h3` usan Fraunces: como el texto existe en el DOM aunque el panel esté cerrado, el navegador descargaba Fraunces (+18 KB) en todas las páginas. El título del panel usa Inter.
+  2. Los enlaces del panel están en el DOM apenas fuera de pantalla, y Next prefetcheaba los 8 en cada carga (12 requests de más). Llevan `prefetch={false}`.
+
+### Decisiones
+
+- **El logo se muestra como una ficha redondeada.** El archivo `logo.jpg` es un cuadrado con fondo propio (bordó) y el header pasó a crema, según la dirección aprobada. Una versión horizontal con fondo transparente lo integraría mejor; queda como sugerencia para [EH-55](https://matiasvaldez33.atlassian.net/browse/EH-55).
+- **Los botones del header llevan `ui-button`** (vía `IconButton` y `Button`) para quedar fuera del estilo heredado de botones sueltos.
+- **El CSS de Bootstrap sigue cargado**: otras pantallas aún usan `btn`, `card`, `list-group`, `container`, `spinner-border` y `visually-hidden`. Ver "Qué se hace con Bootstrap".
+
 ## Qué se hace con Bootstrap
 
-**Decisión: se mantiene, pero solo de forma transitoria y sin que mande sobre el diseño. Sale en EH-48.**
+**Decisión: el JavaScript (`react-bootstrap`) salió en EH-48; el CSS (`bootstrap`) se mantiene solo de forma transitoria, sin que mande sobre el diseño, hasta que la última pantalla deje de usar sus clases (`btn`, `card*`, `list-group*`, `container`, `spinner-border`, `visually-hidden`: EH-50 a EH-54).** Al terminar esas pantallas se quita `bootstrap` de `package.json` junto con un reset propio mínimo (reemplazo del Reboot) y la regla heredada de botones.
 
-| Parte de Bootstrap                                                                     | Hoy                                                | Destino                                                                                                                  |
-| -------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Navbar, Nav y colapsable (`react-bootstrap`)                                           | Lo usa `NavBar`                                    | **Se reemplaza en EH-48** por el panel lateral animado; ahí se quitan `react-bootstrap` y `bootstrap` de `package.json`. |
-| Reboot (`box-sizing`, márgenes y resets)                                               | Se conserva: las pantallas actuales dependen de él | Se reemplaza por un reset propio mínimo en EH-48, junto con el retiro del CSS.                                           |
-| Clases `btn`, `btn-primary`, `card*`, `container`, `spinner-border`, `visually-hidden` | Siguen en varias pantallas actuales                | Cada una pasa a `Button`, `Card`, `Container` y `Skeleton` cuando se rediseña su pantalla (EH-50 a EH-52).               |
-| Grilla, utilidades y JavaScript de Bootstrap                                           | No se usan                                         | —                                                                                                                        |
+| Parte de Bootstrap                                                                     | Hoy                                                | Destino                                                                                                    |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Navbar, Nav y colapsable (`react-bootstrap`)                                           | **Retirado en EH-48**                              | Reemplazado por el header propio y el `Drawer`; `react-bootstrap` salió de `package.json`.                 |
+| Reboot (`box-sizing`, márgenes y resets)                                               | Se conserva: las pantallas actuales dependen de él | Se reemplaza por un reset propio mínimo en EH-48, junto con el retiro del CSS.                             |
+| Clases `btn`, `btn-primary`, `card*`, `container`, `spinner-border`, `visually-hidden` | Siguen en varias pantallas actuales                | Cada una pasa a `Button`, `Card`, `Container` y `Skeleton` cuando se rediseña su pantalla (EH-50 a EH-52). |
+| Grilla, utilidades y JavaScript de Bootstrap                                           | No se usan                                         | —                                                                                                          |
 
 Qué se hizo ya en esta tarea para que Bootstrap no contradiga a los tokens:
 
@@ -183,7 +248,7 @@ Se probó en `next dev` (Next 16.4 y React 19.3; `<ViewTransition>` funciona sin
 - **Funciona sin romper la navegación ni el scroll**: la posición de scroll al llegar al detalle fue la misma con y sin transición.
 - **Envolver el `{children}` del layout no dispara nada.** Hay que envolver el contenido de cada `page.tsx` (la guía de Next lo indica: los layouts persisten y no emiten enter/exit).
 - Con `loading.tsx` en la ruta la navegación hace **dos** transiciones (el esqueleto y luego el contenido), de entre 0,3 y 1,3 s en desarrollo.
-- Para que se vea bien el encabezado tiene que quedar fijo (`view-transition-name`) y hoy es el `NavBar` de Bootstrap, que EH-48 reemplaza.
+- Para que se vea bien el encabezado tiene que quedar fijo (`view-transition-name`) y el `NavBar` propio de EH-48 todavía no lo anota.
 - Soporte parcial: Chromium 125+ y navegadores recientes de Safari y Firefox; sin soporte, simplemente no anima.
 
 **Decisión:** no se adopta en esta tarea. Se reevalúa en [EH-56](https://matiasvaldez33.atlassian.net/browse/EH-56), cuando el encabezado nuevo ya exista y las pantallas tengan sus estados de carga definitivos. Lo dejado listo: la regla global de movimiento reducido ya cubre `::view-transition-*`, así que cuando se adopte no hay que volver a resolver la accesibilidad.
@@ -227,4 +292,4 @@ El punto de diferencia viene del archivo de Inter (unos 48 KB) que entra en la s
 
 - Las alertas de Toastify (`AddToCart.tsx`) tienen el degradé de marca como hex en JavaScript: se pasan a tokens al rediseñarlas.
 - `prefers-reduced-motion` global y las utilidades de animación: EH-47.
-- Quitar Bootstrap y el estilo heredado de botones: EH-48 y tareas de pantallas.
+- Quitar el CSS de Bootstrap y el estilo heredado de botones: al terminar las pantallas (EH-50 a EH-54). `react-bootstrap` ya se retiró en EH-48.

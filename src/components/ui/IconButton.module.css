@@ -1,0 +1,27 @@
+/* Lleva la clase global `ui-button` (en el TSX): queda fuera del estilo heredado de botones sueltos. */
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.iconButton:hover {
+  background-color: var(--color-surface-tint);
+}
+
+.icon {
+  display: inline-flex;
+  font-size: var(--text-xl);
+  line-height: 0;
+}

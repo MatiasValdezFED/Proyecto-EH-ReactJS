@@ -1,4 +1,5 @@
-/* Estilos globales y del layout raíz (NavBar, CartWidget, botón de WhatsApp).
+/* Estilos globales y del layout raíz (footer, botón de WhatsApp). El encabezado y el carrito
+   tienen sus propios CSS Modules en src/components/layout/.
    Los estilos de cada pantalla se portan junto con la pantalla (catálogo, detalle, carrito, checkout).
    Colores, tipografía, espaciado, radios, sombras y movimiento salen de src/styles/tokens.css:
    acá no van colores hex ni medidas sueltas (solo 1–2 px de bordes y tamaños de imagen o ícono). */
@@ -84,87 +85,6 @@ button:not(.ui-button) {
 :focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
-}
-
-/* NavBar */
-
-.mainNav {
-  background-color: var(--color-brand) !important;
-  color: var(--color-on-brand);
-}
-
-.imgLogo {
-  width: 56px;
-  height: auto;
-}
-
-@media (min-width: 768px) {
-  .imgLogo {
-    width: 90px;
-  }
-}
-
-/* El carrito queda entre el logo y el botón del menú, siempre visible. */
-.navCart {
-  margin-left: auto;
-  margin-right: var(--space-2);
-}
-
-@media (min-width: 768px) {
-  .navCart {
-    order: 3;
-    margin-left: 0;
-    margin-right: 0;
-  }
-}
-
-.mainNav .navbar-toggler {
-  border-color: color-mix(in srgb, var(--color-on-brand) 60%, transparent);
-  background-color: transparent !important;
-}
-.mainNav .navbar-toggler-icon {
-  filter: invert(1);
-}
-
-.linkNav {
-  display: block;
-  padding: var(--space-2-5) 0;
-  color: var(--color-on-brand);
-}
-
-@media (min-width: 768px) {
-  .linkNav {
-    margin: var(--space-2-5);
-    padding: 0;
-  }
-}
-.linkNav:hover {
-  color: var(--color-on-brand);
-}
-
-/* CartWidget */
-
-.cart {
-  display: flex;
-  position: relative;
-}
-
-.carritoLogo {
-  display: inline-block;
-  padding: 0.6em 1.2em;
-  color: var(--color-on-brand);
-  line-height: 0;
-}
-
-.contadorCarrito {
-  position: absolute;
-  top: 0;
-  right: 0;
-  background-color: var(--color-error);
-  color: var(--color-on-brand);
-  border-radius: 45%;
-  font-size: var(--text-sm);
-  padding: 2px;
 }
 
 /* Footer */

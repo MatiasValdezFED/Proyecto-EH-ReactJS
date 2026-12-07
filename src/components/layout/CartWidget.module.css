@@ -1,0 +1,37 @@
+.cart {
+  position: relative;
+  display: inline-flex;
+}
+
+.icon {
+  display: inline-flex;
+  color: var(--color-text);
+  line-height: 0;
+}
+
+.badge {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.625rem;
+  min-width: 1.25rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-brand);
+  color: var(--color-on-brand);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+/* Salto breve (≤ 300 ms, una vez) cuando cambia la cantidad. Con prefers-reduced-motion la regla
+   global de globals.css lo anula. */
+.badge[data-animate="true"] {
+  animation: bump var(--duration-base) var(--ease-emphasized);
+}
+
+@keyframes bump {
+  40% {
+    transform: scale(1.35);
+  }
+}

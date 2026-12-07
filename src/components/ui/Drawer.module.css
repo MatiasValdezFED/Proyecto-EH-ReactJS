@@ -1,0 +1,80 @@
+/* Panel lateral (EH-48). Solo se animan `transform` y `opacity`; con prefers-reduced-motion la
+   regla global de globals.css anula la transición. Cerrado: `visibility: hidden` (con retraso para
+   dejar terminar la salida) y el elemento queda `inert`. */
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear var(--duration-base);
+}
+
+.root[data-open="true"] {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-overlay);
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.root[data-open="true"] .backdrop {
+  opacity: 1;
+}
+
+.panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(20rem, 85vw);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(100%);
+  transition: transform var(--duration-base) var(--ease-emphasized);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.left .panel {
+  right: auto;
+  left: 0;
+  transform: translateX(-100%);
+}
+
+.root[data-open="true"] .panel {
+  transform: translateX(0);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.title {
+  margin: 0;
+  /* En Inter, no en Fraunces (la fuente de los h1–h3): el panel está en todas las páginas, y como
+     su texto existe en el DOM aunque esté cerrado, el navegador descargaría Fraunces en cada una
+     (empeoró el LCP medido, ver docs/rediseno/sistema-de-diseno.md). */
+  font-family: var(--font-body);
+  font-size: var(--text-xl);
+}
+
+.body {
+  flex: 1;
+  padding: var(--space-2) var(--space-6) var(--space-8);
+}
