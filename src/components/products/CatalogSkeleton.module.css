@@ -1,0 +1,28 @@
+/* Esqueleto del catálogo (EH-51). Solo tokens. */
+
+/* Una pantalla completa como mínimo: el footer queda fuera de la vista mientras carga y, cuando llega
+   el contenido (más largo), no se ve saltar (CLS). */
+.root {
+  min-height: 100svh;
+  background-color: var(--color-bg);
+}
+
+/* Mismo alto que el héroe de la home y el banner de las categorías. */
+.hero {
+  min-height: clamp(22rem, 62svh, 38rem);
+  background-color: color-mix(in srgb, var(--color-brand) 14%, var(--color-bg));
+}
+
+.banner {
+  min-height: clamp(160px, 25vh, 320px);
+  background-color: color-mix(in srgb, var(--color-brand) 14%, var(--color-bg));
+}
+
+.categoryTitle {
+  margin: var(--space-6) var(--page-gutter) 0;
+}
+
+.chip {
+  flex: none;
+  border-radius: var(--radius-pill);
+}

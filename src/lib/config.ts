@@ -21,3 +21,6 @@ export const STORE_INFO = {
   /** Mapa de ejemplo centrado en la ciudad: cambiar por la ubicación real del local. */
   mapsEmbedUrl: "https://www.google.com/maps?q=C%C3%B3rdoba%2C%20Argentina&output=embed",
 } as const;
+
+/** Con este stock o menos (y más de 0) las tarjetas del catálogo muestran "Últimas unidades". */
+export const LOW_STOCK_THRESHOLD = 5;

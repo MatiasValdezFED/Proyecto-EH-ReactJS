@@ -4,6 +4,7 @@ import Hero from "@/components/home/Hero";
 import HomeSection from "@/components/home/HomeSection";
 import HowToBuy from "@/components/home/HowToBuy";
 import CatalogResults from "@/components/products/CatalogResults";
+import CategoryChips from "@/components/products/CategoryChips";
 import CatalogToolbar from "@/components/products/CatalogToolbar";
 import { buildCatalogHref } from "@/lib/catalog-search";
 import { getFeaturedProducts, getProducts } from "@/lib/products";
@@ -54,6 +55,7 @@ export default async function Home({
         </>
       )}
       <HomeSection id={CATALOG_ID} title="Todos los productos">
+        <CategoryChips query={query} sort={sort} />
         <CatalogToolbar query={query} sort={sort} />
         <CatalogResults
           products={products}

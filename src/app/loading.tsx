@@ -1,3 +1,5 @@
-import Loading from "@/components/Loading";
+import CatalogSkeleton from "@/components/products/CatalogSkeleton";
 
-export default Loading;
+export default function Loading() {
+  return <CatalogSkeleton top="hero" />;
+}

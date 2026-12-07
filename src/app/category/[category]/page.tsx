@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CatalogResults from "@/components/products/CatalogResults";
 import CatalogToolbar from "@/components/products/CatalogToolbar";
+import CategoryChips from "@/components/products/CategoryChips";
 import CategoryBanner from "@/components/products/CategoryBanner";
 import { buildCatalogHref } from "@/lib/catalog-search";
 import { CATEGORIES, isCategorySlug } from "@/lib/categories";
@@ -48,7 +49,10 @@ export default async function CategoryPage({
     <main>
       <CategoryBanner greeting="Bienvenidos a Entre Hilos!" />
       <h1 className="categoryTitle">{label}</h1>
+      <CategoryChips active={category} query={query} sort={sort} />
       <CatalogToolbar query={query} sort={sort} />
+      {/* Las tarjetas son h3: este h2 evita saltar de nivel desde el h1 de la categoría. */}
+      <h2 className="visually-hidden">Productos</h2>
       <CatalogResults
         products={products}
         query={query}
