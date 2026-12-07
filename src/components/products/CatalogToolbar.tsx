@@ -9,6 +9,8 @@ import {
   SORT_OPTIONS,
   type CatalogSort,
 } from "@/lib/catalog-search";
+import { Button } from "@/components/ui";
+import styles from "./CatalogToolbar.module.css";
 
 const DEBOUNCE_MS = 300;
 
@@ -70,8 +72,8 @@ export default function CatalogToolbar({
   };
 
   return (
-    <form method="get" role="search" className="catalogToolbar" onSubmit={onSubmit}>
-      <div className="catalogToolbar__field">
+    <form method="get" role="search" className={styles.toolbar} onSubmit={onSubmit}>
+      <div className={`${styles.field} ${styles.search}`}>
         <label htmlFor={searchId}>Buscar productos</label>
         <input
           id={searchId}
@@ -86,7 +88,7 @@ export default function CatalogToolbar({
           }}
         />
       </div>
-      <div className="catalogToolbar__field">
+      <div className={styles.field}>
         <label htmlFor={sortId}>Ordenar por</label>
         <select
           id={sortId}
@@ -105,7 +107,9 @@ export default function CatalogToolbar({
           ))}
         </select>
       </div>
-      <button type="submit">Buscar</button>
+      <Button type="submit" className={styles.submit}>
+        Buscar
+      </Button>
     </form>
   );
 }

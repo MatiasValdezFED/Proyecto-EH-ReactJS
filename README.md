@@ -23,7 +23,7 @@ La motivación principal de este trabajo fue crear una tienda ecommerce para el 
 ## Funcionalidades
 
 - **Home:** héroe con titular y botón "Ver catálogo" sobre una foto de lanas (el video de fondo aparece después de la carga y no se carga con movimiento reducido), tarjetas de las 7 categorías, **productos destacados** (los 4 más recientes con stock), "Cómo comprar" en 3 pasos (elegir, armar el pedido, enviarlo por WhatsApp) y debajo el catálogo completo. Con una búsqueda activa (`/?q=...`) se muestran solo los resultados.
-- **Catálogo** con todos los productos y filtro por categoría: Hilos, Tejidos, Cierres, Elásticos, Lanas, Lencería y Tinturas.
+- **Catálogo** con todos los productos y filtro por categoría (chips que conservan la búsqueda y el orden, con scroll horizontal en mobile): Hilos, Tejidos, Cierres, Elásticos, Lanas, Lencería y Tinturas. Cada tarjeta muestra la insignia "Últimas unidades" (5 o menos) o "Sin stock", y un botón "Agregar" de 1 unidad que abre el mini-carrito. Hay contador de resultados ("12 productos"), esqueletos de carga que no mueven la página y un estado vacío con acciones.
 - **Búsqueda y orden** del catálogo por nombre y precio. El estado vive en la URL (`/?q=lana&sort=price-asc`, también dentro de una categoría) y el formulario funciona sin JavaScript.
 - **Pedido por WhatsApp:** al terminar la compra se muestra el resumen de la orden y un botón que abre WhatsApp con el pedido ya escrito (sin email ni teléfono del cliente).
 - **Detalle de producto** con descripción, stock y precio, y un contador para elegir la cantidad sin superar el stock.

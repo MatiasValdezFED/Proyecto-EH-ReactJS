@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import CartProvider from "@/components/cart/CartProvider";
 import { getProducts } from "@/lib/products";
 import CategoryPage, { generateMetadata } from "./page";
 
@@ -38,7 +39,7 @@ describe("CategoryPage", () => {
   it("con una categoría sin productos muestra el estado vacío y no el spinner", async () => {
     vi.mocked(getProducts).mockResolvedValue([]);
 
-    render(await CategoryPage(params("tinturas")));
+    render(await CategoryPage(params("tinturas")), { wrapper: CartProvider });
 
     expect(getProducts).toHaveBeenCalledWith({
       category: "tinturas",
@@ -57,7 +58,7 @@ describe("CategoryPage", () => {
   it("con productos muestra las tarjetas y no el estado vacío", async () => {
     vi.mocked(getProducts).mockResolvedValue([lana]);
 
-    render(await CategoryPage(params("lanas")));
+    render(await CategoryPage(params("lanas")), { wrapper: CartProvider });
 
     expect(screen.getByRole("heading", { name: "Lana fina 2-7" })).toBeInTheDocument();
     expect(screen.queryByText("Todavía no hay productos en esta categoría.")).toBeNull();
@@ -72,7 +73,9 @@ describe("CategoryPage", () => {
   it("combina la búsqueda y el orden de la URL con el filtro de la categoría", async () => {
     vi.mocked(getProducts).mockResolvedValue([lana]);
 
-    render(await CategoryPage(params("lanas", { q: " fina ", sort: "price-desc" })));
+    render(await CategoryPage(params("lanas", { q: " fina ", sort: "price-desc" })), {
+      wrapper: CartProvider,
+    });
 
     expect(getProducts).toHaveBeenCalledWith({
       category: "lanas",
@@ -87,7 +90,7 @@ describe("CategoryPage", () => {
   it("un orden inválido no rompe la página: usa el orden por defecto", async () => {
     vi.mocked(getProducts).mockResolvedValue([lana]);
 
-    render(await CategoryPage(params("lanas", { sort: "invalido" })));
+    render(await CategoryPage(params("lanas", { sort: "invalido" })), { wrapper: CartProvider });
 
     expect(getProducts).toHaveBeenCalledWith({ category: "lanas", query: undefined, sort: "name" });
     expect(screen.getByRole("heading", { name: "Lana fina 2-7" })).toBeInTheDocument();
@@ -96,13 +99,48 @@ describe("CategoryPage", () => {
   it("sin resultados para la búsqueda avisa y ofrece limpiarla conservando el orden", async () => {
     vi.mocked(getProducts).mockResolvedValue([]);
 
-    render(await CategoryPage(params("lanas", { q: "zzz", sort: "price-asc" })));
+    render(await CategoryPage(params("lanas", { q: "zzz", sort: "price-asc" })), {
+      wrapper: CartProvider,
+    });
 
     expect(screen.getByText("No encontramos productos para «zzz»")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Limpiar la búsqueda" })).toHaveAttribute(
       "href",
       "/category/lanas?sort=price-asc",
     );
+  });
+
+  describe("catálogo (EH-51)", () => {
+    it("marca la categoría vigente en los chips y muestra el contador", async () => {
+      vi.mocked(getProducts).mockResolvedValue([lana]);
+
+      render(await CategoryPage(params("lanas")), { wrapper: CartProvider });
+
+      expect(screen.getByRole("link", { name: "Lanas" })).toHaveAttribute("aria-current", "page");
+      expect(screen.getByRole("link", { name: "Todas" })).not.toHaveAttribute("aria-current");
+      expect(screen.getByText("1 producto")).toBeInTheDocument();
+    });
+
+    // Lighthouse (heading-order): el título de la tarjeta es h3 y seguía directo al h1 de la categoría.
+    it("hay un h2 entre el h1 de la categoría y los h3 de las tarjetas", async () => {
+      vi.mocked(getProducts).mockResolvedValue([lana]);
+
+      render(await CategoryPage(params("lanas")), { wrapper: CartProvider });
+
+      const levels = screen.getAllByRole("heading").map((heading) => heading.tagName);
+      expect(levels).toEqual(["H1", "H2", "H3"]);
+    });
+
+    it("la tarjeta con pocas unidades muestra la insignia y un botón Agregar con el nombre", async () => {
+      vi.mocked(getProducts).mockResolvedValue([lana]);
+
+      render(await CategoryPage(params("lanas")), { wrapper: CartProvider });
+
+      expect(screen.getByText("Últimas unidades")).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Agregar Lana fina 2-7 al carrito" }),
+      ).toBeInTheDocument();
+    });
   });
 
   describe("generateMetadata (EH-37)", () => {

@@ -1,0 +1,40 @@
+/* Estado vacío del catálogo (EH-51). Solo tokens. */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 50vh;
+  padding: var(--space-16) var(--page-gutter);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.icon {
+  color: var(--color-brand);
+  opacity: 0.85;
+}
+
+.message {
+  margin: 0;
+  max-width: 32rem;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+}
+
+.hint {
+  margin: 0;
+  max-width: 32rem;
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}

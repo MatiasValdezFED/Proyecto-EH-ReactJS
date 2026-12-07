@@ -346,6 +346,34 @@ Hecha el 6 de diciembre de 2026 sobre `next build && next start` local, con Ligh
 
 El punto de diferencia viene del archivo de Inter (unos 48 KB) que entra en la simulación de red lenta; se confirmó midiendo el CSS solo (sin regresión). El LCP es la primera imagen de producto, que compite con el video de 6 MB del héroe: optimizarlo es la tarea [EH-55](https://matiasvaldez33.atlassian.net/browse/EH-55) y debería devolver con creces ese punto.
 
+## Catálogo (EH-51)
+
+Tarjeta, filtros, estados de carga y vacío del catálogo (`/` y `/category/[category]`).
+
+- **`ProductCard`**: `Card` interactiva con imagen 4:3 (zoom de 1,06 al pasar el mouse), título de 2 líneas fijas, precio y botón "Agregar" de 1 unidad (abre el mini-carrito; `aria-label` con el nombre; deshabilitado sin stock). Todo el recuadro es un enlace al detalle (el `::after` del título se estira) y el botón queda por encima (`z-index`).
+- **Stock**: `LOW_STOCK_THRESHOLD` (5) en `src/lib/config.ts` y `getStockStatus` en `src/lib/stock.ts`: "Últimas unidades" de 1 a 5, "Sin stock" con 0.
+- **Movimiento reducido**: el zoom vive dentro de `@media (hover: hover) and (prefers-reduced-motion: no-preference)` (la regla global solo acorta transiciones: un `transform` igual se aplicaría) y `Stagger` no oculta nada. Hay un test que vigila la media query.
+- **Filtros**: `CategoryChips` (enlaces; conservan `q` y `sort`; fila con scroll horizontal en mobile) y `CatalogToolbar` (buscador, orden y botón; el estado sigue en la URL y funciona sin JavaScript).
+- **Carga**: `CatalogSkeleton` en los `loading.tsx` de `/` y de la categoría. Usa las mismas clases que la tarjeta (`ProductCardSkeleton`), el título reserva 2 líneas y la región mide al menos `100svh`. El detalle de producto sigue con `Loading`.
+- **Entrada**: `ProductGrid` usa `Stagger`. Anima la primera vez que se ve y, como la grilla sigue montada, cambiar el orden no la repite.
+- **Vacío y contador**: `EmptyState` con ilustración, mensaje, sugerencia y botones; `CatalogResults` muestra "12 productos" (o "3 resultados para «lana»") en una región `aria-live`.
+
+### Medición (7 de diciembre de 2026)
+
+`next build && next start` local, Lighthouse móvil, 3 corridas, sobre `main` y sobre esta rama en la misma máquina.
+
+| Caso              | Rendimiento | LCP       | CLS | Accesibilidad |
+| ----------------- | ----------- | --------- | --- | ------------- |
+| `/` en `main`     | 97          | 2,4–2,5 s | 0   | —             |
+| `/` con EH-51     | 97          | 2,5–2,6 s | 0   | 100           |
+| `/category/hilos` | 91–97       | 2,6–3,4 s | 0   | 100           |
+
+- **Sin CLS** al pasar del esqueleto al contenido, en la home y en la categoría.
+- **LCP de `/`: +0,1 s** respecto de `main`. Es el costo de las tarjetas nuevas (alrededor de 15 KB antes del LCP: HTML +5, JS +5, CSS +2,5); el desglose del LCP no cambia. Queda por encima de los 2,5 s que se medían en EH-50.
+- `/category/hilos` oscila entre 2,6 y 3,4 s de LCP de una corrida a otra (el banner de video está en esa página desde antes); no se midió `main` en esa ruta.
+- Lighthouse marcó `heading-order` en la categoría (h1 → h3 de las tarjetas): se agregó un `h2` oculto "Productos" y la accesibilidad pasó de 98 a 100.
+- Capturas a 360, 768 y 1280 px de `/` y `/category/hilos` en [`capturas-eh-51/`](capturas-eh-51/).
+
 ## Pendientes que quedan en otras tareas
 
 - Las alertas de Toastify (`AddToCart.tsx`) tienen el degradé de marca como hex en JavaScript: se pasan a tokens al rediseñarlas.
