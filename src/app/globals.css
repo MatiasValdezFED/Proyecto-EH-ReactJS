@@ -895,3 +895,27 @@ button:not(.ui-button) {
     min-height: 380px;
   }
 }
+
+/* ───────── Movimiento reducido (EH-47) ─────────
+   Regla única para quien pidió menos movimiento: anula transiciones y animaciones de todo el sitio,
+   también las de los componentes de `ui/` y `motion/` y las de View Transitions. Un cambio de estado
+   sigue siendo visible: solo deja de animarse. Los indicadores de carga ya dejan de girar por su cuenta. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
