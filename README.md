@@ -22,6 +22,7 @@ La motivación principal de este trabajo fue crear una tienda ecommerce para el 
 
 ## Funcionalidades
 
+- **Home:** héroe con titular y botón "Ver catálogo" sobre una foto de lanas (el video de fondo aparece después de la carga y no se carga con movimiento reducido), tarjetas de las 7 categorías, **productos destacados** (los 4 más recientes con stock), "Cómo comprar" en 3 pasos (elegir, armar el pedido, enviarlo por WhatsApp) y debajo el catálogo completo. Con una búsqueda activa (`/?q=...`) se muestran solo los resultados.
 - **Catálogo** con todos los productos y filtro por categoría: Hilos, Tejidos, Cierres, Elásticos, Lanas, Lencería y Tinturas.
 - **Búsqueda y orden** del catálogo por nombre y precio. El estado vive en la URL (`/?q=lana&sort=price-asc`, también dentro de una categoría) y el formulario funciona sin JavaScript.
 - **Pedido por WhatsApp:** al terminar la compra se muestra el resumen de la orden y un botón que abre WhatsApp con el pedido ya escrito (sin email ni teléfono del cliente).
@@ -119,7 +120,7 @@ src/
 └── proxy.ts        # 404 antes del render (categorías y órdenes inválidas)
 drizzle/            # Migraciones SQL
 scripts/            # Seed de la base (db:seed)
-public/             # Logo, video de fondo e imágenes de productos
+public/             # Logo, video y portada del héroe e imágenes de productos
 docs/               # Imágenes del README y documentos del rediseño (docs/rediseno)
 .github/workflows/  # Integración continua
 ```

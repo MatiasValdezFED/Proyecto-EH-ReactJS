@@ -1,0 +1,14 @@
+/* Destacados (EH-50). La grilla del catálogo pasa de 2 a 3 columnas a los 992 px: con 4 productos
+   dejaría uno solo en la segunda fila. Acá son 2 columnas hasta los 1200 px y 4 desde ahí. */
+
+@media (min-width: 62rem) {
+  .featured :global(.productos__grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 75rem) {
+  .featured :global(.productos__grid) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

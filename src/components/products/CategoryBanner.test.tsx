@@ -2,16 +2,16 @@ import { render, screen } from "@testing-library/react";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import Hero from "./Hero";
+import CategoryBanner from "./CategoryBanner";
 
-describe("Hero", () => {
+describe("CategoryBanner", () => {
   it("muestra el saludo", () => {
-    render(<Hero greeting="Bienvenidos a Entre Hilos!" />);
+    render(<CategoryBanner greeting="Bienvenidos a Entre Hilos!" />);
     expect(screen.getByText("Bienvenidos a Entre Hilos!")).toBeInTheDocument();
   });
 
   it("reproduce el video de fondo en silencio y en bucle", () => {
-    const { container } = render(<Hero greeting="Hola" />);
+    const { container } = render(<CategoryBanner greeting="Hola" />);
     const video = container.querySelector("video");
     expect(video).not.toBeNull();
     expect(video).toHaveProperty("muted", true);

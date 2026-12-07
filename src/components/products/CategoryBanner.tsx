@@ -1,4 +1,5 @@
-export default function Hero({ greeting }: { greeting: string }) {
+/** Banner con saludo sobre el video de fondo de las páginas de categoría (la home usa `home/Hero`). */
+export default function CategoryBanner({ greeting }: { greeting: string }) {
   return (
     <div className="greetingContainer">
       <p className="greeting">{greeting}</p>

@@ -180,6 +180,49 @@ Medido el 7 de diciembre de 2026 con Lighthouse móvil, 3 corridas idénticas, s
 - **Los botones del header llevan `ui-button`** (vía `IconButton` y `Button`) para quedar fuera del estilo heredado de botones sueltos.
 - **El CSS de Bootstrap sigue cargado**: otras pantallas aún usan `btn`, `card`, `list-group`, `container`, `spinner-border` y `visually-hidden`. Ver "Qué se hace con Bootstrap".
 
+## Home moderna (EH-50)
+
+Tarea [EH-50](https://matiasvaldez33.atlassian.net/browse/EH-50). Los componentes están en `src/components/home/` y `src/app/page.tsx` los compone: héroe → categorías → destacados → cómo comprar → catálogo completo.
+
+| Sección              | Componente                                        | De dónde sale                                                                  | Animación                                                                                                                                        |
+| -------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Héroe                | `Hero` + `HeroVideo`                              | Textos fijos; portada `public/images/hero-poster.jpg` (un fotograma del video) | Titular, subtítulo y botón entran con fundido y subida de 16 px (450 ms, escalonados 80 ms). No usa `Reveal` porque ya está a la vista al cargar |
+| Categorías           | `CategoryGrid`                                    | `CATEGORIES` y `public/images/products/<slug>.svg`                             | `Stagger`; al pasar el mouse sube 2 px (`Card interactive`) y la ilustración hace zoom                                                           |
+| Productos destacados | `FeaturedProducts`                                | `getFeaturedProducts()` en `src/lib/products.ts`                               | `Reveal`                                                                                                                                         |
+| Cómo comprar         | `HowToBuy`                                        | Textos fijos del flujo real                                                    | `Stagger`                                                                                                                                        |
+| Todos los productos  | `CatalogToolbar` + `CatalogResults` (sin cambios) | `getProducts()`                                                                | —                                                                                                                                                |
+
+- **Criterio de "destacados":** los más recientes con stock (`stock > 0`, `created_at` descendente, empate por título; 4 productos). No hay campo de oferta ni de popularidad y no se inventa ninguno. Si no hay productos con stock, la sección no se muestra.
+- **"Cómo comprar" describe el flujo real:** elegir productos → armar el pedido (carrito y checkout) → enviarlo por WhatsApp, donde se coordinan el pago y el retiro. No promete envíos, pagos online, plazos ni descuentos (hay un test que lo vigila).
+- **Con una búsqueda activa** (`/?q=lana`, también desde el buscador del header) se salta la presentación y se muestran solo los resultados. Cambiar solo el orden mantiene todo.
+- **Hay un `h1` por página:** el titular del héroe. Los títulos de sección son `h2` y los nombres de producto `h3` (antes `h5`, lo que salteaba niveles); el `h3` de la tarjeta conserva Inter. Las categorías siguen usando `CategoryBanner` (el saludo sobre el video de siempre); se rediseñan en otra tarea.
+- **El botón "Ver catálogo" es un ancla** (`#catalogo`); la sección lleva `scroll-margin-top` para no quedar bajo el header fijo.
+- **`Button` pasó a ser componente de cliente:** con `href` le pasa un `onClick` a `Link`, y eso falla si se usa desde un Server Component como el héroe (se vio recién en el navegador; tiene un test de regresión).
+
+### El video y el LCP
+
+La portada es una imagen y el video de 6 MB aparece encima con un fundido **1,5 s después de que la página termina de cargar**; con `prefers-reduced-motion` no se carga. Así la imagen (9 KB al pedirla a 50 de calidad, ver `images.qualities` en `next.config.ts`) es el LCP y el video no compite con nada de lo que cuenta. La reducción del video en sí sigue en [EH-55](https://matiasvaldez33.atlassian.net/browse/EH-55).
+
+### Medición
+
+Lighthouse móvil, 7 de diciembre de 2026, sobre `next build && next start`, página `/`:
+
+| Caso                       | Rendimiento | Accesibilidad | LCP             | CLS   | TBT      |
+| -------------------------- | ----------- | ------------- | --------------- | ----- | -------- |
+| Antes (`main`, EH-49)      | 87          | 100           | 2,4–2,5 s       | 0,213 | 10 ms    |
+| Primera versión de la home | 85–87       | 98            | 2,5–2,7 s       | 0,213 | 10–20 ms |
+| **Final (EH-50)**          | **97**      | **100**       | **2,40–2,48 s** | **0** | 10 ms    |
+
+Criterios del ticket: LCP < 2,5 s y CLS < 0,1. El margen del LCP es corto (3 corridas: 2,40; 2,47; 2,48 s). Lo que lo bajó, en orden de efecto:
+
+1. **CLS 0,213 → 0:** todo el CLS era el footer: `loading.tsx` ocupaba 70 vh y el footer quedaba a la vista hasta que llegaba el contenido, más largo. Con `min-height: 100svh` el footer queda fuera de la pantalla mientras carga. (Es el arreglo mínimo; los estados de carga con altura reservada son de [EH-51](https://matiasvaldez33.atlassian.net/browse/EH-51).)
+2. **Heading order (accesibilidad 98 → 100):** `h5` bajo un `h2` → `h3`.
+3. **Menos bytes antes del LCP:** Lighthouse simula la red con todo lo que se pidió antes del LCP observado. El favicon `src/app/icon.png` pesaba 114 KB (512 px) y ahora 11 KB (192 px, mismo dibujo); los enlaces de categorías no se prefetchean solos; el video espera 1,5 s.
+
+### Capturas
+
+A 360, 768 y 1280 px (página completa, sin scroll horizontal en ninguno): [`capturas-eh-50/`](capturas-eh-50/).
+
 ## Qué se hace con Bootstrap
 
 **Decisión: el JavaScript (`react-bootstrap`) salió en EH-48; el CSS (`bootstrap`) se mantiene solo de forma transitoria, sin que mande sobre el diseño, hasta que la última pantalla deje de usar sus clases (`btn`, `card*`, `list-group*`, `container`, `spinner-border`, `visually-hidden`: EH-50 a EH-54).** Al terminar esas pantallas se quita `bootstrap` de `package.json` junto con un reset propio mínimo (reemplazo del Reboot) y la regla heredada de botones.

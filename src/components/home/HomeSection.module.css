@@ -1,0 +1,30 @@
+/* Sección de la home (EH-50). Solo tokens. */
+
+.section {
+  padding-block: var(--space-12) var(--space-8);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  /* Los enlaces internos (#catalogo) no quedan debajo del header fijo compacto. */
+  scroll-margin-top: var(--header-height-compact);
+}
+
+.tint {
+  background-color: var(--color-surface-tint);
+}
+
+.header {
+  max-width: 40rem;
+  margin-bottom: var(--space-6);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-3xl);
+  line-height: var(--leading-tight);
+}
+
+.description {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}

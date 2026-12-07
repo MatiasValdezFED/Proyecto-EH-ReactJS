@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CatalogResults from "@/components/products/CatalogResults";
 import CatalogToolbar from "@/components/products/CatalogToolbar";
-import Hero from "@/components/products/Hero";
+import CategoryBanner from "@/components/products/CategoryBanner";
 import { buildCatalogHref } from "@/lib/catalog-search";
 import { CATEGORIES, isCategorySlug } from "@/lib/categories";
 import { getProducts } from "@/lib/products";
@@ -46,7 +46,7 @@ export default async function CategoryPage({
 
   return (
     <main>
-      <Hero greeting="Bienvenidos a Entre Hilos!" />
+      <CategoryBanner greeting="Bienvenidos a Entre Hilos!" />
       <h1 className="categoryTitle">{label}</h1>
       <CatalogToolbar query={query} sort={sort} />
       <CatalogResults

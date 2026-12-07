@@ -177,10 +177,17 @@ button:not(.ui-button) {
   text-align: center;
   background: var(--color-bg);
   padding: var(--space-12) var(--page-gutter);
-  min-height: 70vh;
+  /* Una pantalla completa: así el footer queda fuera de la vista mientras carga y, cuando llega el
+     contenido (más largo), no se ve saltar (CLS). */
+  min-height: 100svh;
 }
 
-/* Hero (saludo sobre el video de fondo) */
+/* El título de la tarjeta es un h3 (por la jerarquía de la home) pero se queda en Inter, como los h4–h6. */
+.productCard .card-title {
+  font-family: var(--font-body);
+}
+
+/* Banner de categoría (saludo sobre el video de fondo) */
 
 .greetingContainer {
   position: relative;
@@ -200,7 +207,7 @@ button:not(.ui-button) {
   font-weight: var(--weight-bold);
   font-size: var(--text-xl);
   font-style: italic;
-  /* Inter se carga sin cursiva: se permite la inclinación sintética hasta que el héroe se rediseñe (EH-50). */
+  /* Inter se carga sin cursiva: se permite la inclinación sintética hasta que se rediseñe el banner de categoría. */
   font-synthesis: style;
   color: var(--color-on-brand);
 }

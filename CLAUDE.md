@@ -26,7 +26,7 @@ En PowerShell de Windows, `npm` puede fallar por la política de ejecución de s
 ## Estructura
 
 - `src/app/`: rutas (App Router), layout raíz y `globals.css`. Las Server Actions van junto a su ruta (`checkout/actions.ts`).
-- `src/components/<dominio>/`: componentes por dominio (`layout`, `products`, `cart`, `checkout`), base de diseño (`ui`) y animación (`motion`).
+- `src/components/<dominio>/`: componentes por dominio (`layout`, `home`, `products`, `cart`, `checkout`), base de diseño (`ui`) y animación (`motion`).
 - `src/lib/`: lógica pura y acceso a datos (`products.ts`, `orders.ts`, `categories.ts`, `format.ts`, `validation/`).
 - `src/db/`: esquema de Drizzle (`schema.ts`), cliente (`index.ts`) y seed (`seed/products.json`).
 - `drizzle/`: migraciones SQL generadas. `scripts/`: seed. `public/`: logo, video e imágenes de productos.
