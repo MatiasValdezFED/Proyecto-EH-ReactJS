@@ -320,70 +320,7 @@ button:not(.ui-button) {
   --bs-btn-focus-shadow-rgb: var(--color-brand-rgb);
 }
 
-/* Detalle de producto */
-
-.detailBack {
-  background: var(--color-bg);
-  padding: var(--space-6) var(--page-gutter) var(--space-12);
-}
-
-/* Mobile: imagen arriba y datos abajo. */
-.detail {
-  display: flex;
-  flex-direction: column;
-  width: 45rem;
-  max-width: 100%;
-  margin: 0 auto;
-  padding: var(--space-6);
-  border-radius: var(--radius-xl) !important;
-  box-shadow: var(--shadow-md);
-}
-
-.bodyDetail {
-  display: block;
-  margin-top: var(--space-6);
-}
-
-.cardImgDetail {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 450 / 370;
-  object-fit: cover;
-}
-
-/* Escritorio: dos columnas. */
-@media (min-width: 768px) {
-  .detailBack {
-    padding-top: var(--space-16);
-    padding-bottom: var(--space-16);
-  }
-
-  .detail {
-    flex-direction: row;
-    width: 55rem;
-    padding: var(--space-12);
-    border-radius: var(--radius-2xl) !important;
-  }
-
-  .bodyDetail {
-    flex: 1 1 0;
-    min-width: 0;
-    margin-top: 0;
-    margin-left: var(--space-8);
-  }
-
-  .cardImgDetail {
-    width: 50%;
-    height: 370px;
-    aspect-ratio: auto;
-  }
-}
-
-.detailTitle {
-  font-size: var(--text-xl);
-}
-
-/* ItemCount */
+/* Contador de unidades (detalle y carrito) */
 
 .counterButton {
   display: flex;
@@ -414,31 +351,17 @@ button:not(.ui-button) {
   cursor: not-allowed;
 }
 
-.sinStock {
-  width: 100%;
-  margin: 0 0 var(--space-2-5);
-  text-align: center;
-  font-weight: var(--weight-bold);
-  color: var(--color-brand);
-}
-
-.addButton {
-  margin: var(--space-6) 0;
-  text-align: center;
-}
-
-@media (min-width: 768px) {
-  .addButton {
-    margin: var(--space-6);
-    text-align: left;
+/* Detalle de producto (EH-52): barra de compra fija en mobile. No tapa el botón de WhatsApp ni el
+   footer: el botón sube por encima de la barra y el cuerpo deja debajo del footer la altura de la barra. */
+@media (max-width: 767.98px) {
+  body:has([data-purchase-bar]) {
+    --purchase-bar-height: 4.5rem;
+    padding-bottom: var(--purchase-bar-height);
   }
-}
-.addButton button {
-  color: var(--color-on-brand);
-}
-.addButton button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+
+  body:has([data-purchase-bar]) .whatsappButton {
+    bottom: calc(var(--purchase-bar-height) + var(--space-4));
+  }
 }
 
 /* Carrito */

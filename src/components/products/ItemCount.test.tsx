@@ -66,3 +66,41 @@ describe("ItemCount", () => {
     expect(onAdd).not.toHaveBeenCalled();
   });
 });
+
+describe("ItemCount (EH-52)", () => {
+  it("avisa a quien lo usa cada vez que cambia la cantidad", async () => {
+    const user = userEvent.setup();
+    const onQuantityChange = vi.fn();
+    render(<ItemCount stock={5} onAdd={() => {}} onQuantityChange={onQuantityChange} />);
+
+    await user.click(more());
+    await user.click(more());
+    await user.click(less());
+
+    expect(onQuantityChange.mock.calls.map(([quantity]) => quantity)).toEqual([2, 3, 2]);
+  });
+
+  it("con added confirma en el botón y lo anuncia a los lectores de pantalla", () => {
+    render(<ItemCount stock={5} onAdd={() => {}} added />);
+
+    expect(screen.getByRole("button", { name: "¡Agregado!" })).toHaveAttribute(
+      "data-added",
+      "true",
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Producto agregado al carrito");
+  });
+
+  it("sin added el botón dice 'Agregar al carrito' y no anuncia nada", () => {
+    render(<ItemCount stock={5} onAdd={() => {}} />);
+
+    expect(add()).not.toHaveAttribute("data-added");
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("el aviso 'Sin stock' se puede apagar (el detalle ya tiene su indicador)", () => {
+    render(<ItemCount stock={0} onAdd={() => {}} showSoldOutNotice={false} />);
+
+    expect(screen.queryByText("Sin stock")).toBeNull();
+    expect(add()).toBeDisabled();
+  });
+});

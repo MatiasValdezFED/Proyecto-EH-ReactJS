@@ -13,6 +13,8 @@ type ProductImageProps = {
   width: number;
   height: number;
   sizes?: string;
+  /** Para la imagen principal de la página (LCP): se pide primero y sin carga diferida. */
+  priority?: boolean;
 };
 
 export default function ProductImage({ src, alt, ...props }: ProductImageProps) {

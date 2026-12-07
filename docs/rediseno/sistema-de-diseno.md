@@ -374,6 +374,32 @@ Tarjeta, filtros, estados de carga y vacío del catálogo (`/` y `/category/[cat
 - Lighthouse marcó `heading-order` en la categoría (h1 → h3 de las tarjetas): se agregó un `h2` oculto "Productos" y la accesibilidad pasó de 98 a 100.
 - Capturas a 360, 768 y 1280 px de `/` y `/category/hilos` en [`capturas-eh-51/`](capturas-eh-51/).
 
+## Detalle de producto (EH-52)
+
+`/item/[id]`: migas, imagen con zoom, compra fija, relacionados y confirmación al agregar.
+
+- **Estructura**: `ProductDetail` (servidor) arma dos columnas desde 768 px con `ProductBreadcrumbs`, `ProductGallery`, el bloque de compra (`h1`, precio, `StockIndicator`, descripción y `AddToCart`) y `RelatedProducts`. El bloque de compra es `position: sticky` solo desde 768 px.
+- **Relacionados**: `getRelatedProducts` (`src/lib/products.ts`): misma categoría, sin el producto actual, más recientes primero (desempate por título), tope `RELATED_PRODUCTS_LIMIT` (4). Con 0 resultados la sección no se muestra.
+- **Zoom**: `ProductGallery` es un botón (`aria-pressed`) con zoom de 1,8 al pasar el mouse (sigue al puntero) y de 2 al tocar o con Enter/Espacio. Con `prefers-reduced-motion` se renderiza solo la imagen, sin botón. El botón lleva `ui-button` para salir de la regla heredada de `button` en `globals.css` (que fuerza el fondo con `!important`).
+- **Barra fija de mobile** (`AddToCart`, `data-purchase-bar`): precio y "Agregar" con la cantidad elegida; se oculta desde 768 px. Para no tapar nada, `globals.css` (`body:has([data-purchase-bar])`, solo bajo 768 px) sube el botón de WhatsApp por encima de la barra y deja bajo el footer la altura de la barra. El `loading.tsx` del detalle lleva el mismo marcador (oculto) para que WhatsApp no salte hacia arriba al llegar el contenido: sin él había un CLS de 0,007.
+- **Confirmación**: al agregar, el botón dice "¡Agregado!" (en verde) durante 1,8 s, con una animación breve solo sin movimiento reducido, y una región `role="status"` lo anuncia.
+- `ItemCount` ahora puede avisar la cantidad (`onQuantityChange`), mostrar la confirmación (`added`) y ocultar su aviso de "Sin stock" (el detalle ya tiene el indicador). Se quitó de `globals.css` el CSS del detalle viejo (`.detail*`, `.addButton`, `.sinStock`).
+
+### Medición (7 de diciembre de 2026)
+
+`next build && next start` local, Lighthouse móvil, 3 corridas, sobre `main` y sobre esta rama en la misma máquina, en `/item/<id>`.
+
+| Caso                   | Rendimiento | LCP       | CLS   | Accesibilidad | SEO |
+| ---------------------- | ----------- | --------- | ----- | ------------- | --- |
+| `main`                 | 98          | 2,4 s     | 0     | 100           | 92  |
+| EH-52                  | 94          | 3,0–3,1 s | 0     | 100           | 92  |
+| EH-52 (primer intento) | 94          | 3,0–3,1 s | 0,007 | 100           | 92  |
+
+- **El LCP pasó de 2,4 a 3,0 s porque cambió el elemento LCP**: en `main` era el logo del encabezado (llega con el primer HTML) y ahora es el título `h1`, que es más grande y llega con el contenido, después de la consulta a la base. Las ilustraciones SVG no cuentan como LCP en Chrome. Se descartó la fuente (probado con el título en Inter: igual 3,0–3,1 s) y los prefetch de las migas (se les quitó `prefetch`; sin cambio). En el navegador el título se pinta a unos 400 ms.
+- **CLS 0**: el 0,007 del primer intento era el botón de WhatsApp subiendo 72 px al llegar el contenido; se resolvió con el marcador del `loading.tsx`.
+- SEO 92 en ambos: Lighthouse no encuentra `meta description` en el detalle (anterior a esta tarea; la metadata se emite después del cuerpo). Queda para [EH-56](https://matiasvaldez33.atlassian.net/browse/EH-56).
+- Capturas a 360, 768 y 1280 px en [`capturas-eh-52/`](capturas-eh-52/), con la barra fija y el final de la página en 360 px.
+
 ## Pendientes que quedan en otras tareas
 
 - Las alertas de Toastify (`AddToCart.tsx`) tienen el degradé de marca como hex en JavaScript: se pasan a tokens al rediseñarlas.

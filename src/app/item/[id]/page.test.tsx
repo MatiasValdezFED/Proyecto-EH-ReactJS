@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getProductById } from "@/lib/products";
+import CartProvider from "@/components/cart/CartProvider";
+import { getProductById, getRelatedProducts } from "@/lib/products";
 import ItemNotFound from "./not-found";
 import ItemPage, { generateMetadata } from "./page";
 
@@ -10,7 +11,7 @@ vi.mock("next/navigation", () => ({
     throw new Error("NEXT_NOT_FOUND");
   }),
 }));
-vi.mock("@/lib/products", () => ({ getProductById: vi.fn() }));
+vi.mock("@/lib/products", () => ({ getProductById: vi.fn(), getRelatedProducts: vi.fn() }));
 // El detalle solo necesita el producto: el cliente del carrito no forma parte de esta prueba.
 vi.mock("@/components/products/AddToCart", () => ({ default: () => null }));
 
@@ -22,6 +23,7 @@ describe("ItemPage", () => {
   beforeEach(() => {
     vi.mocked(notFound).mockClear();
     vi.mocked(getProductById).mockReset();
+    vi.mocked(getRelatedProducts).mockReset().mockResolvedValue([]);
   });
 
   it("llama a notFound() cuando el producto no existe", async () => {
@@ -46,6 +48,62 @@ describe("ItemPage", () => {
     render(await ItemPage(params("lana")));
     expect(notFound).not.toHaveBeenCalled();
     expect(screen.getByRole("heading", { name: "Lana fina 2-7" })).toBeInTheDocument();
+  });
+
+  describe("detalle (EH-52)", () => {
+    const lana = {
+      id: "lana",
+      title: "Lana fina 2-7",
+      description: "Lana x 100 g",
+      priceCents: 120000,
+      stock: 3,
+      imageUrl: "/images/products/lanas.svg",
+      category: "lanas" as const,
+    };
+    const otra = { ...lana, id: "otra", title: "Lana gruesa" };
+
+    it("con un producto inexistente no pide los relacionados", async () => {
+      vi.mocked(getProductById).mockResolvedValue(null);
+
+      await expect(ItemPage(params("no-existe"))).rejects.toThrow("NEXT_NOT_FOUND");
+
+      expect(getRelatedProducts).not.toHaveBeenCalled();
+    });
+
+    it("pide los relacionados del producto y los muestra bajo un h2", async () => {
+      vi.mocked(getProductById).mockResolvedValue(lana);
+      vi.mocked(getRelatedProducts).mockResolvedValue([otra]);
+
+      render(await ItemPage(params("lana")), { wrapper: CartProvider });
+
+      expect(getRelatedProducts).toHaveBeenCalledWith(lana);
+      expect(
+        screen.getByRole("heading", { level: 2, name: "También te puede interesar" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("heading", { level: 3, name: "Lana gruesa" })).toBeInTheDocument();
+    });
+
+    it("sin relacionados no muestra la sección", async () => {
+      vi.mocked(getProductById).mockResolvedValue(lana);
+
+      render(await ItemPage(params("lana")));
+
+      expect(screen.queryByRole("heading", { name: "También te puede interesar" })).toBeNull();
+    });
+
+    it("muestra las migas, el precio y el indicador de stock", async () => {
+      vi.mocked(getProductById).mockResolvedValue(lana);
+
+      render(await ItemPage(params("lana")));
+
+      expect(screen.getByRole("link", { name: "Lanas" })).toHaveAttribute(
+        "href",
+        "/category/lanas",
+      );
+      expect(screen.getByRole("heading", { level: 1, name: "Lana fina 2-7" })).toBeInTheDocument();
+      expect(screen.getByText(/1\.200,00/)).toBeInTheDocument();
+      expect(screen.getByText("Últimas unidades")).toBeInTheDocument();
+    });
   });
 });
 

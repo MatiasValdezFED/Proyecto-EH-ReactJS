@@ -1,0 +1,52 @@
+/* Barra fija inferior de compra en mobile (EH-52). Solo tokens.
+   No tapa el botón de WhatsApp ni el footer: las reglas de `globals.css` (`body:has([data-purchase-bar])`)
+   suben el botón de WhatsApp y agregan espacio debajo del footer, con la misma altura. */
+
+.bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: var(--z-sticky);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--purchase-bar-height, 4.5rem);
+  padding: var(--space-3) var(--page-gutter);
+  background-color: var(--color-surface);
+  box-shadow: 0 -4px 16px rgb(42 26 32 / 12%);
+}
+
+.price {
+  color: var(--color-brand);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+.barButton {
+  flex: 0 1 12rem;
+}
+
+@media (min-width: 768px) {
+  .bar {
+    display: none;
+  }
+}
+
+.barButton[data-added="true"],
+.barButton[data-added="true"]:hover:not(:disabled) {
+  background-color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .barButton[data-added="true"] {
+    animation: confirm var(--duration-base) var(--ease-emphasized);
+  }
+}
+
+@keyframes confirm {
+  40% {
+    transform: scale(1.04);
+  }
+}
