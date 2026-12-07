@@ -151,7 +151,7 @@ Tarea [EH-49](https://matiasvaldez33.atlassian.net/browse/EH-49). `CartDrawer` (
 - **No dibuja nada hasta la primera apertura.** Es la misma lección de EH-48: el panel está en todas las páginas, apenas fuera de pantalla, y sus enlaces se prefetchearían en cada carga y sus `h3` harían bajar Fraunces. La lista y los botones se montan al abrir por primera vez y después se conservan (la salida animada no muestra un panel vacío).
 - **Subtotal y total**: no hay envío ni descuentos, así que el subtotal de cada producto suma exactamente el total.
 - Capturas a 360 y 1280 px en [`capturas-eh-49/`](capturas-eh-49/).
-- **Medición** (7 de diciembre de 2026, Lighthouse móvil, 3 corridas, `next build && next start`, página `/`): rendimiento **87**, accesibilidad **100**, LCP 2,4–2,5 s, CLS 0,213, TBT 10 ms. Es idéntico a EH-48 (87 / 2,4 s / 0,213 / 10 ms): sin regresión. Con el carrito lleno en `localStorage` no se piden `/cart` ni `/checkout` al cargar (no hay prefetch del panel cerrado).
+- **Medición** (7 de diciembre de 2026, Lighthouse móvil, 3 corridas, `next build && next start`, página `/`): rendimiento **87**, accesibilidad **100**, LCP 2,4–2,5 s, CLS 0,213, TBT 10 ms. Es idéntico a EH-48 (87 / 2,4 s / 0,213 / 10 ms): sin regresión. En esa corrida el carrito estaba vacío; que el panel cerrado no dibuje enlaces ni títulos (y por eso no haya prefetch) lo cubre un test de `CartDrawer`, y la carga no pidió `/cart` ni `/checkout`.
 
 ### Movimiento reducido
 
