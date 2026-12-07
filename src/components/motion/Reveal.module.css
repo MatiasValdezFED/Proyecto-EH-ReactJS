@@ -1,0 +1,37 @@
+/* Aparición al entrar al viewport (EH-47). Solo `opacity` y `transform`: no provoca CLS.
+   El atributo data-reveal lo escribe useRevealOnce; sin él (servidor, sin JS, reduced motion)
+   el contenido se ve normal. Con prefers-reduced-motion la regla global de globals.css anula
+   además cualquier transición. */
+
+.reveal {
+  --reveal-distance: var(--space-6);
+  transition:
+    opacity var(--duration-slow) var(--ease-out) var(--reveal-delay, 0ms),
+    transform var(--duration-slow) var(--ease-emphasized) var(--reveal-delay, 0ms);
+}
+
+.reveal[data-direction="up"] {
+  --reveal-x: 0;
+  --reveal-y: var(--reveal-distance);
+}
+.reveal[data-direction="down"] {
+  --reveal-x: 0;
+  --reveal-y: calc(var(--reveal-distance) * -1);
+}
+.reveal[data-direction="left"] {
+  --reveal-x: var(--reveal-distance);
+  --reveal-y: 0;
+}
+.reveal[data-direction="right"] {
+  --reveal-x: calc(var(--reveal-distance) * -1);
+  --reveal-y: 0;
+}
+.reveal[data-direction="fade"] {
+  --reveal-x: 0;
+  --reveal-y: 0;
+}
+
+.reveal[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translate3d(var(--reveal-x, 0), var(--reveal-y, 0), 0);
+}

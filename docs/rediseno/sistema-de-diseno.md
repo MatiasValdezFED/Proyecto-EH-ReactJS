@@ -59,7 +59,7 @@ La escala fluida: `--text-base` va de 16 a 17 px y `--text-3xl` (el `h1`) de 30 
 | Movimiento | `--duration-fast` 150 ms · `-base` 300 ms · `-slow` 450 ms; `--ease-standard`, `--ease-out`, `--ease-emphasized`                        |
 | Capas      | `--z-sticky` 20 · `--z-floating` 50 · `--z-overlay` 100                                                                                 |
 
-Las duraciones y curvas son las de los [principios de animación](referencias.md#principios-de-animación); la infraestructura para animar (motion y `prefers-reduced-motion` global) es la tarea [EH-47](https://matiasvaldez33.atlassian.net/browse/EH-47).
+Las duraciones y curvas son las de los [principios de animación](referencias.md#principios-de-animación); la infraestructura para animar está en la sección [Movimiento](#movimiento-eh-47).
 
 ## Tipografía cargada
 
@@ -119,6 +119,87 @@ Qué se hizo ya en esta tarea para que Bootstrap no contradiga a los tokens:
 - El tema es **solo claro** (`color-scheme: light`): se quitó la variante oscura, que dejaba los fondos beige sobre un fondo `#242424` y no formaba parte de la paleta aprobada.
 
 Alternativa descartada: importar solo parciales de Bootstrap con Sass. Suma una herramienta de compilación para algo que se retira en pocas tareas.
+
+## Movimiento (EH-47)
+
+Tarea [EH-47](https://matiasvaldez33.atlassian.net/browse/EH-47). Deja las utilidades comunes para animar y una regla única para quien prefiere menos movimiento. **No anima ninguna pantalla todavía**: cada pantalla las usa al rediseñarse (EH-48 a EH-54).
+
+### Qué hay
+
+| Pieza               | Dónde                                               | Para qué                                                                                                                                     |
+| ------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Reveal`            | `src/components/motion/Reveal.tsx`                  | Un bloque que aparece la primera vez que entra al viewport. `direction`: `up` (por defecto), `down`, `left`, `right`, `fade`; `delay` en ms. |
+| `Stagger`           | `src/components/motion/Stagger.tsx`                 | Una lista que aparece elemento por elemento. `as` (contenedor), `itemAs` (envoltorio de cada hijo, por ejemplo `li`), `step` en ms.          |
+| `useReducedMotion`  | `src/components/motion/useReducedMotion.ts`         | `true` si la persona pidió menos movimiento; se actualiza si lo cambia con la página abierta.                                                |
+| Regla global de CSS | final de [`globals.css`](../../src/app/globals.css) | Con `prefers-reduced-motion: reduce` anula toda animación y transición del sitio.                                                            |
+
+Duraciones y curvas salen de los tokens (`--duration-slow`, `--ease-out`, `--ease-emphasized`); no hay valores propios. Importación: `import { Reveal, Stagger } from "@/components/motion";`.
+
+```tsx
+import { Reveal, Stagger } from "@/components/motion";
+
+<Reveal as="section" direction="up">
+  <h2>Categorías</h2>
+</Reveal>;
+
+<Stagger as="ul" itemAs="li" step={60}>
+  {categories.map((c) => (
+    <CategoryLink key={c.slug} category={c} />
+  ))}
+</Stagger>;
+```
+
+### Cómo funciona `Reveal` y por qué así
+
+- **El HTML llega visible.** El estado oculto se aplica recién al montar y **solo a lo que está debajo de la pantalla**. Así lo que se ve al cargar (el LCP incluido) nunca parte de `opacity: 0` y, sin JavaScript, la página se lee completa. Consecuencia: **no hace falta envolver lo que ya se ve al cargar** (héroe, imagen principal); no se animaría.
+- **Una sola vez.** Un `IntersectionObserver` por elemento se desconecta al mostrarlo. Entra cuando el elemento asoma un 10 % dentro de la pantalla, para que el movimiento se vea.
+- **Sin re-renders.** Escribe `data-reveal="hidden" | "shown"` directo en el DOM; los CSS Modules reaccionan a ese atributo.
+- **Sin CLS.** Solo se animan `opacity` y `transform`.
+- En `Stagger` la espera crece con la posición (`step` ms por elemento) y se acota a 8 pasos: en una lista de 40, los últimos aparecen juntos y no a los 2,4 s.
+
+### Movimiento reducido
+
+Hay dos capas, y ambas están cubiertas por tests:
+
+1. **CSS global** (`globals.css`): anula `animation-*` y `transition-*` de todos los elementos, y también las de View Transitions. El cambio de estado se sigue viendo; solo deja de animarse. Los componentes de `ui/` ya apagaban sus propios giros y pulsos; esta regla cubre todo lo que se agregue después.
+2. **JavaScript** (`useReducedMotion`): con la preferencia activa, `Reveal` y `Stagger` no ocultan nada ni crean el observador. Si la persona la activa con la página abierta, lo que estaba oculto se muestra.
+
+### Decisión: no se instala `motion`
+
+El ticket pedía instalar `motion` y medir su costo. Se midió (esbuild, minificado, sin React) y **no se adopta por ahora**:
+
+| Forma de usarlo                         | JS nuevo (crudo / gzip) |
+| --------------------------------------- | ----------------------- |
+| `motion` completo                       | 150,6 KB / 53,9 KB      |
+| `LazyMotion` + `domAnimation` + `m`     | 93,7 KB / 35,6 KB       |
+| `Reveal` + `Stagger` propios (CSS + IO) | 1,7 KB / 0,7 KB         |
+
+`/` ya pesa 226 KB gzip, y el rendimiento de partida es 88: sumar 36 KB (+16 %) para una aparición que se resuelve con CSS no se justifica. **Cuándo sí**: animaciones con salida coordinada, gestos o resortes (el panel lateral del mini-carrito, EH-49, es el candidato). Ahí se instala `motion`, se importa solo `LazyMotion` + `m` en ese componente (no en el layout) y se vuelve a medir.
+
+### Decisión: View Transitions entre rutas, no por ahora
+
+Se probó en `next dev` (Next 16.4 y React 19.3; `<ViewTransition>` funciona sin configuración, la bandera `experimental.viewTransition` ya no existe). Resultados:
+
+- **Funciona sin romper la navegación ni el scroll**: la posición de scroll al llegar al detalle fue la misma con y sin transición.
+- **Envolver el `{children}` del layout no dispara nada.** Hay que envolver el contenido de cada `page.tsx` (la guía de Next lo indica: los layouts persisten y no emiten enter/exit).
+- Con `loading.tsx` en la ruta la navegación hace **dos** transiciones (el esqueleto y luego el contenido), de entre 0,3 y 1,3 s en desarrollo.
+- Para que se vea bien el encabezado tiene que quedar fijo (`view-transition-name`) y hoy es el `NavBar` de Bootstrap, que EH-48 reemplaza.
+- Soporte parcial: Chromium 125+ y navegadores recientes de Safari y Firefox; sin soporte, simplemente no anima.
+
+**Decisión:** no se adopta en esta tarea. Se reevalúa en [EH-56](https://matiasvaldez33.atlassian.net/browse/EH-56), cuando el encabezado nuevo ya exista y las pantallas tengan sus estados de carga definitivos. Lo dejado listo: la regla global de movimiento reducido ya cubre `::view-transition-*`, así que cuando se adopte no hay que volver a resolver la accesibilidad.
+
+### Medición
+
+Hecha el 7 de diciembre de 2026 sobre `next build && next start` local, Lighthouse móvil con 3 corridas, en `/`. "Con Stagger" es la grilla de productos de la home envuelta temporalmente en `Stagger` (no queda en el código).
+
+| Caso                     | Rendimiento | LCP       | CLS   | TBT   | JS de `/` (crudo / gzip) |
+| ------------------------ | ----------- | --------- | ----- | ----- | ------------------------ |
+| Sin utilidades (`main`)  | 88          | 2,4–2,5 s | 0,201 | 10 ms | 732,9 KB / 226,4 KB      |
+| Con `Stagger` en la home | 88          | 2,4–2,5 s | 0,201 | 10 ms | 734,6 KB / 227,1 KB      |
+
+- **CLS idéntico (0,201)**: `Stagger` no agrega saltos de layout. El 0,2 de partida viene del héroe y es anterior a esta tarea (se aborda en [EH-55](https://matiasvaldez33.atlassian.net/browse/EH-55)).
+- **Aumento de JS en `/`: +1,7 KB crudo, +0,7 KB gzip**, y solo en las rutas que usen `Reveal` o `Stagger`.
+- La primera corrida de una medición dio 81 (LCP 3,5 s) y no se repitió en una segunda tanda completa; se tomó como ruido de la máquina. El FCP subió de 1,2 a 1,4 s sin cambiar el puntaje.
 
 ## Cómo agregar o cambiar un valor
 

@@ -1,0 +1,15 @@
+/* Aparición escalonada de una lista (EH-47). Mismo criterio que Reveal: solo `opacity` y
+   `transform`, y el contenido se ve normal si no hay data-reveal. */
+
+.item {
+  transition:
+    opacity var(--duration-slow) var(--ease-out)
+      calc(var(--stagger-index, 0) * var(--stagger-step, 60ms)),
+    transform var(--duration-slow) var(--ease-emphasized)
+      calc(var(--stagger-index, 0) * var(--stagger-step, 60ms));
+}
+
+.stagger[data-reveal="hidden"] > .item {
+  opacity: 0;
+  transform: translate3d(0, var(--space-6), 0);
+}
