@@ -470,20 +470,6 @@ button:not(.ui-button) {
   font-size: var(--text-xl);
 }
 
-.btnFinalizar {
-  display: block;
-  margin-bottom: var(--space-3);
-  border-radius: var(--radius-md);
-}
-
-@media (min-width: 576px) {
-  .btnFinalizar {
-    display: inline-block;
-    margin-left: var(--space-2-5);
-    margin-bottom: var(--space-5);
-  }
-}
-
 /* ItemCount */
 
 .counterButton {

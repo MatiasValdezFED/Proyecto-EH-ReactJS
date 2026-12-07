@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useState,
+} from "react";
 import { showToast } from "@/lib/toast";
 import {
   cartReducer,
@@ -34,12 +42,19 @@ type CartContextValue = {
   clearCart: () => void;
   /** Vacía el carrito sin avisar: para después de una compra, donde el aviso sería confuso. */
   resetCart: () => void;
+  /** Si el mini-carrito lateral (`CartDrawer`) está abierto. */
+  drawerOpen: boolean;
+  openDrawer: () => void;
+  closeDrawer: () => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
 
 export default function CartProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, initialCartState);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const openDrawer = useCallback(() => setDrawerOpen(true), []);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   // Se lee `localStorage` en un efecto, nunca durante el render, para no romper la hidratación.
   useEffect(() => {
@@ -106,8 +121,21 @@ export default function CartProvider({ children }: { children: React.ReactNode }
       setQuantity,
       clearCart,
       resetCart,
+      drawerOpen,
+      openDrawer,
+      closeDrawer,
     }),
-    [state, addItem, removeItem, setQuantity, clearCart, resetCart],
+    [
+      state,
+      addItem,
+      removeItem,
+      setQuantity,
+      clearCart,
+      resetCart,
+      drawerOpen,
+      openDrawer,
+      closeDrawer,
+    ],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

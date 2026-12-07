@@ -78,17 +78,22 @@
   margin-left: auto;
 }
 
-.cartLink {
+.cartButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
+  padding: 0;
+  border: none;
   border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.cartLink:hover {
+.cartButton:hover {
   background-color: var(--color-surface-tint);
 }
 

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { FaBars } from "react-icons/fa6";
+import { CART_DRAWER_ID } from "@/components/cart/CartDrawer";
+import { useCart } from "@/components/cart/CartProvider";
 import { Container, Drawer, IconButton } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { CATEGORIES } from "@/lib/categories";
@@ -61,6 +63,7 @@ function NavLinks({
 export default function NavBar() {
   const pathname = usePathname();
   const scrolled = useScrolled();
+  const { drawerOpen, openDrawer } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
@@ -104,10 +107,19 @@ export default function NavBar() {
 
           <div className={styles.actions}>
             <HeaderSearch />
-            {/* El carrito queda fuera del panel para que se vea siempre. */}
-            <Link href="/cart" className={styles.cartLink} aria-label="Ver carrito">
+            {/* El carrito queda fuera del panel para que se vea siempre. Abre el mini-carrito; la
+                página completa (/cart) se alcanza con "Ver carrito" dentro de él. */}
+            <button
+              type="button"
+              className={cx("ui-button", styles.cartButton)}
+              aria-label="Abrir carrito"
+              aria-expanded={drawerOpen}
+              aria-controls={CART_DRAWER_ID}
+              aria-haspopup="dialog"
+              onClick={openDrawer}
+            >
               <CartWidget />
-            </Link>
+            </button>
             <IconButton
               label="Abrir menú de categorías"
               className={styles.menuToggle}

@@ -29,10 +29,13 @@ export type DrawerProps = {
   side?: "left" | "right";
   id?: string;
   children: ReactNode;
+  /** Zona fija al pie del panel (por ejemplo, el total y los botones del mini-carrito). */
+  footer?: ReactNode;
 };
 
 /**
- * Panel lateral modal (menú móvil, mini-carrito). Se dibuja en `document.body` para no depender
+ * Panel lateral modal (menú móvil, mini-carrito). El cuerpo se desplaza por su cuenta; el `footer`
+ * opcional queda fijo al pie. Se dibuja en `document.body` para no depender
  * de los contextos de apilamiento del encabezado.
  *
  * Accesibilidad: es un `role="dialog"` modal; el foco entra al abrir, queda atrapado (Tab y
@@ -47,6 +50,7 @@ export default function Drawer({
   side = "right",
   id,
   children,
+  footer,
 }: DrawerProps) {
   const mounted = useSyncExternalStore(
     subscribeNothing,
@@ -127,6 +131,7 @@ export default function Drawer({
           </IconButton>
         </div>
         <div className={styles.body}>{children}</div>
+        {footer ? <div className={styles.footer}>{footer}</div> : null}
       </div>
     </div>,
     document.body,
