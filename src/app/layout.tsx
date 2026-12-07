@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "@/styles/tokens.css";
 import "./globals.css";
+import CartDrawer from "@/components/cart/CartDrawer";
 import CartProvider from "@/components/cart/CartProvider";
 import Footer from "@/components/layout/Footer";
 import NavBar from "@/components/layout/NavBar";
@@ -49,6 +50,7 @@ export default function RootLayout({
       <body>
         <CartProvider>
           <NavBar />
+          <CartDrawer />
           {children}
           <Footer />
         </CartProvider>

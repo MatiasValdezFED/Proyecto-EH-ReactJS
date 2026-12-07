@@ -42,8 +42,7 @@
   box-shadow: var(--shadow-lg);
   transform: translateX(100%);
   transition: transform var(--duration-base) var(--ease-emphasized);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
 }
 
 .left .panel {
@@ -76,5 +75,14 @@
 
 .body {
   flex: 1;
+  min-height: 0;
   padding: var(--space-2) var(--space-6) var(--space-8);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.footer {
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface);
 }

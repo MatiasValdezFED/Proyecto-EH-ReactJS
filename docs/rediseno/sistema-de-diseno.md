@@ -119,13 +119,14 @@ Tarea [EH-48](https://matiasvaldez33.atlassian.net/browse/EH-48). Reemplaza la b
 
 ### `Drawer` (reutilizable)
 
-Panel lateral modal que usa el menú móvil y que reutilizará el mini-carrito ([EH-49](https://matiasvaldez33.atlassian.net/browse/EH-49)).
+Panel lateral modal que usan el menú móvil y el mini-carrito ([EH-49](https://matiasvaldez33.atlassian.net/browse/EH-49), ver "Mini-carrito lateral").
 
 - Es un `role="dialog"` con `aria-modal`, nombrado por su título. Se dibuja en `document.body` con un portal porque el header es `sticky` y crea su propio contexto de apilamiento (un panel dentro quedaría por debajo del botón de WhatsApp).
 - **Foco**: entra al primer control al abrir, queda atrapado con Tab y Shift+Tab, y vuelve al botón que lo abrió al cerrar.
 - **Cierre**: Esc, botón "Cerrar", tocar el fondo, elegir un enlace, cambiar la ruta, o agrandar la ventana hasta que las categorías pasen a la barra.
 - Mientras está abierto la página no se desplaza. Cerrado queda `inert` y con `aria-hidden`.
 - Animación: solo `transform` (panel) y `opacity` (fondo), 300 ms.
+- `footer` opcional: zona fija al pie (total y botones del mini-carrito). Lo que va en `children` se desplaza por su cuenta.
 
 ```tsx
 const [open, setOpen] = useState(false);
@@ -137,6 +138,19 @@ const [open, setOpen] = useState(false);
   …
 </Drawer>
 ```
+
+## Mini-carrito lateral (EH-49)
+
+Tarea [EH-49](https://matiasvaldez33.atlassian.net/browse/EH-49). `CartDrawer` (`src/components/cart/`) usa `Drawer` y se monta una sola vez en `layout.tsx`, dentro de `CartProvider`.
+
+- **Estado**: `drawerOpen`, `openDrawer` y `closeDrawer` viven en `CartProvider` (`useCart()`). Lo abren el botón del carrito del header (ya no es un enlace a `/cart`: lleva `aria-haspopup="dialog"`, `aria-expanded` y `aria-controls="mini-carrito"`) y `AddToCart` después de agregar. La página completa sigue en "Ver carrito".
+- **Contenido**: miniatura, nombre, precio por unidad, `QuantityStepper` (con el tope de stock y el aviso "Máximo disponible"), eliminar y subtotal por producto; al pie, el total, "Finalizar compra" (`/checkout`) y "Ver carrito" (`/cart`). Sin productos: texto y enlace "Ver productos". Los cambios pasan por las mismas acciones de `CartProvider`, así que se guardan en `localStorage` y se sincronizan entre pestañas como siempre.
+- **Cierre**: Esc, botón "Cerrar", fondo, elegir un enlace o cambiar la ruta (por ejemplo "atrás").
+- **Foco**: vuelve al elemento que tenía el foco al abrir. Por eso `AddToCart` ya no reemplaza su botón por los enlaces "Ir al carrito" y "Seguir comprando": el botón queda en pantalla y el panel cubre ese papel.
+- **Avisos**: el toast "Producto añadido" se reemplazó por la apertura del panel. Se conservan los de stock ("Solo hay N unidades…"), "Producto Borrado" y "Carrito Vaciado".
+- **No dibuja nada hasta la primera apertura.** Es la misma lección de EH-48: el panel está en todas las páginas, apenas fuera de pantalla, y sus enlaces se prefetchearían en cada carga y sus `h3` harían bajar Fraunces. La lista y los botones se montan al abrir por primera vez y después se conservan (la salida animada no muestra un panel vacío).
+- **Subtotal y total**: no hay envío ni descuentos, así que el subtotal de cada producto suma exactamente el total.
+- Capturas a 360 y 1280 px en [`capturas-eh-49/`](capturas-eh-49/).
 
 ### Movimiento reducido
 

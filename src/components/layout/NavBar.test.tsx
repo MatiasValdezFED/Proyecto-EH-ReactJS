@@ -106,10 +106,23 @@ describe("NavBar", () => {
     it("queda fuera del panel, así que se ve siempre (EH-39)", () => {
       renderNavBar();
 
-      const cart = screen.getByRole("link", { name: "Ver carrito" });
-      expect(cart).toHaveAttribute("href", "/cart");
+      const cart = screen.getByRole("button", { name: "Abrir carrito" });
       expect(principal()).not.toContainElement(cart);
       expect(screen.getByRole("dialog", { hidden: true })).not.toContainElement(cart);
+    });
+
+    it("abre el mini-carrito y avisa su estado con aria-expanded (EH-49)", async () => {
+      const user = userEvent.setup();
+      renderNavBar();
+
+      const cart = screen.getByRole("button", { name: "Abrir carrito" });
+      expect(cart).toHaveAttribute("aria-controls", "mini-carrito");
+      expect(cart).toHaveAttribute("aria-haspopup", "dialog");
+      expect(cart).toHaveAttribute("aria-expanded", "false");
+
+      await user.click(cart);
+
+      expect(cart).toHaveAttribute("aria-expanded", "true");
     });
   });
 
