@@ -100,6 +100,10 @@
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --ease-emphasized: cubic-bezier(0.25, 0.8, 0.25, 1);
 
+  /* ───────── Header (EH-48) ───────── */
+  --header-height: 4.5rem; /* 72: alto que ocupa en el flujo; no cambia al compactar */
+  --header-height-compact: 3.5rem; /* 56: alto visible al hacer scroll */
+
   /* ───────── Capas ───────── */
   --z-sticky: 20;
   --z-floating: 50;
