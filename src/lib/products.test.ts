@@ -1,7 +1,13 @@
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { FEATURED_PRODUCTS_LIMIT, getFeaturedProducts, type ProductView } from "./products";
+import {
+  FEATURED_PRODUCTS_LIMIT,
+  getFeaturedProducts,
+  getRelatedProducts,
+  RELATED_PRODUCTS_LIMIT,
+  type ProductView,
+} from "./products";
 
 const select = vi.fn();
 vi.mock("server-only", () => ({}));
@@ -85,5 +91,62 @@ describe("getFeaturedProducts", () => {
     select.mockReturnValueOnce(second.chain);
     await getFeaturedProducts(2);
     expect(second.calls.limit).toBe(2);
+  });
+});
+
+describe("getRelatedProducts (EH-52)", () => {
+  beforeEach(() => select.mockReset());
+
+  const current = { id: "lana", category: "lanas" as const };
+
+  it("devuelve lo que trae la base", async () => {
+    const { chain } = query([lana]);
+    select.mockReturnValueOnce(chain);
+
+    expect(await getRelatedProducts(current)).toEqual([lana]);
+  });
+
+  it("filtra por la categoría del producto y excluye al producto actual", async () => {
+    const { chain, calls } = query([]);
+    select.mockReturnValueOnce(chain);
+
+    await getRelatedProducts(current);
+
+    const { sql, params } = toSql(calls.where as SQL);
+    expect(sql).toContain('"category" = $1');
+    expect(sql).toContain('"id" <> $2');
+    expect(params).toEqual(["lanas", "lana"]);
+  });
+
+  it("ordena por los más recientes y desempata por título", async () => {
+    const { chain, calls } = query([]);
+    select.mockReturnValueOnce(chain);
+
+    await getRelatedProducts(current);
+
+    expect((calls.orderBy ?? []).map((order) => toSql(order).sql)).toEqual([
+      '"products"."created_at" desc',
+      '"products"."title" asc',
+    ]);
+  });
+
+  it("limita a 4 por defecto y acepta otro tope", async () => {
+    const first = query([]);
+    select.mockReturnValueOnce(first.chain);
+    await getRelatedProducts(current);
+    expect(RELATED_PRODUCTS_LIMIT).toBe(4);
+    expect(first.calls.limit).toBe(4);
+
+    const second = query([]);
+    select.mockReturnValueOnce(second.chain);
+    await getRelatedProducts(current, 2);
+    expect(second.calls.limit).toBe(2);
+  });
+
+  it("sin otros productos en la categoría devuelve una lista vacía", async () => {
+    const { chain } = query([]);
+    select.mockReturnValueOnce(chain);
+
+    expect(await getRelatedProducts(current)).toEqual([]);
   });
 });

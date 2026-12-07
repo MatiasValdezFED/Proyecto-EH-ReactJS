@@ -1,0 +1,49 @@
+/* Contador y botón de agregar del detalle (EH-52). Solo tokens. */
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.soldOut {
+  margin: 0;
+  font-weight: var(--weight-bold);
+  color: var(--color-brand);
+}
+
+/* QuantityStepper también lo usa el carrito, que le saca este margen con su propia regla. */
+.stepper :global(.counterButton) {
+  justify-content: flex-start;
+  padding-left: 0;
+}
+
+.add {
+  align-self: stretch;
+}
+
+.add[data-added="true"],
+.add[data-added="true"]:hover:not(:disabled) {
+  background-color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+@media (min-width: 768px) {
+  .add {
+    align-self: flex-start;
+    min-width: 16rem;
+  }
+}
+
+/* Confirmación breve al agregar. Sin movimiento reducido no hay animación (queda solo el texto). */
+@media (prefers-reduced-motion: no-preference) {
+  .add[data-added="true"] {
+    animation: confirm var(--duration-base) var(--ease-emphasized);
+  }
+}
+
+@keyframes confirm {
+  40% {
+    transform: scale(1.04);
+  }
+}

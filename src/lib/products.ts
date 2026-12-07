@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, gt, ilike, or, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, ilike, ne, or, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { products } from "@/db/schema";
 import type { CategorySlug } from "@/lib/categories";
@@ -74,6 +74,25 @@ export async function getFeaturedProducts(
     .select(productColumns)
     .from(products)
     .where(gt(products.stock, 0))
+    .orderBy(desc(products.createdAt), asc(products.title))
+    .limit(limit);
+}
+
+/** Cuántos productos muestra "También te puede interesar" en el detalle. */
+export const RELATED_PRODUCTS_LIMIT = 4;
+
+/**
+ * Productos de la misma categoría que el actual, sin incluirlo: los más recientes primero (los
+ * empates, por título para que el orden sea estable). Con `limit` se acota la cantidad.
+ */
+export async function getRelatedProducts(
+  product: Pick<ProductView, "id" | "category">,
+  limit: number = RELATED_PRODUCTS_LIMIT,
+): Promise<ProductView[]> {
+  return db
+    .select(productColumns)
+    .from(products)
+    .where(and(eq(products.category, product.category), ne(products.id, product.id)))
     .orderBy(desc(products.createdAt), asc(products.title))
     .limit(limit);
 }

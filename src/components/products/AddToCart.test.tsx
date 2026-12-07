@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import CartDrawer from "@/components/cart/CartDrawer";
@@ -6,7 +6,7 @@ import CartProvider from "@/components/cart/CartProvider";
 import CartWidget from "@/components/layout/CartWidget";
 import type { ProductView } from "@/lib/products";
 import { showToast } from "@/lib/toast";
-import AddToCart from "./AddToCart";
+import AddToCart, { ADDED_FEEDBACK_MS } from "./AddToCart";
 
 vi.mock("@/lib/toast", () => ({ showToast: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/item/lana" }));
@@ -121,5 +121,72 @@ describe("AddToCart", () => {
     expect(units()).toHaveTextContent("3");
     const messages = vi.mocked(showToast).mock.calls.map(([message]) => message);
     expect(messages).toEqual(["Solo hay 3 unidades disponibles; tu carrito ya tiene el máximo"]);
+  });
+});
+
+describe("AddToCart: barra fija y confirmación (EH-52)", () => {
+  beforeEach(() => {
+    vi.mocked(showToast).mockClear();
+    window.localStorage.clear();
+  });
+
+  it("la barra de mobile muestra el precio y un botón Agregar de 1 unidad", async () => {
+    const user = userEvent.setup();
+    const { container } = renderAddToCart();
+
+    const bar = container.querySelector("[data-purchase-bar]") as HTMLElement;
+    expect(bar).toHaveTextContent(/1\.200,00/);
+    await user.click(
+      within(bar).getByRole("button", { name: "Agregar 1 unidad de Lana fina 2-7 al carrito" }),
+    );
+
+    expect(units()).toHaveTextContent("1");
+    expect(screen.getByRole("dialog", { name: "Tu carrito" })).toBeInTheDocument();
+  });
+
+  it("la barra usa la cantidad elegida en el contador y la muestra en el botón", async () => {
+    const user = userEvent.setup();
+    const { container } = renderAddToCart();
+    const bar = container.querySelector("[data-purchase-bar]") as HTMLElement;
+
+    await user.click(screen.getByRole("button", { name: "Agregar una unidad" }));
+    expect(
+      within(bar).getByRole("button", { name: "Agregar 2 unidades de Lana fina 2-7 al carrito" }),
+    ).toHaveTextContent("Agregar (2)");
+
+    await user.click(within(bar).getByRole("button", { name: /Agregar 2 unidades/ }));
+    expect(units()).toHaveTextContent("2");
+  });
+
+  it("después de agregar los botones confirman '¡Agregado!' y luego vuelven a su texto", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      renderAddToCart();
+
+      await user.click(screen.getByRole("button", { name: "Agregar al carrito" }));
+      expect(screen.getAllByText("¡Agregado!")).toHaveLength(2); // panel y barra
+      expect(screen.getByRole("status", { hidden: true })).toHaveTextContent(
+        "Producto agregado al carrito",
+      );
+
+      await act(async () => {
+        vi.advanceTimersByTime(ADDED_FEEDBACK_MS);
+      });
+      expect(screen.queryByText("¡Agregado!")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("sin stock la barra muestra el botón deshabilitado", () => {
+    const { container } = render(
+      <CartProvider>
+        <AddToCart product={{ ...product, stock: 0 }} />
+      </CartProvider>,
+    );
+
+    const bar = container.querySelector("[data-purchase-bar]") as HTMLElement;
+    expect(within(bar).getByRole("button", { name: "Lana fina 2-7: sin stock" })).toBeDisabled();
   });
 });
