@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, ilike, or, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { products } from "@/db/schema";
 import type { CategorySlug } from "@/lib/categories";
@@ -57,6 +57,25 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Pro
     .from(products)
     .where(and(...conditions))
     .orderBy(...ORDER_BY[sort]);
+}
+
+/** Cuántos productos destacados muestra la home. */
+export const FEATURED_PRODUCTS_LIMIT = 4;
+
+/**
+ * Productos destacados de la home. El criterio es simple y explícito: **los más recientes con
+ * stock** (`created_at` descendente; los empates, por título para que el orden sea estable).
+ * No hay un campo de "oferta" ni de "popularidad": no se inventa ninguno.
+ */
+export async function getFeaturedProducts(
+  limit: number = FEATURED_PRODUCTS_LIMIT,
+): Promise<ProductView[]> {
+  return db
+    .select(productColumns)
+    .from(products)
+    .where(gt(products.stock, 0))
+    .orderBy(desc(products.createdAt), asc(products.title))
+    .limit(limit);
 }
 
 /** Devuelve el producto con ese id, o `null` si no existe. */

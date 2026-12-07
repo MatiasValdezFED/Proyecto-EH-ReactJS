@@ -1,4 +1,6 @@
 import { render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import Button from "./Button";
@@ -101,5 +103,17 @@ describe("Button", () => {
     const button = screen.getByRole("button");
 
     expect(button).toHaveClass("extra", "ui-button");
+  });
+
+  // Regresión (EH-50): con `href` le pasa un `onClick` a `Link`; si fuera un Server Component, usarlo
+  // desde una página de servidor (como el héroe de la home) rompía con "Event handlers cannot be
+  // passed to Client Component props". En jsdom no se ve: se comprueba la directiva.
+  it("es un componente de cliente, para poder usarlo con href desde Server Components", () => {
+    const source = readFileSync(
+      join(process.cwd(), "src", "components", "ui", "Button.tsx"),
+      "utf8",
+    );
+
+    expect(source.trimStart().startsWith('"use client"')).toBe(true);
   });
 });

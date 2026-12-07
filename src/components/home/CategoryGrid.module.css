@@ -1,0 +1,79 @@
+/* Grilla de categorías (EH-50). Solo tokens. El efecto al pasar el mouse es el de `Card
+   interactive` (sube 2 px y se acentúa la sombra) más un zoom suave de la ilustración. */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 36rem) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 62rem) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding-bottom: var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+
+.picture {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+
+.image {
+  width: 100%;
+  max-width: 8rem;
+  height: auto;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.card:hover .image {
+  transform: scale(1.06);
+}
+
+.link {
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+/* Enlace estirado: toda la tarjeta es clicable. */
+.link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.link:hover {
+  color: var(--color-brand);
+}
+
+.card:has(.link:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.link:focus-visible {
+  outline: none;
+}

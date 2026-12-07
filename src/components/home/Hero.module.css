@@ -1,0 +1,101 @@
+/* Héroe de la home (EH-50). Solo tokens. La portada es la imagen; el video aparece encima con un
+   fundido. El texto entra con `opacity` y `transform` (sin CLS); con prefers-reduced-motion la regla
+   global de globals.css anula la animación y el video ni se monta. */
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(22rem, 62svh, 38rem);
+  overflow: hidden;
+  background-color: var(--color-text);
+  color: var(--color-on-brand);
+}
+
+.poster,
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video {
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+.video[data-playing="true"] {
+  opacity: 1;
+}
+
+/* Oscurece la foto (es clara) para que el texto blanco tenga contraste, más hacia la izquierda. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-text) 78%, transparent) 0%,
+    color-mix(in srgb, var(--color-text) 55%, transparent) 55%,
+    color-mix(in srgb, var(--color-text) 30%, transparent) 100%
+  );
+}
+
+.content {
+  position: relative;
+  padding-block: var(--space-12);
+}
+
+.title {
+  max-width: 14ch;
+  margin: 0;
+  font-size: var(--text-4xl);
+  line-height: var(--leading-tight);
+  color: inherit;
+}
+
+.subtitle {
+  max-width: 34rem;
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+}
+
+.actions {
+  margin-top: var(--space-8);
+}
+
+/* Entrada: titular, subtítulo y botón, uno tras otro (450 ms, subida de 16 px). */
+.title,
+.subtitle,
+.actions {
+  animation: hero-in var(--duration-slow) var(--ease-emphasized) both;
+}
+.subtitle {
+  animation-delay: 80ms;
+}
+.actions {
+  animation-delay: 160ms;
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-4));
+  }
+}
+
+/* Botón claro sobre la foto (el primario bordó casi no se distingue del fondo oscuro). */
+.hero .cta,
+.hero .cta:visited {
+  background-color: var(--color-surface);
+  color: var(--color-brand);
+}
+.hero .cta:hover:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--color-surface-tint);
+  color: var(--color-brand-dark);
+}
+.hero :focus-visible {
+  outline-color: var(--color-on-brand);
+}

@@ -22,6 +22,13 @@ describe("ProductCard", () => {
     expect(screen.getByRole("img", { name: "Lana fina 2-7" })).toBeInTheDocument();
   });
 
+  // Regresión de EH-50: bajo el h2 de una sección de la home, un h5 salteaba h3 y h4 (Lighthouse).
+  it("el título es un h3, para seguir al h2 de la sección sin saltear niveles", () => {
+    render(<ProductCard product={product} />);
+
+    expect(screen.getByRole("heading", { level: 3, name: "Lana fina 2-7" })).toBeInTheDocument();
+  });
+
   it("muestra la imagen de respaldo cuando la foto no carga", () => {
     render(<ProductCard product={product} />);
     const img = screen.getByRole("img", { name: "Lana fina 2-7" });

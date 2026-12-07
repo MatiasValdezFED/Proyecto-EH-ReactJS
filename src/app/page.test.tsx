@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getProducts } from "@/lib/products";
+import { getFeaturedProducts, getProducts } from "@/lib/products";
 import Home from "./page";
 
 vi.mock("next/navigation", () => ({
@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn() }),
   usePathname: () => "/",
 }));
-vi.mock("@/lib/products", () => ({ getProducts: vi.fn() }));
+vi.mock("@/lib/products", () => ({ getProducts: vi.fn(), getFeaturedProducts: vi.fn() }));
 
 const search = (searchParams: Record<string, string | string[]> = {}) => ({
   searchParams: Promise.resolve(searchParams),
@@ -27,6 +27,7 @@ const hilo = {
 describe("Home", () => {
   beforeEach(() => {
     vi.mocked(getProducts).mockReset();
+    vi.mocked(getFeaturedProducts).mockReset().mockResolvedValue([]);
   });
 
   it("sin parámetros lista todo ordenado por nombre", async () => {
@@ -37,6 +38,69 @@ describe("Home", () => {
     expect(getProducts).toHaveBeenCalledWith({ query: undefined, sort: "name" });
     expect(screen.getByRole("heading", { name: "Hilo rojo" })).toBeInTheDocument();
     expect(screen.queryByText(/resultado/)).toBeNull();
+  });
+
+  describe("presentación (EH-50)", () => {
+    it("muestra el héroe, las categorías, los destacados, cómo comprar y el catálogo, en ese orden", async () => {
+      vi.mocked(getProducts).mockResolvedValue([hilo]);
+      vi.mocked(getFeaturedProducts).mockResolvedValue([
+        { ...hilo, id: "nuevo", title: "Hilo nuevo" },
+      ]);
+
+      render(await Home(search()));
+
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Todo para tus labores");
+      expect(
+        screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent),
+      ).toEqual([
+        "Comprá por categoría",
+        "Productos destacados",
+        "Cómo comprar",
+        "Todos los productos",
+      ]);
+      expect(screen.getByRole("heading", { name: "Hilo nuevo" })).toBeInTheDocument();
+      expect(getFeaturedProducts).toHaveBeenCalledOnce();
+    });
+
+    it("el botón del héroe lleva al catálogo completo de la misma página", async () => {
+      vi.mocked(getProducts).mockResolvedValue([hilo]);
+
+      const { container } = render(await Home(search()));
+
+      expect(screen.getByRole("link", { name: "Ver catálogo" })).toHaveAttribute(
+        "href",
+        "#catalogo",
+      );
+      expect(container.querySelector("#catalogo")).toContainElement(screen.getByRole("search"));
+    });
+
+    it("sin productos con stock no muestra la sección de destacados", async () => {
+      vi.mocked(getProducts).mockResolvedValue([hilo]);
+
+      render(await Home(search()));
+
+      expect(screen.queryByRole("heading", { name: "Productos destacados" })).toBeNull();
+    });
+
+    it("con una búsqueda va directo a los resultados, sin héroe ni destacados", async () => {
+      vi.mocked(getProducts).mockResolvedValue([hilo]);
+
+      render(await Home(search({ q: "hilo" })));
+
+      expect(getFeaturedProducts).not.toHaveBeenCalled();
+      expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+      expect(screen.queryByRole("heading", { name: "Comprá por categoría" })).toBeNull();
+      expect(screen.getByRole("heading", { name: "Todos los productos" })).toBeInTheDocument();
+      expect(screen.getByText("1 resultado para «hilo»")).toBeInTheDocument();
+    });
+
+    it("solo cambiar el orden mantiene la presentación", async () => {
+      vi.mocked(getProducts).mockResolvedValue([hilo]);
+
+      render(await Home(search({ sort: "price-asc" })));
+
+      expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    });
   });
 
   it("?q=hilo filtra y muestra la cantidad de resultados", async () => {

@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, MouseEvent, ReactNode } from "react";
 import styles from "./Button.module.css";
@@ -26,7 +28,8 @@ type ButtonAsLink = CommonProps &
 export type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 /**
- * Botón del sistema de diseño. Con `href` se renderiza como enlace de Next (`<a>`) con el mismo
+ * Botón del sistema de diseño. Es componente de cliente porque con `href` le pasa un `onClick` a `Link`
+ * (no se puede hacer desde un Server Component, como el héroe de la home). Con `href` se renderiza como enlace de Next (`<a>`) con el mismo
  * aspecto; sin `href`, como `<button type="button">`.
  */
 export default function Button(props: ButtonProps) {
