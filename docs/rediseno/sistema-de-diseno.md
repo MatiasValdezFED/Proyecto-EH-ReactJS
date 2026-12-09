@@ -411,6 +411,30 @@ Tarjeta, filtros, estados de carga y vacío del catálogo (`/` y `/category/[cat
 - Se quitó de `globals.css` el CSS viejo del carrito y el checkout (`.articuloCarrito`, `.cartActions`, `.carritoFinalizar`, `.checkout*`, `.orderSummary`, etc.).
 - Capturas a 360, 768 y 1280 px en [`capturas-eh-53/`](capturas-eh-53/): carrito, checkout (con un campo en error y otro correcto), confirmación, y además el carrito vacío y el resumen abierto en 360 px.
 
+## Footer, Nosotros y 404 (EH-54)
+
+- **Horarios como datos** (`src/lib/config.ts`): `STORE_INFO.hours` pasó de texto a grupos `{ label, days, ranges }` (`days` con los números de `Date.getDay()`, `ranges` con `{ start, end }` en "HH:MM", vacío = cerrado). `STORE_INFO.closedDates` lista los feriados (`AAAA-MM-DD`), con ejemplos que el dueño tiene que completar: **el indicador no conoce los feriados por su cuenta**. Los datos del local siguen siendo ficticios.
+- **Lógica** (`src/lib/store-hours.ts`, con tests): `getStoreStatus(now)` devuelve `{ open, label, detail }` ("Abierto ahora · Cierra a las 13:00", "Cerrado · Abre mañana a las 9:00" o "… el lunes …"). Usa `Intl.DateTimeFormat` con `America/Argentina/Buenos_Aires` (UTC−3, sin horario de verano), así que da lo mismo la zona de quien mira. La hora de cierre no cuenta como abierto. `formatRanges` escribe las franjas como antes ("9:00 a 13:00 y de 16:00 a 20:00").
+- **Se calcula en el navegador** (`src/components/store/`): `/nosotros` y el footer se generan en el build y la hora quedaría vieja. `useStoreMinute` usa `useSyncExternalStore` con `null` como valor de servidor: el HTML llega sin hora (el `<p>` reserva su alto para no mover la página) y recién al hidratar aparece el estado, que se actualiza solo al cambiar el minuto. `StoreStatus` es el indicador; `StoreHours` la lista de horarios con la insignia "Hoy".
+- **Footer** (`Footer.module.css`): 1 columna en celular, 2 desde 576 px y 4 desde 992 px. Los títulos de columna son `h2` con la fuente del cuerpo, para que el pie no haga descargar Fraunces en las páginas que no la usan. Se quitó el CSS viejo (`.siteFooter*`) de `globals.css`.
+- **Nosotros** (`page.module.css`): título y bajada sin animar (se ven al cargar); las secciones usan `Reveal` y las categorías `Stagger`. Dirección, horarios y mapa en tarjetas; el mapa va en dos columnas desde 992 px. Se quitó el CSS viejo (`.about*`).
+- **404** (`not-found.module.css`): ilustración SVG decorativa (`aria-hidden`): el hilo se dibuja con `stroke-dashoffset` y la aguja se mece, todo dentro de `@media (prefers-reduced-motion: no-preference)`; sin ella el hilo queda completo y quieto (hay un test que lo vigila). Se quitó el CSS viejo (`.notFound*`).
+- **Tests de CSS**: el helper `src/test/css.ts` (`readCss`, `withoutMedia`) reemplaza las copias que había.
+
+### Medición (9 de diciembre de 2026)
+
+`next build && next start` local, Lighthouse móvil, 3 corridas.
+
+| Página                  | Rendimiento | Accesibilidad | Buenas prácticas | SEO | LCP       | CLS |
+| ----------------------- | ----------- | ------------- | ---------------- | --- | --------- | --- |
+| `/nosotros` (EH-54)     | 90–100      | 100           | 100              | 100 | 1,4–3,3 s | 0   |
+| `/` (EH-54)             | 94–97       | 100           | 100              | 100 | 2,5–3,0 s | 0   |
+| `/` (`main`, mismo día) | 95–97       | —             | —                | —   | 2,4–2,9 s | 0   |
+
+- **Criterio cumplido**: en `/nosotros` Accesibilidad y Buenas prácticas dan 100 (el mínimo pedido era 95), incluso con el mapa de Google Maps.
+- **JS de `/`: +3,8 KB crudo / +1,8 KB gzip** (606,9 → 610,7 KB crudo): el indicador, la lista de horarios y la lógica de horarios viajan en todas las páginas porque están en el footer. Dentro del ruido de rendimiento de la máquina (el LCP de `/` oscila 2,4–3,0 s también en `main`).
+- Capturas a 360, 768 y 1280 px en [`capturas-eh-54/`](capturas-eh-54/): Nosotros, 404, Nosotros cerrado a 360 px y el footer en la home. A 768 px el mapa sale en blanco en la captura porque el `iframe` es de carga diferida; en el navegador carga al llegar.
+
 ## Pendientes que quedan en otras tareas
 
 - Las alertas de Toastify (`AddToCart.tsx`) tienen el degradé de marca como hex en JavaScript: se pasan a tokens al rediseñarlas.

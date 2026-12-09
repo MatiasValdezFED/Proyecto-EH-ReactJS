@@ -1,26 +1,8 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { readCss as read, withoutMedia } from "@/test/css";
 
 // jsdom no aplica hojas de estilo ni media queries: se leen los CSS para vigilar los criterios de
 // EH-53 que no se ven en los tests de componentes.
-const read = (...parts: string[]) =>
-  readFileSync(path.join(__dirname, "..", "..", ...parts), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-
-/** Quita del CSS todos los bloques `@media` que empiezan con `header`, con las llaves balanceadas. */
-function withoutMedia(css: string, header: string): string {
-  let result = css;
-  for (let start = result.indexOf(header); start > -1; start = result.indexOf(header)) {
-    let depth = 0;
-    let end = result.indexOf("{", start);
-    for (; end < result.length; end++) {
-      if (result[end] === "{") depth++;
-      if (result[end] === "}" && --depth === 0) break;
-    }
-    result = result.slice(0, start) + result.slice(end + 1);
-  }
-  return result;
-}
 
 const FILES = {
   "el carrito": ["components", "cart", "CartView.module.css"],

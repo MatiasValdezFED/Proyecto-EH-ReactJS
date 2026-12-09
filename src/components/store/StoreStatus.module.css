@@ -1,0 +1,51 @@
+/* Indicador "Abierto ahora" (EH-54). Solo tokens. */
+
+/* El estado y el detalle van en dos líneas: así nunca quedan partidos por la mitad. */
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  /* Reserva su alto antes de calcularse: no empuja lo que tiene debajo. */
+  min-height: var(--space-12);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dot {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-text-muted);
+}
+
+.status[data-state="open"] .dot {
+  background-color: var(--color-success);
+}
+
+.detail {
+  color: var(--color-text-muted);
+}
+
+/* Sobre el fondo de marca. */
+.status[data-tone="inverse"] .dot {
+  background-color: var(--color-on-brand);
+  opacity: 0.55;
+}
+
+.status[data-tone="inverse"][data-state="open"] .dot {
+  background-color: var(--color-success-soft);
+  opacity: 1;
+}
+
+.status[data-tone="inverse"] .detail {
+  color: var(--color-on-brand);
+  opacity: 0.85;
+}

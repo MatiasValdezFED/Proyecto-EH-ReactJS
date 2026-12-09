@@ -1,0 +1,39 @@
+/* Horarios del local (EH-54). Solo tokens. */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+
+.time {
+  margin: 0;
+}
+
+/* La fila de hoy se distingue por el peso y por la insignia, no solo por el color. */
+.row[data-today="true"] .time {
+  font-weight: var(--weight-bold);
+}
+
+.list[data-tone="inverse"] .row {
+  border-bottom-color: color-mix(in srgb, var(--color-on-brand) 25%, transparent);
+}
