@@ -1,14 +1,15 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { z } from "zod";
 import { createOrder } from "@/app/checkout/actions";
 import { useCart } from "@/components/cart/CartProvider";
-import { formatPrice } from "@/lib/format";
+import { Button, Card, Container } from "@/components/ui";
 import { orderInputSchema } from "@/lib/validation/order";
+import CheckoutField from "./CheckoutField";
+import CheckoutSummary from "./CheckoutSummary";
+import styles from "./CheckoutForm.module.css";
 
 type FieldName = "firstName" | "lastName" | "phone" | "email" | "confirmEmail";
 type FormValues = Record<FieldName, string>;
@@ -38,23 +39,49 @@ const AUTOCOMPLETE: Record<FieldName, string> = {
   confirmEmail: "email",
 };
 
-/** Formulario de compra: valida en el cliente, envía el pedido con `createOrder` y vacía el carrito si salió bien. */
+/**
+ * Formulario de compra: valida en el cliente con el mismo esquema que el servidor, envía el pedido
+ * con `createOrder` y vacía el carrito si salió bien. Cada campo muestra su error o su "correcto"
+ * apenas la persona lo deja (al salir del campo) y se actualiza mientras escribe; al enviar se
+ * muestran todos. El resumen va al lado (escritorio) o arriba y plegable (mobile).
+ */
 export default function CheckoutForm() {
   const { items, hydrated, totalCents, resetCart } = useCart();
   const router = useRouter();
   const [values, setValues] = useState<FormValues>(emptyValues);
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
+  const [submitted, setSubmitted] = useState(false);
+  // Errores que devolvió el servidor: se quitan de un campo apenas la persona lo edita.
+  const [serverErrors, setServerErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [completed, setCompleted] = useState(false);
   const [isPending, startTransition] = useTransition();
   // `isPending` recién se refleja en el siguiente render: la referencia frena un doble clic inmediato.
   const submitting = useRef(false);
 
+  // Solo se envían producto y cantidad: los precios los calcula el servidor.
+  const orderItems = useMemo(
+    () => items.map(({ productId, quantity }) => ({ productId, quantity })),
+    [items],
+  );
+
+  // Validación en vivo con el esquema de Zod del servidor: es la única fuente de los mensajes.
+  const liveErrors = useMemo<FieldErrors>(() => {
+    const parsed = orderInputSchema.safeParse({ ...values, items: orderItems });
+    return parsed.success ? {} : z.flattenError(parsed.error).fieldErrors;
+  }, [values, orderItems]);
+
   if (completed) {
     return (
-      <div className="cartActions">
-        <h1>Procesando tu pedido...</h1>
-      </div>
+      <main className={styles.page}>
+        <Container size="narrow">
+          <Card padding="lg" className={styles.message}>
+            <h1 className={styles.messageTitle} role="status">
+              Procesando tu pedido...
+            </h1>
+          </Card>
+        </Container>
+      </main>
     );
   }
 
@@ -63,12 +90,17 @@ export default function CheckoutForm() {
 
   if (items.length === 0) {
     return (
-      <div className="cartActions">
-        <h1>Tu carrito está vacío</h1>
-        <Link className="carritoFinalizar" href="/">
-          Ver productos
-        </Link>
-      </div>
+      <main className={styles.page}>
+        <Container size="narrow">
+          <Card padding="lg" tone="tint" className={styles.message}>
+            <h1 className={styles.messageTitle}>Tu carrito está vacío</h1>
+            <p className={styles.messageText}>Agregá productos para poder finalizar la compra.</p>
+            <Button href="/" size="lg">
+              Ver productos
+            </Button>
+          </Card>
+        </Container>
+      </main>
     );
   }
 
@@ -78,27 +110,42 @@ export default function CheckoutForm() {
       ...current,
       [name]: name === "phone" ? value.replace(/\D/g, "") : value,
     }));
+    setServerErrors((current) => {
+      if (!current[name]) return current;
+      const rest = { ...current };
+      delete rest[name];
+      return rest;
+    });
+  }
+
+  function handleBlur(name: FieldName) {
+    setTouched((current) => (current[name] ? current : { ...current, [name]: true }));
+  }
+
+  function errorFor(name: FieldName): string | undefined {
+    const live = touched[name] || submitted ? liveErrors[name]?.[0] : undefined;
+    return serverErrors[name]?.[0] ?? live;
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current) return;
 
-    // Solo se envían producto y cantidad: los precios los calcula el servidor.
-    const input = {
-      ...values,
-      items: items.map(({ productId, quantity }) => ({ productId, quantity })),
-    };
+    setSubmitted(true);
+    setFormError(null);
 
-    const parsed = orderInputSchema.safeParse(input);
+    const parsed = orderInputSchema.safeParse({ ...values, items: orderItems });
     if (!parsed.success) {
-      setFieldErrors(z.flattenError(parsed.error).fieldErrors);
-      setFormError(null);
+      setServerErrors({});
+      // El foco va al primer campo con error para que se vea (y se lea) qué corregir.
+      const firstInvalid = FIELDS.find(
+        ({ name }) => z.flattenError(parsed.error).fieldErrors[name],
+      );
+      if (firstInvalid) document.getElementById(firstInvalid.name)?.focus();
       return;
     }
 
-    setFieldErrors({});
-    setFormError(null);
+    setServerErrors({});
     submitting.current = true;
     startTransition(async () => {
       try {
@@ -110,7 +157,7 @@ export default function CheckoutForm() {
           return;
         }
         setFormError(result.message);
-        setFieldErrors(result.fieldErrors ?? {});
+        setServerErrors(result.fieldErrors ?? {});
       } catch {
         setFormError("No pudimos procesar tu pedido. Intentá de nuevo en unos minutos.");
       } finally {
@@ -120,78 +167,64 @@ export default function CheckoutForm() {
   }
 
   return (
-    <div className="checkout">
-      <form className="checkoutForm" onSubmit={handleSubmit} noValidate>
-        <h1 className="tituloCarrito">Finalizar compra</h1>
+    <main className={styles.page}>
+      <Container>
+        <header className={styles.header}>
+          <h1 className={styles.title}>Finalizar compra</h1>
+          <p className={styles.subtitle}>
+            Completá tus datos para confirmar el pedido. Los campos con{" "}
+            <span aria-hidden="true">*</span>
+            <span className="visually-hidden">asterisco</span> son obligatorios.
+          </p>
+        </header>
 
-        {FIELDS.map(({ name, label, required, type }) => {
-          const errors = fieldErrors[name];
-          const errorId = `${name}-error`;
-          return (
-            <div key={name} className="checkoutField">
-              <label htmlFor={name}>
-                {label}
-                {required && (
-                  <span className="campoObligatorio" aria-hidden="true">
-                    {" "}
-                    *
-                  </span>
-                )}
-              </label>
-              <input
-                id={name}
-                name={name}
-                type={type}
-                inputMode={name === "phone" ? "numeric" : undefined}
-                autoComplete={AUTOCOMPLETE[name]}
-                required={required}
-                value={values[name]}
-                onChange={(event) => handleChange(name, event.target.value)}
-                aria-invalid={errors ? true : undefined}
-                aria-describedby={errors ? errorId : undefined}
-                disabled={isPending}
-              />
-              {errors && (
-                <p id={errorId} className="checkoutError">
-                  {errors[0]}
+        <div className={styles.layout}>
+          <div className={styles.summary}>
+            <CheckoutSummary items={items} totalCents={totalCents} />
+          </div>
+
+          <Card as="div" padding="md" className={styles.formCard}>
+            <form onSubmit={handleSubmit} noValidate>
+              {FIELDS.map(({ name, label, required, type }) => {
+                const error = errorFor(name);
+                return (
+                  <CheckoutField
+                    key={name}
+                    name={name}
+                    label={label}
+                    required={required}
+                    type={type}
+                    inputMode={name === "phone" ? "numeric" : undefined}
+                    autoComplete={AUTOCOMPLETE[name]}
+                    value={values[name]}
+                    error={error}
+                    valid={
+                      !error &&
+                      (touched[name] === true || submitted) &&
+                      values[name] !== "" &&
+                      !liveErrors[name]
+                    }
+                    disabled={isPending}
+                    onChange={(value) => handleChange(name, value)}
+                    onBlur={() => handleBlur(name)}
+                  />
+                );
+              })}
+
+              {formError && (
+                <p role="alert" className={styles.formError}>
+                  {formError}
+                  {serverErrors.items?.map((message) => ` ${message}`)}
                 </p>
               )}
-            </div>
-          );
-        })}
 
-        {formError && (
-          <p role="alert" className="checkoutError">
-            {formError}
-            {fieldErrors.items?.map((message) => ` ${message}`)}
-          </p>
-        )}
-
-        <button type="submit" className="carritoFinalizar" disabled={isPending}>
-          {isPending ? "Enviando..." : "Enviar información"}
-        </button>
-      </form>
-
-      <section className="checkoutSummary" aria-label="Resumen de tu compra">
-        <h2 className="resumen">Resumen de tu compra</h2>
-        <ul className="articulosCarrito">
-          {items.map((item) => (
-            <li key={item.productId} className="articuloCarrito">
-              <Image
-                className="carritoImagen"
-                src={item.imageUrl}
-                alt={item.title}
-                width={75}
-                height={75}
-              />
-              <h3 className="artTitulo">{item.title}</h3>
-              <p>Cantidad: {item.quantity}</p>
-              <p>{formatPrice(item.priceCents * item.quantity)}</p>
-            </li>
-          ))}
-        </ul>
-        <h3>Total: {formatPrice(totalCents)}</h3>
-      </section>
-    </div>
+              <Button type="submit" size="lg" fullWidth loading={isPending}>
+                {isPending ? "Enviando..." : "Enviar información"}
+              </Button>
+            </form>
+          </Card>
+        </div>
+      </Container>
+    </main>
   );
 }

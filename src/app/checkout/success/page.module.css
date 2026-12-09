@@ -1,0 +1,228 @@
+/* Confirmación de compra (EH-53). Solo tokens. Toda la animación vive dentro de
+   `prefers-reduced-motion: no-preference`: sin esa preferencia el tilde se ve completo y el
+   contenido aparece de una vez. */
+
+.page {
+  flex: 1;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  padding-block: var(--space-8) var(--space-12);
+}
+
+.confirmation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.check {
+  width: 5rem;
+  height: 5rem;
+}
+
+.checkCircle {
+  fill: var(--color-success-soft);
+  stroke: var(--color-success);
+  stroke-width: 2;
+}
+
+.checkMark {
+  fill: none;
+  stroke: var(--color-success);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-brand);
+  font-size: var(--text-3xl);
+}
+
+/* El número de orden es lo que la persona va a citar: grande, en una pastilla. */
+.order {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.orderNumber {
+  display: inline-block;
+  margin-left: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  background-color: var(--color-surface-tint);
+  color: var(--color-brand);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.04em;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.itemPrice {
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-lg);
+}
+
+.total strong {
+  color: var(--color-brand);
+  font-size: var(--text-2xl);
+}
+
+/* El botón de WhatsApp es la acción principal de la pantalla: va en verde y bien grande. Se usa
+   `a.` para ganarle en especificidad a las variantes de `Button` sin depender del orden del CSS. */
+.whatsapp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background-color: var(--color-success-soft);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.whatsappTitle {
+  margin: 0;
+  color: var(--color-success);
+  font-size: var(--text-xl);
+}
+
+.whatsappText {
+  margin: 0;
+}
+
+a.whatsappButton,
+a.whatsappButton:visited,
+a.whatsappButton:hover:not([aria-disabled="true"]) {
+  background-color: var(--color-whatsapp);
+  color: var(--color-on-brand);
+  font-size: var(--text-base);
+  padding-block: var(--space-4);
+}
+
+a.whatsappButton:hover:not([aria-disabled="true"]) {
+  filter: brightness(0.92);
+}
+
+.whatsappButton svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.continue {
+  align-self: center;
+}
+
+/* El texto del botón cabe en una línea (y puede ser más grande) desde 576 px. */
+@media (min-width: 576px) {
+  a.whatsappButton,
+  a.whatsappButton:visited,
+  a.whatsappButton:hover:not([aria-disabled="true"]) {
+    font-size: var(--text-lg);
+  }
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding-block: var(--space-12) var(--space-16);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .checkCircle {
+    stroke-dasharray: 151;
+    stroke-dashoffset: 151;
+    animation: draw var(--duration-slow) var(--ease-out) forwards;
+  }
+
+  .checkMark {
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+    animation: draw var(--duration-base) var(--ease-out) calc(var(--duration-slow) - 100ms) forwards;
+  }
+
+  .check {
+    animation: pop var(--duration-slow) var(--ease-emphasized) both;
+  }
+
+  .orderNumber {
+    animation: pop var(--duration-slow) var(--ease-emphasized) var(--duration-base) both;
+  }
+
+  .details > * {
+    animation: rise var(--duration-slow) var(--ease-out) both;
+  }
+
+  .details > :nth-child(1) {
+    animation-delay: var(--duration-base);
+  }
+
+  .details > :nth-child(2) {
+    animation-delay: calc(var(--duration-base) + 100ms);
+  }
+
+  .details > :nth-child(3) {
+    animation-delay: calc(var(--duration-base) + 200ms);
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-4));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

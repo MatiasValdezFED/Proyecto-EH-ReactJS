@@ -1,13 +1,16 @@
 import { act, render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { mockReducedMotion } from "@/components/motion/testing";
 import CartWidget from "@/components/layout/CartWidget";
 import CartProvider, { useCart } from "./CartProvider";
 import { CART_STORAGE_KEY } from "./cartStorage";
 import CartView from "./CartView";
 
 vi.mock("@/lib/toast", () => ({ showToast: vi.fn() }));
+
+afterEach(() => vi.unstubAllGlobals());
 
 const lana = {
   productId: "lana",
@@ -60,6 +63,8 @@ describe("useCart", () => {
 
 describe("carrito en la interfaz", () => {
   it("el contador del NavBar refleja las unidades y la vista permite eliminar", async () => {
+    // Con movimiento reducido el producto se quita al instante (la salida animada se prueba en CartView).
+    mockReducedMotion(true);
     const user = userEvent.setup();
     function Harness() {
       const { addItem } = useCart();
@@ -79,12 +84,12 @@ describe("carrito en la interfaz", () => {
       </CartProvider>,
     );
 
-    expect(screen.getByText("No hay productos en el carrito")).toBeInTheDocument();
+    expect(screen.getByText("Tu carrito está vacío")).toBeInTheDocument();
     expect(screen.getByLabelText("Unidades en el carrito")).toHaveTextContent("0");
 
     await user.click(screen.getByRole("button", { name: "agregar" }));
     expect(screen.getByLabelText("Unidades en el carrito")).toHaveTextContent("2");
-    expect(screen.getByText(/Precio Total/)).toHaveTextContent("2.400,00");
+    expect(screen.getByText("Total").parentElement).toHaveTextContent("2.400,00");
     expect(screen.getByRole("link", { name: "Finalizar compra" })).toHaveAttribute(
       "href",
       "/checkout",

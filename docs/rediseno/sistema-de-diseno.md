@@ -400,6 +400,17 @@ Tarjeta, filtros, estados de carga y vacío del catálogo (`/` y `/category/[cat
 - SEO 92 en ambos: Lighthouse no encuentra `meta description` en el detalle (anterior a esta tarea; la metadata se emite después del cuerpo). Queda para [EH-56](https://matiasvaldez33.atlassian.net/browse/EH-56).
 - Capturas a 360, 768 y 1280 px en [`capturas-eh-52/`](capturas-eh-52/), con la barra fija y el final de la página en 360 px.
 
+## Carrito y checkout (EH-53)
+
+`/cart`, `/checkout` y `/checkout/success`. La Server Action `createOrder` y `orderInputSchema` **no cambiaron**: el formulario valida en el cliente con el mismo esquema, así que los mensajes salen de una sola fuente.
+
+- **Carrito** (`CartView`): lista de tarjetas y `aside` con el resumen (`position: sticky` solo desde 768 px, dentro de ese `@media`). Cada fila entra con `row-enter` y sale con `row-exit` más el plegado de la fila (`grid-template-rows` 1fr → 0fr). Al tocar eliminar la fila queda `data-leaving` e `inert`, y el producto se quita del carrito recién al terminar la animación (`animationend`, con un plazo de respaldo de 600 ms por si el navegador no la avisa). Con `prefers-reduced-motion` se quita al instante (`useReducedMotion`) y el CSS no declara ninguna animación fuera de `@media (prefers-reduced-motion: no-preference)`. Al quitar, el foco pasa al título.
+- **Checkout** (`CheckoutForm`, `CheckoutField`, `CheckoutSummary`): dos columnas desde 768 px (el resumen está primero en el HTML para que en mobile quede arriba y pasa a la derecha con la grilla). Un campo muestra su error o su "correcto" cuando se tocó (al salir) o se intentó enviar; después se actualiza en vivo. El estado se comunica con color, ícono y texto (`aria-invalid` + `aria-describedby`). Al enviar con errores el foco va al primer campo inválido. Los errores que devuelve el servidor se quitan al editar ese campo. En mobile el detalle del resumen se pliega (botón con `aria-expanded`, detalle con `visibility: hidden` mientras está cerrado); el total siempre se ve.
+- **Confirmación**: tilde que se dibuja (`stroke-dashoffset`), número de orden en una pastilla y el botón de WhatsApp en verde (`--color-whatsapp`) sobre un bloque destacado. Todo en CSS, sin JavaScript.
+- **Decisión: no se instala `motion`.** El ticket sugería `AnimatePresence`, pero la salida coordinada de una lista se resuelve con CSS y 25 líneas de JavaScript (ver "Decisión: no se instala `motion`" en EH-47): la librería sumaría unos 36 KB gzip a `/cart` y `/checkout`. Si más adelante hace falta orquestar animaciones más complejas, se reevalúa.
+- Se quitó de `globals.css` el CSS viejo del carrito y el checkout (`.articuloCarrito`, `.cartActions`, `.carritoFinalizar`, `.checkout*`, `.orderSummary`, etc.).
+- Capturas a 360, 768 y 1280 px en [`capturas-eh-53/`](capturas-eh-53/): carrito, checkout (con un campo en error y otro correcto), confirmación, y además el carrito vacío y el resumen abierto en 360 px.
+
 ## Pendientes que quedan en otras tareas
 
 - Las alertas de Toastify (`AddToCart.tsx`) tienen el degradé de marca como hex en JavaScript: se pasan a tokens al rediseñarlas.
