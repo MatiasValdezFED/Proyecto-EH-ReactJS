@@ -45,6 +45,24 @@ describe("CheckoutSuccessPage", () => {
     expect(screen.getByText(/\$\s*8\.500,00/)).toBeInTheDocument();
   });
 
+  it("el número de orden y el total se destacan y el tilde animado es decorativo", async () => {
+    vi.mocked(getOrderSummary).mockResolvedValue(summary);
+
+    const { container } = render(await CheckoutSuccessPage(search(ID)));
+
+    expect(screen.getByText("Total").parentElement).toHaveTextContent("8.500,00");
+    expect(container.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("¡Gracias por tu compra!");
+  });
+
+  it("ofrece seguir comprando", async () => {
+    vi.mocked(getOrderSummary).mockResolvedValue(summary);
+
+    render(await CheckoutSuccessPage(search(ID)));
+
+    expect(screen.getByRole("link", { name: "Seguir comprando" })).toHaveAttribute("href", "/");
+  });
+
   it("el botón abre WhatsApp en una pestaña nueva con el pedido completo", async () => {
     vi.mocked(getOrderSummary).mockResolvedValue(summary);
 

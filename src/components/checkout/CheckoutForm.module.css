@@ -1,0 +1,92 @@
+/* Checkout (EH-53). Solo tokens. Los campos y el resumen tienen su propio módulo. */
+
+.page {
+  flex: 1;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  padding-block: var(--space-6) var(--space-12);
+}
+
+.header {
+  margin-bottom: var(--space-6);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-3xl);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Mobile: el resumen (plegable) va arriba del formulario. Está primero en el HTML; desde 768 px
+   pasa a la columna derecha y queda fijo. */
+.layout {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.summary,
+.formCard {
+  min-width: 0;
+}
+
+.formError {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-error-soft);
+  color: var(--color-error);
+  border-radius: var(--radius-md);
+  font-weight: var(--weight-medium);
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.messageTitle {
+  margin: 0;
+  color: var(--color-brand);
+  font-size: var(--text-2xl);
+}
+
+.messageText {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding-block: var(--space-10) var(--space-16);
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .formCard {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  /* Ocupa toda la altura de la fila (si no, el resumen fijo no tendría por dónde desplazarse). */
+  .summary {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: stretch;
+  }
+}
+
+@media (min-width: 1200px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 26rem;
+  }
+}

@@ -1,0 +1,81 @@
+/* Campo del formulario de compra (EH-53). Solo tokens. */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.required {
+  color: var(--color-error);
+}
+
+.control {
+  position: relative;
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-10) var(--space-2) var(--space-3);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  /* 16 px como mínimo: evita el zoom automático de iOS al enfocar el campo. */
+  font-size: 1rem;
+}
+
+.input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.icon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  width: 1.125rem;
+  height: 1.125rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.field[data-state="error"] .input {
+  background-color: var(--color-error-soft);
+  border-color: var(--color-error);
+}
+
+.field[data-state="error"] .icon {
+  color: var(--color-error);
+}
+
+.field[data-state="valid"] .input {
+  border-color: var(--color-success);
+}
+
+.field[data-state="valid"] .icon {
+  color: var(--color-success);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-sm);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .input {
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard);
+  }
+}

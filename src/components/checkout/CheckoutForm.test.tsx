@@ -71,7 +71,25 @@ describe("CheckoutForm", () => {
 
     expect(screen.getByText("Lana fina 2-7")).toBeInTheDocument();
     expect(screen.getByText("Cantidad: 2")).toBeInTheDocument();
-    expect(screen.getByText(/Total:/)).toHaveTextContent("2.400,00");
+    expect(screen.getByText("Total").parentElement).toHaveTextContent("2.400,00");
+    expect(screen.getByRole("link", { name: "Editar carrito" })).toHaveAttribute("href", "/cart");
+  });
+
+  it("en mobile el detalle del resumen se pliega y se abre con el botón", async () => {
+    const user = renderCheckout(2);
+    const toggle = screen.getByRole("button", { name: /Ver detalle/ });
+
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveAttribute("aria-controls", expect.stringMatching(/.+/));
+
+    await user.click(toggle);
+
+    const abierto = screen.getByRole("button", { name: /Ocultar detalle/ });
+    expect(abierto).toHaveAttribute("aria-expanded", "true");
+    expect(document.getElementById(abierto.getAttribute("aria-controls") ?? "")).toHaveAttribute(
+      "data-open",
+      "true",
+    );
   });
 
   it("el teléfono descarta los caracteres que no son dígitos", async () => {
@@ -98,6 +116,106 @@ describe("CheckoutForm", () => {
       "Los correos electrónicos no coinciden.",
     );
     expect(createOrder).not.toHaveBeenCalled();
+  });
+
+  describe("validación en el campo (EH-53)", () => {
+    const estado = (label: string) =>
+      screen.getByLabelText(label).closest("[data-state]")?.getAttribute("data-state");
+
+    it("no marca error mientras se escribe por primera vez: recién al salir del campo", async () => {
+      const user = renderCheckout();
+
+      await user.type(screen.getByLabelText("Teléfono *"), "123");
+      expect(screen.getByLabelText("Teléfono *")).not.toHaveAttribute("aria-invalid");
+      expect(estado("Teléfono *")).toBe("idle");
+
+      await user.tab();
+
+      expect(screen.getByLabelText("Teléfono *")).toHaveAttribute("aria-invalid", "true");
+      expect(estado("Teléfono *")).toBe("error");
+      expect(screen.getByText("El teléfono debe tener entre 8 y 15 dígitos.")).toBeInTheDocument();
+    });
+
+    it("el error se corrige en vivo y el campo pasa a estado correcto", async () => {
+      const user = renderCheckout();
+      const phone = screen.getByLabelText("Teléfono *");
+
+      await user.type(phone, "123");
+      await user.tab();
+      expect(estado("Teléfono *")).toBe("error");
+
+      await user.type(phone, "45678");
+
+      expect(estado("Teléfono *")).toBe("valid");
+      expect(phone).not.toHaveAttribute("aria-invalid");
+      expect(screen.queryByText("El teléfono debe tener entre 8 y 15 dígitos.")).toBeNull();
+    });
+
+    it("un campo opcional vacío no se marca como correcto ni como error", async () => {
+      const user = renderCheckout();
+
+      await user.click(screen.getByLabelText("Nombre"));
+      await user.tab();
+
+      expect(estado("Nombre")).toBe("idle");
+    });
+
+    it("repetir el email: avisa que no coincide y se corrige al igualarlo", async () => {
+      const user = renderCheckout();
+
+      await user.type(screen.getByLabelText("Email *"), "ana@example.com");
+      await user.type(screen.getByLabelText("Repetí tu email *"), "ana@exampl.com");
+      await user.tab();
+      expect(screen.getByLabelText("Repetí tu email *")).toHaveAccessibleDescription(
+        "Los correos electrónicos no coinciden.",
+      );
+
+      await user.type(screen.getByLabelText("Repetí tu email *"), "{Backspace>14/}ana@example.com");
+
+      expect(estado("Repetí tu email *")).toBe("valid");
+    });
+
+    it("al enviar con errores el foco va al primer campo inválido", async () => {
+      const user = renderCheckout();
+
+      await user.click(submit());
+
+      expect(screen.getByLabelText("Teléfono *")).toHaveFocus();
+    });
+
+    it("el error que devuelve el servidor se quita al editar ese campo", async () => {
+      vi.mocked(createOrder).mockResolvedValue({
+        ok: false,
+        message: "Revisá los datos del formulario.",
+        fieldErrors: { phone: ["Teléfono rechazado por el servidor."] },
+      });
+      const user = renderCheckout();
+
+      await fillValid(user);
+      await user.click(submit());
+      expect(await screen.findByText("Teléfono rechazado por el servidor.")).toBeInTheDocument();
+      await waitFor(() => expect(submit()).toBeEnabled());
+
+      await user.type(screen.getByLabelText("Teléfono *"), "6");
+
+      expect(screen.queryByText("Teléfono rechazado por el servidor.")).not.toBeInTheDocument();
+    });
+
+    it("mientras se envía, el botón queda ocupado y los campos deshabilitados", async () => {
+      let resolve!: (result: CreateOrderResult) => void;
+      vi.mocked(createOrder).mockReturnValue(new Promise((r) => (resolve = r)));
+      const user = renderCheckout();
+
+      await fillValid(user);
+      await user.click(submit());
+
+      expect(submit()).toHaveAttribute("aria-busy", "true");
+      expect(screen.getByLabelText("Teléfono *")).toBeDisabled();
+
+      // La acción se resuelve siempre: una transición asíncrona que nunca termina contagiaría a los tests siguientes.
+      await act(async () => resolve({ ok: true, orderId: "orden-1" }));
+      await waitFor(() => expect(push).toHaveBeenCalledOnce());
+    });
   });
 
   it("envía solo productId y quantity por ítem, sin precios", async () => {
