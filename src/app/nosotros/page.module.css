@@ -1,0 +1,136 @@
+/* Nosotros (EH-54). Solo tokens. Las apariciones las resuelve `Reveal` (solo con movimiento normal). */
+
+.page {
+  flex: 1;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  padding-block: var(--space-10) var(--space-12);
+}
+
+.intro {
+  max-width: 44rem;
+  margin-bottom: var(--space-10);
+}
+
+.title {
+  margin: 0 0 var(--space-4);
+  color: var(--color-brand);
+  font-size: var(--text-4xl);
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+}
+
+.heading {
+  margin: 0 0 var(--space-4);
+  color: var(--color-brand);
+  font-size: var(--text-2xl);
+}
+
+.story {
+  display: grid;
+  gap: var(--space-6);
+  margin-bottom: var(--space-12);
+}
+
+.storyText p {
+  max-width: 40rem;
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+}
+
+.cardTitle {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xl);
+}
+
+.categoryList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.categoryLink {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--color-surface);
+  color: var(--color-brand);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-weight: var(--weight-semibold);
+}
+
+.categoryLink:hover {
+  background-color: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.visitGrid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.address {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-lg);
+  font-style: normal;
+}
+
+.status {
+  margin-bottom: var(--space-2);
+}
+
+.info > dl {
+  margin-bottom: var(--space-6);
+}
+
+.mapCard {
+  min-height: 20rem;
+  overflow: hidden;
+}
+
+.map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 20rem;
+  border: 0;
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding-block: var(--space-16) var(--space-16);
+  }
+
+  .story {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-10);
+    align-items: start;
+  }
+
+  .mapCard,
+  .map {
+    min-height: 26rem;
+  }
+}
+
+/* La tarjeta de horarios necesita ancho para que el botón y las franjas no se partan. */
+@media (min-width: 992px) {
+  .visitGrid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-8);
+  }
+}

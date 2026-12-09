@@ -1,0 +1,135 @@
+/* Página 404 (EH-54). Solo tokens. La animación vive dentro de
+   `prefers-reduced-motion: no-preference`: sin esa preferencia la ilustración queda quieta y completa. */
+
+.page {
+  flex: 1;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  padding-block: var(--space-10) var(--space-16);
+  text-align: center;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.illustration {
+  width: min(100%, 20rem);
+  height: auto;
+  margin-bottom: var(--space-4);
+  overflow: visible;
+}
+
+.ball {
+  fill: var(--color-surface-tint);
+  stroke: var(--color-brand);
+  stroke-width: 3;
+}
+
+.ballLine,
+.thread {
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ballLine {
+  stroke-width: 2;
+  opacity: 0.55;
+}
+
+.needle {
+  fill: var(--color-accent);
+  stroke: var(--color-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transform-origin: 262px 30px;
+}
+
+.code {
+  margin: 0;
+  color: var(--color-brand);
+  font-family: var(--font-heading);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  letter-spacing: 0.08em;
+}
+
+.title {
+  margin: var(--space-2) 0;
+  font-size: var(--text-3xl);
+}
+
+.text {
+  max-width: 30rem;
+  margin: 0 0 var(--space-6);
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}
+
+.categories {
+  margin-top: var(--space-10);
+}
+
+.categoriesTitle {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.categoryList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.categoryLink {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--color-surface);
+  color: var(--color-brand);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-weight: var(--weight-semibold);
+}
+
+.categoryLink:hover {
+  background-color: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* El hilo se dibuja al entrar y la aguja se mece despacio, en bucle. */
+  .thread {
+    stroke-dasharray: 420;
+    stroke-dashoffset: 420;
+    animation: draw-thread 2.4s var(--ease-out) 0.2s forwards;
+  }
+
+  .needle {
+    animation: rock-needle 4s var(--ease-standard) 2s infinite alternate;
+  }
+}
+
+@keyframes draw-thread {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rock-needle {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}

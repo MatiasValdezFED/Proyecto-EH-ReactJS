@@ -87,58 +87,6 @@ button:not(.ui-button) {
   outline-offset: 2px;
 }
 
-/* Footer */
-
-.siteFooter {
-  margin-top: auto;
-  background-color: var(--color-brand);
-  color: var(--color-on-brand);
-  /* Deja lugar al botón flotante de WhatsApp para que no tape el final de la página. */
-  padding: var(--space-6) 0 calc(var(--space-16) + var(--space-6));
-}
-
-.siteFooter__inner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.siteFooter p {
-  margin: 0;
-}
-
-.siteFooter__name {
-  font-weight: var(--weight-bold);
-}
-
-.siteFooter__address {
-  font-size: 0.9em;
-  opacity: 0.85;
-}
-
-.siteFooter nav {
-  display: flex;
-  gap: var(--space-6);
-}
-
-.siteFooter a {
-  color: var(--color-on-brand);
-  text-decoration: underline !important;
-}
-
-@media (min-width: 768px) {
-  .siteFooter {
-    padding-bottom: var(--space-6);
-  }
-
-  /* Alineado a la izquierda: a la derecha queda el botón flotante de WhatsApp. */
-  .siteFooter__inner {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-12);
-  }
-}
-
 /* Botón flotante de WhatsApp */
 
 .whatsappButton {
@@ -282,30 +230,6 @@ button:not(.ui-button) {
   color: var(--color-on-brand);
 }
 
-/* Página 404 */
-
-.notFound {
-  flex: 1;
-}
-
-.notFound h1 {
-  color: var(--color-brand);
-}
-
-.notFound__categories {
-  margin-top: var(--space-8);
-}
-
-.notFound__categories ul {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2) var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 /* Botón principal de Bootstrap en el bordó de la marca, con texto blanco (contraste) en todos sus estados. */
 .btn-primary {
   --bs-btn-color: var(--color-on-brand);
@@ -361,87 +285,6 @@ button:not(.ui-button) {
 
   body:has([data-purchase-bar]) .whatsappButton {
     bottom: calc(var(--purchase-bar-height) + var(--space-4));
-  }
-}
-
-/* Nosotros */
-
-.aboutBack {
-  flex: 1;
-  background: var(--color-bg);
-  color: var(--color-text);
-  padding: var(--space-6) var(--page-gutter) var(--space-12);
-}
-
-.about {
-  max-width: 64rem;
-  margin: 0 auto;
-}
-
-.aboutTitle {
-  margin: 0 0 var(--space-4);
-  color: var(--color-brand);
-}
-
-.aboutSection h2 {
-  margin: var(--space-6) 0 var(--space-2);
-  font-size: var(--text-xl);
-  color: var(--color-brand);
-}
-
-.aboutSection h2:first-child {
-  margin-top: 0;
-}
-
-.aboutColumns {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-6);
-  margin-top: var(--space-6);
-}
-
-.aboutHours div {
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.aboutHours dt {
-  font-weight: var(--weight-bold);
-}
-
-.aboutHours dd {
-  margin: 0;
-}
-
-.aboutWhatsapp {
-  display: block;
-  margin-top: var(--space-6);
-}
-
-.aboutMap {
-  width: 100%;
-  min-height: 300px;
-  border: 0;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-}
-
-@media (min-width: 576px) {
-  .aboutWhatsapp {
-    display: inline-block;
-  }
-}
-
-@media (min-width: 768px) {
-  .aboutColumns {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-  }
-
-  .aboutMap {
-    min-height: 380px;
   }
 }
 
