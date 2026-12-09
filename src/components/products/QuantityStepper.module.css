@@ -1,0 +1,42 @@
+/* Contador de unidades del detalle, el carrito y el mini-carrito (EH-58). Solo tokens.
+   Quien lo usa ajusta el espacio con dos variables en su contenedor: `--stepper-gap` (margen
+   lateral del número) y `--stepper-count-min` (ancho mínimo del número). */
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.button {
+  flex: none;
+  box-sizing: border-box;
+  width: 44px;
+  margin: 0;
+  padding: 0.6em 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-brand);
+  color: var(--color-on-brand);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-normal);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.button:hover:not(:disabled) {
+  background-color: var(--color-brand-dark);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.count {
+  min-width: var(--stepper-count-min, 0);
+  margin-inline: var(--stepper-gap, var(--space-6));
+  font-weight: var(--weight-bold);
+  text-align: center;
+}

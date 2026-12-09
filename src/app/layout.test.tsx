@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-// `layout.tsx` trae el CSS de Bootstrap y componentes de cliente; acá solo importa `metadata`.
-vi.mock("bootstrap/dist/css/bootstrap.min.css", () => ({}));
+// `layout.tsx` trae los CSS globales y componentes de cliente; acá solo importa `metadata`.
 vi.mock("@/styles/tokens.css", () => ({}));
+vi.mock("@/styles/reset.css", () => ({}));
 vi.mock("./globals.css", () => ({}));
 // next/font solo funciona dentro del compilador de Next: acá devolvemos las variables CSS.
 vi.mock("next/font/google", () => ({

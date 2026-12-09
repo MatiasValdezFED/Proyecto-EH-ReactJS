@@ -13,8 +13,6 @@ describe("Button", () => {
     expect(button).toHaveAttribute("type", "button");
     expect(button).toHaveAttribute("data-variant", "primary");
     expect(button).toHaveAttribute("data-size", "md");
-    // Marca que lo deja fuera del estilo heredado de `button` en globals.css.
-    expect(button).toHaveClass("ui-button");
   });
 
   it.each(["primary", "secondary", "ghost"] as const)("acepta la variante %s", (variant) => {
@@ -75,7 +73,6 @@ describe("Button", () => {
 
     expect(link).toHaveAttribute("href", "/cart");
     expect(link).toHaveAttribute("data-variant", "secondary");
-    expect(link).toHaveClass("ui-button");
     expect(screen.queryByRole("button")).toBeNull();
   });
 
@@ -102,7 +99,7 @@ describe("Button", () => {
     );
     const button = screen.getByRole("button");
 
-    expect(button).toHaveClass("extra", "ui-button");
+    expect(button).toHaveClass("extra");
   });
 
   // Regresión (EH-50): con `href` le pasa un `onClick` a `Link`; si fuera un Server Component, usarlo

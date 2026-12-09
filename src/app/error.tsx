@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { Button } from "@/components/ui";
+import styles from "./error.module.css";
 
 /**
  * Error de una página (p. ej. la base de datos no responde): se muestra un mensaje con la opción de
@@ -12,12 +14,12 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
   }, [error]);
 
   return (
-    <main className="emptyState" role="alert">
-      <h2>No pudimos cargar los productos</h2>
-      <p>Hubo un problema de nuestro lado. Probá de nuevo en unos instantes.</p>
-      <button type="button" className="btn btn-primary" onClick={() => retry()}>
-        Reintentar
-      </button>
+    <main className={styles.page} role="alert">
+      <h2 className={styles.title}>No pudimos cargar los productos</h2>
+      <p className={styles.text}>
+        Hubo un problema de nuestro lado. Probá de nuevo en unos instantes.
+      </p>
+      <Button onClick={() => retry()}>Reintentar</Button>
     </main>
   );
 }

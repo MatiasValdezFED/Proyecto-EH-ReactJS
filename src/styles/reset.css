@@ -1,0 +1,132 @@
+/* Reseteo propio (EH-58). Reemplaza al Reboot de Bootstrap con lo mínimo que las pantallas usan.
+   Va antes de tokens.css y globals.css en el layout. Solo tokens: las medidas salen de tokens.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Bloques de texto: sin margen arriba, con espacio abajo. Cada componente ajusta el suyo. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin-top: 0;
+  margin-bottom: var(--space-2);
+  line-height: var(--leading-heading);
+}
+
+p,
+dl,
+address,
+figure {
+  margin-top: 0;
+  margin-bottom: var(--space-4);
+}
+
+address {
+  font-style: normal;
+  line-height: inherit;
+}
+
+ul,
+ol {
+  margin-top: 0;
+  margin-bottom: var(--space-4);
+  padding-left: var(--space-8);
+}
+
+ul ul,
+ul ol,
+ol ul,
+ol ol {
+  margin-bottom: 0;
+}
+
+dd {
+  margin-bottom: var(--space-2);
+  margin-left: 0;
+}
+
+figure {
+  margin-inline: 0;
+}
+
+b,
+strong {
+  font-weight: bolder;
+}
+
+small {
+  font-size: 0.875em;
+}
+
+img,
+svg {
+  vertical-align: middle;
+}
+
+iframe {
+  border: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Formularios: heredan la tipografía y no traen márgenes del navegador. */
+button,
+input,
+optgroup,
+select,
+textarea {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+button,
+select {
+  text-transform: none;
+}
+
+button:not(:disabled),
+[role="button"],
+summary {
+  cursor: pointer;
+}
+
+label {
+  display: inline-block;
+}
+
+textarea {
+  resize: vertical;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-2);
+  padding: 0;
+  line-height: inherit;
+}
+
+legend + * {
+  clear: left;
+}

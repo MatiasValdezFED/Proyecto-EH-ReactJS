@@ -12,12 +12,6 @@
   color: var(--color-brand);
 }
 
-/* QuantityStepper también lo usa el carrito, que le saca este margen con su propia regla. */
-.stepper :global(.counterButton) {
-  justify-content: flex-start;
-  padding-left: 0;
-}
-
 .add {
   align-self: stretch;
 }

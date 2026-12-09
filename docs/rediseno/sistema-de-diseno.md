@@ -99,9 +99,9 @@ import { Badge, Button, Card } from "@/components/ui";
 
 Los tests no dependen de los nombres de clase (los CSS Modules los vuelven únicos): comprueban roles, atributos `data-*` (`data-variant`, `data-size`, `data-loading`…) y accesibilidad.
 
-### Botones sueltos y `ui-button`
+### Botones
 
-Los `<button>` y `<a class="btn">` de las pantallas actuales todavía usan el estilo global heredado (`button:not(.ui-button)` en `globals.css`, ya sobre tokens). `Button` lleva la clase `ui-button`, que lo deja fuera de esa regla. Cada pantalla pasa a `Button` cuando se rediseña (EH-48 a EH-52); al terminar, la regla heredada se elimina.
+Todo botón de la tienda sale de `Button`, `IconButton` o de un CSS Module propio (el contador de unidades es `QuantityStepper.module.css`). La regla global heredada `button:not(.ui-button)` y la clase `ui-button` se eliminaron en EH-58: un `<button>` sin estilo propio se ve como el del navegador, sin fondo forzado.
 
 ## Header y navegación (EH-48)
 
@@ -177,8 +177,7 @@ Medido el 7 de diciembre de 2026 con Lighthouse móvil, 3 corridas idénticas, s
 ### Decisiones
 
 - **El logo se muestra como una ficha redondeada.** El archivo `logo.jpg` es un cuadrado con fondo propio (bordó) y el header pasó a crema, según la dirección aprobada. Una versión horizontal con fondo transparente lo integraría mejor; queda como sugerencia para [EH-55](https://matiasvaldez33.atlassian.net/browse/EH-55).
-- **Los botones del header llevan `ui-button`** (vía `IconButton` y `Button`) para quedar fuera del estilo heredado de botones sueltos.
-- **El CSS de Bootstrap sigue cargado**: otras pantallas aún usan `btn`, `card`, `list-group`, `container`, `spinner-border` y `visually-hidden`. Ver "Qué se hace con Bootstrap".
+- **El CSS de Bootstrap se retiró después, en EH-58.** Ver "Qué se hace con Bootstrap".
 
 ## Home moderna (EH-50)
 
@@ -223,25 +222,24 @@ Criterios del ticket: LCP < 2,5 s y CLS < 0,1. El margen del LCP es corto (3 cor
 
 A 360, 768 y 1280 px (página completa, sin scroll horizontal en ninguno): [`capturas-eh-50/`](capturas-eh-50/).
 
-## Qué se hace con Bootstrap
+## Qué se hizo con Bootstrap
 
-**Decisión: el JavaScript (`react-bootstrap`) salió en EH-48; el CSS (`bootstrap`) se mantiene solo de forma transitoria, sin que mande sobre el diseño, hasta que la última pantalla deje de usar sus clases (`btn`, `card*`, `list-group*`, `container`, `spinner-border`, `visually-hidden`: EH-50 a EH-54).** Al terminar esas pantallas se quita `bootstrap` de `package.json` junto con un reset propio mínimo (reemplazo del Reboot) y la regla heredada de botones.
+**Decisión: Bootstrap ya no está en el proyecto.** El JavaScript (`react-bootstrap`) salió en EH-48 y el CSS (`bootstrap`) en [EH-58](https://matiasvaldez33.atlassian.net/browse/EH-58): se quitó la dependencia, el `import` del layout y las variables `--bs-*` y `--color-brand-rgb` de `tokens.css`. Se ahorran **31 KB gzip de CSS que bloqueaba el renderizado**. Un test (`src/styles/sinBootstrap.test.ts`) falla si vuelve la dependencia, un `import` o una clase de Bootstrap (`btn`, `spinner-border`, `visually-hidden`…).
 
-| Parte de Bootstrap                                                                     | Hoy                                                | Destino                                                                                                    |
-| -------------------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Navbar, Nav y colapsable (`react-bootstrap`)                                           | **Retirado en EH-48**                              | Reemplazado por el header propio y el `Drawer`; `react-bootstrap` salió de `package.json`.                 |
-| Reboot (`box-sizing`, márgenes y resets)                                               | Se conserva: las pantallas actuales dependen de él | Se reemplaza por un reset propio mínimo en EH-48, junto con el retiro del CSS.                             |
-| Clases `btn`, `btn-primary`, `card*`, `container`, `spinner-border`, `visually-hidden` | Siguen en varias pantallas actuales                | Cada una pasa a `Button`, `Card`, `Container` y `Skeleton` cuando se rediseña su pantalla (EH-50 a EH-52). |
-| Grilla, utilidades y JavaScript de Bootstrap                                           | No se usan                                         | —                                                                                                          |
+| Antes (Bootstrap)                        | Ahora                                                                                                      |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Reboot (`box-sizing`, márgenes y resets) | `src/styles/reset.css`: lo mínimo que usan las pantallas, sobre tokens (se importa antes que `tokens.css`) |
+| `btn btn-primary` (página de error)      | `Button`                                                                                                   |
+| `spinner-border` (`Loading`)             | Anillo propio en `Loading.module.css`                                                                      |
+| `visually-hidden`                        | Clase global `.sr-only` de `globals.css` (avisos de estado y etiquetas solo para lectores)                 |
+| `button:not(.ui-button)`, `.btn-primary` | Se eliminaron; el contador de unidades pasó a `QuantityStepper.module.css`                                 |
 
-Qué se hizo ya en esta tarea para que Bootstrap no contradiga a los tokens:
+Dos efectos a tener en cuenta al escribir CSS:
 
-- Sus variables (`--bs-body-font-family`, `--bs-body-color`, `--bs-link-color`…) apuntan a los tokens, definidas en `tokens.css` (que se importa después del CSS de Bootstrap).
-- `.btn-primary` toma marca, hover y presionado de los tokens.
-- Los estilos globales de botones, enlaces, campos de formulario y encabezados salen de los tokens.
-- El tema es **solo claro** (`color-scheme: light`): se quitó la variante oscura, que dejaba los fondos beige sobre un fondo `#242424` y no formaba parte de la paleta aprobada.
+- **El orden de los CSS Modules cambia entre builds.** Con Bootstrap de por medio, `.card` de `ProductCard` y `.card` de `Card` (misma especificidad) se ordenaban de una forma; sin él, la otra. Por eso la base de `Card` (`.card`, `.tint`, `.padding-*`) se escribe con `:where()`, sin especificidad: la clase que una pantalla pasa por `className` siempre gana. Lo mismo vale para otros componentes base: lo que una pantalla ajusta tiene que ganar por especificidad, no por orden.
+- **Sin Reboot, un título o un párrafo no traen márgenes propios.** `reset.css` deja los de Bootstrap (sin margen arriba, espacio abajo); lo que haga falta distinto se define en el módulo de cada componente.
 
-Alternativa descartada: importar solo parciales de Bootstrap con Sass. Suma una herramienta de compilación para algo que se retira en pocas tareas.
+El tema es **solo claro** (`color-scheme: light`): no hay variante oscura.
 
 ## Movimiento (EH-47)
 
@@ -380,7 +378,7 @@ Tarjeta, filtros, estados de carga y vacío del catálogo (`/` y `/category/[cat
 
 - **Estructura**: `ProductDetail` (servidor) arma dos columnas desde 768 px con `ProductBreadcrumbs`, `ProductGallery`, el bloque de compra (`h1`, precio, `StockIndicator`, descripción y `AddToCart`) y `RelatedProducts`. El bloque de compra es `position: sticky` solo desde 768 px.
 - **Relacionados**: `getRelatedProducts` (`src/lib/products.ts`): misma categoría, sin el producto actual, más recientes primero (desempate por título), tope `RELATED_PRODUCTS_LIMIT` (4). Con 0 resultados la sección no se muestra.
-- **Zoom**: `ProductGallery` es un botón (`aria-pressed`) con zoom de 1,8 al pasar el mouse (sigue al puntero) y de 2 al tocar o con Enter/Espacio. Con `prefers-reduced-motion` se renderiza solo la imagen, sin botón. El botón lleva `ui-button` para salir de la regla heredada de `button` en `globals.css` (que fuerza el fondo con `!important`).
+- **Zoom**: `ProductGallery` es un botón (`aria-pressed`) con zoom de 1,8 al pasar el mouse (sigue al puntero) y de 2 al tocar o con Enter/Espacio. Con `prefers-reduced-motion` se renderiza solo la imagen, sin botón.
 - **Barra fija de mobile** (`AddToCart`, `data-purchase-bar`): precio y "Agregar" con la cantidad elegida; se oculta desde 768 px. Para no tapar nada, `globals.css` (`body:has([data-purchase-bar])`, solo bajo 768 px) sube el botón de WhatsApp por encima de la barra y deja bajo el footer la altura de la barra. El `loading.tsx` del detalle lleva el mismo marcador (oculto) para que WhatsApp no salte hacia arriba al llegar el contenido: sin él había un CLS de 0,007.
 - **Confirmación**: al agregar, el botón dice "¡Agregado!" (en verde) durante 1,8 s, con una animación breve solo sin movimiento reducido, y una región `role="status"` lo anuncia.
 - `ItemCount` ahora puede avisar la cantidad (`onQuantityChange`), mostrar la confirmación (`added`) y ocultar su aviso de "Sin stock" (el detalle ya tiene el indicador). Se quitó de `globals.css` el CSS del detalle viejo (`.detail*`, `.addButton`, `.sinStock`).
@@ -471,4 +469,3 @@ Informe completo en [`auditoria.md`](auditoria.md): Lighthouse de las 6 páginas
 
 - Las alertas de Toastify (`AddToCart.tsx`) tienen el degradé de marca como hex en JavaScript: se pasan a tokens al rediseñarlas.
 - `prefers-reduced-motion` global y las utilidades de animación: EH-47.
-- Quitar el CSS de Bootstrap y el estilo heredado de botones: al terminar las pantallas (EH-50 a EH-54). `react-bootstrap` ya se retiró en EH-48.

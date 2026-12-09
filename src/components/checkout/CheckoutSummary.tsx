@@ -31,7 +31,7 @@ export default function CheckoutSummary({
         <h2 className={styles.title}>Resumen de tu compra</h2>
         <button
           type="button"
-          className={`ui-button ${styles.toggle}`}
+          className={styles.toggle}
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={() => setOpen((current) => !current)}

@@ -16,7 +16,7 @@ const CHIPS = 8;
 export default function CatalogSkeleton({ top }: { top: "hero" | "banner" }) {
   return (
     <main className={styles.root} aria-busy="true">
-      <p role="status" className="visually-hidden">
+      <p role="status" className="sr-only">
         Cargando productos…
       </p>
       <div className={top === "hero" ? styles.hero : styles.banner} aria-hidden="true" />

@@ -18,12 +18,7 @@ export default function IconButton({
   ...rest
 }: IconButtonProps) {
   return (
-    <button
-      {...rest}
-      type={type}
-      aria-label={label}
-      className={cx("ui-button", styles.iconButton, className)}
-    >
+    <button {...rest} type={type} aria-label={label} className={cx(styles.iconButton, className)}>
       <span className={styles.icon} aria-hidden="true">
         {children}
       </span>

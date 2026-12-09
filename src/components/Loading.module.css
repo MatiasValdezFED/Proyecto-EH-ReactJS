@@ -1,0 +1,31 @@
+/* Indicador de carga de las rutas (EH-58). Solo tokens. */
+
+.loading {
+  text-align: center;
+  background: var(--color-bg);
+  padding: var(--space-12) var(--page-gutter);
+  /* Una pantalla completa: así el footer queda fuera de la vista mientras carga y, cuando llega el
+     contenido (más largo), no se ve saltar (CLS). */
+  min-height: 100svh;
+}
+
+.spinner {
+  display: inline-block;
+  width: 2rem;
+  height: 2rem;
+  border: 0.25em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  color: var(--color-text);
+  vertical-align: -0.125em;
+  animation: spin 750ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Con movimiento reducido no gira (la regla global de globals.css anula la animación): el anillo
+   abierto igual indica que hay algo en curso. */
