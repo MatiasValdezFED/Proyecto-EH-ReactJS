@@ -201,7 +201,7 @@ Tarea [EH-50](https://matiasvaldez33.atlassian.net/browse/EH-50). Los componente
 
 ### El video y el LCP
 
-La portada es una imagen y el video de 6 MB aparece encima con un fundido **1,5 s después de que la página termina de cargar**; con `prefers-reduced-motion` no se carga. Así la imagen (9 KB al pedirla a 50 de calidad, ver `images.qualities` en `next.config.ts`) es el LCP y el video no compite con nada de lo que cuenta. La reducción del video en sí sigue en [EH-55](https://matiasvaldez33.atlassian.net/browse/EH-55).
+La portada es una imagen y el video (6,3 MB hasta EH-55, hoy 1 MB) aparece encima con un fundido **1,5 s después de que la página termina de cargar**; con `prefers-reduced-motion` no se carga. Así la imagen (9 KB al pedirla a 50 de calidad, ver `images.qualities` en `next.config.ts`) es el LCP y el video no compite con nada de lo que cuenta. La reducción del video se hizo en [EH-55](https://matiasvaldez33.atlassian.net/browse/EH-55) (ver más abajo).
 
 ### Medición
 
@@ -434,6 +434,30 @@ Tarjeta, filtros, estados de carga y vacío del catálogo (`/` y `/category/[cat
 - **Criterio cumplido**: en `/nosotros` Accesibilidad y Buenas prácticas dan 100 (el mínimo pedido era 95), incluso con el mapa de Google Maps.
 - **JS de `/`: +3,8 KB crudo / +1,8 KB gzip** (606,9 → 610,7 KB crudo): el indicador, la lista de horarios y la lógica de horarios viajan en todas las páginas porque están en el footer. Dentro del ruido de rendimiento de la máquina (el LCP de `/` oscila 2,4–3,0 s también en `main`).
 - Capturas a 360, 768 y 1280 px en [`capturas-eh-54/`](capturas-eh-54/): Nosotros, 404, Nosotros cerrado a 360 px y el footer en la home. A 768 px el mapa sale en blanco en la captura porque el `iframe` es de carga diferida; en el navegador carga al llegar.
+
+## Media (EH-55)
+
+- **Video del héroe** (`public/videos/lanas2.mp4`, también lo usa el banner de las categorías): de 1920×1080 con audio, 6,3 MB, a **720p sin audio, 1,0 MB** (H.264 _high_, CRF 24, `+faststart`). El video está `muted` y de fondo, así que el audio sobraba. A CRF 22 pesaba 1,3 MB y a 26, 0,8 MB; a 24 no se nota la diferencia contra el original bajo el velo del héroe. Se mantuvo el nombre del archivo.
+  ```
+  ffmpeg -i lanas2.mp4 -an -vf scale=-2:720 -c:v libx264 -profile:v high -preset slow -crf 24 -maxrate 1400k -bufsize 2800k -pix_fmt yuv420p -movflags +faststart lanas2-nuevo.mp4
+  ```
+  No se agregó `poster` ni `preload="metadata"`: la portada ya es la imagen `hero-poster.jpg` que está debajo (EH-50) y el video recién se monta 1,5 s después de la carga, así que un `poster` sería otra descarga de 78 KB sin función.
+- **`ProductImage`** ya usaba `next/image` con `sizes` por contexto (tarjeta, galería) y el fallback a `fallback.svg`, y las tarjetas ya muestran el rosado de marca (`--color-surface-tint`) mientras carga; no hizo falta tocarlo. Los SVG se sirven sin pasar por el optimizador de Next (son vectores de 1 KB).
+- **Ilustraciones nuevas** (`public/images/products/<categoría>.svg` y `fallback.svg`): mismo estilo para las ocho, planas y sin contorno, con un círculo de fondo (`#f3d9e2`), sombra suave en el piso y los colores de la marca (burdeos, rosas y el dorado del acento) en vez del trazo oscuro de antes. Son **4:3** (`viewBox="0 0 400 300"`) como el recuadro de `ProductCard`, así `object-fit: cover` no recorta; las miniaturas cuadradas del carrito recortan los costados, por eso lo importante va en el centro. El fondo es `#fbf1f4` (el token `--color-surface-tint`): en la galería (`object-fit: contain`) no quedan franjas. `CategoryGrid` reserva 160×120 para no mover la página al cargar y muestra la imagen hasta 10 rem. [Antes y después](capturas-eh-55/ilustraciones-antes-despues.png).
+- **Presupuesto con test** (`src/components/products/media.test.ts`): el video pesa menos de 1,5 MB, la portada menos de 100 KB, y cada SVG es 4:3, tiene `aria-label`, pesa menos de 4 KB, no carga nada externo y usa el fondo de marca.
+- **Fotos reales**: el negocio está en parate y los datos siguen siendo ficticios, así que el ticket se cierra con las ilustraciones. Cuando haya fotos: JPG o WebP, cuadradas o 4:3, de al menos 1200 px de lado largo, con nombre en minúsculas sin acentos (`hilo-encerado.jpg`) en `public/images/products/`; se cambia `imageUrl` en `src/db/seed/products.json` y se corre `npm run db:seed` en `dev` y en producción (lo corre el dueño o se confirma antes). `next/image` las redimensiona y comprime solo.
+
+### Medición (9 de diciembre de 2026)
+
+`next build && next start` local, Lighthouse móvil, 3 corridas.
+
+| Página            | Peso total | Media (video) | Rendimiento | Accesibilidad | Buenas prácticas | LCP       | CLS |
+| ----------------- | ---------- | ------------- | ----------- | ------------- | ---------------- | --------- | --- |
+| `/` antes         | 6684 KB    | 6332 KB       | 95–97       | —             | —                | 2,5–2,7 s | 0   |
+| `/` después       | 1398 KB    | 1048 KB       | 94–97       | 100           | 100              | 2,5–2,9 s | 0   |
+| `/category/hilos` | 1388 KB    | 1048 KB       | 92–97       | 100           | 100              | 2,4–3,3 s | 0   |
+
+El peso de `/` baja **79 %** (−5,3 MB). El rendimiento ya estaba por encima del 89 que pedía el ticket porque desde EH-50 el video no compite con el LCP (se pide 1,5 s después de la carga); el beneficio es sobre todo para el ancho de banda real del usuario, que Lighthouse no simula tan bien. El LCP oscila ±0,4 s entre corridas, igual que antes.
 
 ## Pendientes que quedan en otras tareas
 

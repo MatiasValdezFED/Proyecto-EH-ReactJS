@@ -41,7 +41,7 @@
 
 .image {
   width: 100%;
-  max-width: 8rem;
+  max-width: 10rem;
   height: auto;
   transition: transform var(--duration-base) var(--ease-out);
 }

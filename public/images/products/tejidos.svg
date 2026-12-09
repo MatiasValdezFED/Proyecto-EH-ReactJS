@@ -1,14 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 300" role="img" aria-label="Tejidos">
-  <rect width="288" height="300" fill="#f6e9ee"/>
-  <rect x="56" y="70" width="176" height="160" rx="6" fill="#d9a6b8" stroke="#72002e" stroke-width="3"/>
-  <g stroke="#a8325f" stroke-width="10" stroke-linecap="round">
-    <path d="M76 100h136M76 130h136M76 160h136M76 190h136" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Tejidos">
+  <rect width="400" height="300" fill="#fbf1f4"/>
+  <circle cx="200" cy="140" r="108" fill="#f3d9e2"/>
+  <ellipse cx="200" cy="260" rx="96" ry="9" fill="#72002e" opacity=".12"/>
+  <rect x="104" y="188" width="192" height="46" rx="9" fill="#a8325f"/>
+  <rect x="116" y="148" width="168" height="46" rx="9" fill="#c75b86"/>
+  <rect x="128" y="108" width="144" height="46" rx="9" fill="#e8b9cb"/>
+  <g fill="none" stroke="#faf6f0" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 7" opacity=".8">
+    <path d="M116 224h168"/>
+    <path d="M128 184h144"/>
+    <path d="M140 144h120"/>
   </g>
-  <g stroke="#72002e" stroke-opacity=".55" stroke-width="8" stroke-linecap="round">
-    <path d="M96 84v132M128 84v132M160 84v132M192 84v132" fill="none" stroke-dasharray="18 22"/>
+  <g stroke="#c98b2b" stroke-width="5" stroke-linecap="round" fill="none" opacity=".9">
+    <path d="M150 112v38M170 112v38M190 112v38M210 112v38M230 112v38M250 112v38"/>
   </g>
-  <g stroke="#72002e" stroke-width="5" stroke-linecap="round">
-    <path d="M214 56L112 258" fill="none"/>
-    <circle cx="214" cy="56" r="7" fill="#72002e"/>
-  </g>
+  <rect x="104" y="188" width="192" height="8" rx="4" fill="#72002e" opacity=".18"/>
+  <rect x="116" y="148" width="168" height="8" rx="4" fill="#72002e" opacity=".14"/>
+  <path d="M262 62L222 124" stroke="#72002e" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="264" cy="58" r="8" fill="#e3b565"/>
 </svg>
