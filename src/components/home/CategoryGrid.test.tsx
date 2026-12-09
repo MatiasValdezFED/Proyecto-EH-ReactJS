@@ -33,6 +33,16 @@ describe("CategoryGrid", () => {
     expect(image).toHaveAttribute("alt", "");
   });
 
+  it("reserva el alto de la ilustración en 4:3, como el SVG, para no mover la página al cargar (EH-55)", () => {
+    render(<CategoryGrid />);
+
+    for (const item of screen.getAllByRole("listitem")) {
+      const image = within(item).getByRole("presentation", { hidden: true });
+      expect(image).toHaveAttribute("width", "160");
+      expect(image).toHaveAttribute("height", "120");
+    }
+  });
+
   it("cada categoría tiene su ilustración en public/", () => {
     for (const { slug } of CATEGORIES) {
       expect(existsSync(join(process.cwd(), "public", "images", "products", `${slug}.svg`))).toBe(

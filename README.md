@@ -120,7 +120,7 @@ src/
 └── proxy.ts        # 404 antes del render (categorías y órdenes inválidas)
 drizzle/            # Migraciones SQL
 scripts/            # Seed de la base (db:seed)
-public/             # Logo, video y portada del héroe e imágenes de productos
+public/             # Logo, video (1 MB, 720p) y portada del héroe e imágenes de productos
 docs/               # Imágenes del README y documentos del rediseño (docs/rediseno)
 .github/workflows/  # Integración continua
 ```
@@ -172,7 +172,7 @@ El catálogo vive en [`src/db/seed/products.json`](src/db/seed/products.json), q
 
 En PowerShell: `$env:DATABASE_URL="<connection string de producción>"; npm run db:seed`. Las variables ya definidas en el entorno tienen prioridad sobre `.env.local`. No escribir connection strings reales en el repositorio.
 
-Cada producto usa una ilustración por categoría de `public/images/products/<categoría>.svg` (las fotos originales ya no están disponibles), y `ProductCard` muestra `fallback.svg` si una imagen no carga. Si se cambian las rutas en `products.json`, hay que volver a correr el seed.
+Cada producto usa una ilustración por categoría (estilo plano en 4:3 con los colores de la marca, EH-55) de `public/images/products/<categoría>.svg` (las fotos originales ya no están disponibles), y `ProductCard` muestra `fallback.svg` si una imagen no carga. Si se cambian las rutas en `products.json`, hay que volver a correr el seed.
 
 ## Gestión del proyecto en Jira
 

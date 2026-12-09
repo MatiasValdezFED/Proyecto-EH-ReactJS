@@ -23,7 +23,7 @@ export default function CategoryGrid() {
                 src={`/images/products/${slug}.svg`}
                 alt=""
                 width={160}
-                height={160}
+                height={120}
               />
             </div>
             <Link href={`/category/${slug}`} className={styles.link} prefetch={false}>

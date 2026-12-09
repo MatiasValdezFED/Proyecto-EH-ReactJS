@@ -1,6 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 300" role="img" aria-label="Imagen no disponible">
-  <rect width="288" height="300" fill="#f6e9ee"/>
-  <circle cx="144" cy="150" r="56" fill="none" stroke="#72002e" stroke-opacity=".6" stroke-width="3"/>
-  <path d="M112 150c14-22 50-22 64 0M112 150c14 22 50 22 64 0" fill="none" stroke="#72002e" stroke-opacity=".6" stroke-width="3"/>
-  <path d="M144 94v112" fill="none" stroke="#72002e" stroke-opacity=".6" stroke-width="3" stroke-dasharray="4 6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Imagen no disponible">
+  <rect width="400" height="300" fill="#fbf1f4"/>
+  <circle cx="200" cy="140" r="108" fill="#f3d9e2"/>
+  <clipPath id="frame"><rect x="140" y="100" width="120" height="96" rx="12"/></clipPath>
+  <rect x="140" y="100" width="120" height="96" rx="12" fill="#faf6f0"/>
+  <g clip-path="url(#frame)">
+    <circle cx="228" cy="128" r="10" fill="#e3b565"/>
+    <path d="M130 200V168l44-38 30 30 20-18 46 42v16z" fill="#c75b86" opacity=".75"/>
+  </g>
+  <rect x="140" y="100" width="120" height="96" rx="12" fill="none" stroke="#72002e" stroke-opacity=".35" stroke-width="3"/>
 </svg>

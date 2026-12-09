@@ -7,7 +7,7 @@ import { useReducedMotion } from "@/components/motion";
 export const VIDEO_DELAY_MS = 1500;
 
 /**
- * Video de fondo del héroe (6 MB). Se pide recién `VIDEO_DELAY_MS` después de que la página terminó
+ * Video de fondo del héroe (1 MB, 720p, sin audio). Se pide recién `VIDEO_DELAY_MS` después de que la página terminó
  * de cargar, así que no compite por el ancho de banda con la imagen de portada (que es el LCP) ni
  * con el resto de los recursos, y aparece con un fundido cuando empieza a reproducirse. Con `prefers-reduced-motion`
  * no se carga: queda la imagen.
