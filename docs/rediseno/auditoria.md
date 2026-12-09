@@ -160,6 +160,29 @@ Sin regresiones: Accesibilidad y Buenas prácticas siguen en 100 y el CLS en 0; 
 
 **Sin scroll horizontal** a 360 px en ninguna pantalla y foco visible en todos los controles (el anillo `:focus-visible` pasó de Bootstrap a `globals.css`).
 
+## Verificación en producción (EH-57, 9 de diciembre de 2026)
+
+Con el rediseño completo y EH-58 mergeada, se midió la demo publicada (https://entre-hilos-mocha.vercel.app/) con Lighthouse 13 móvil (3 corridas por página, red real hacia Vercel; el CSS publicado pesa 49 KB en total, sin Bootstrap). Las capturas de la demo están en [`capturas-eh-57/`](capturas-eh-57/), con la comparativa del diseño anterior contra el actual (`comparativa-<pantalla>-<ancho>.png`).
+
+| Página            | Rendimiento | Accesibilidad | Buenas prácticas | SEO             | LCP       | CLS | TBT       |
+| ----------------- | ----------- | ------------- | ---------------- | --------------- | --------- | --- | --------- |
+| `/`               | **100**     | 100           | 100              | 100             | 1,6–1,7 s | 0   | 44–57 ms  |
+| `/category/hilos` | 99–100      | 100           | 100              | 100             | 1,6–1,7 s | 0   | 23–96 ms  |
+| `/item/<id>`      | 99–100      | 100           | 100              | 92 (ver arriba) | 1,6–2,0 s | 0   | 16–34 ms  |
+| `/cart`           | 100         | 100           | 100              | 66 (`noindex`)  | 1,2–1,6 s | 0   | 18–35 ms  |
+| `/checkout`       | 96–98       | 100           | 100              | 66 (`noindex`)  | 2,3–2,4 s | 0   | 47–161 ms |
+| `/nosotros`       | 95–98       | 100           | 100              | 100             | 2,3–2,9 s | 0   | 23–37 ms  |
+
+En `/`, lo esperado era Rendimiento 95–97, Accesibilidad 100, Buenas prácticas 100 y CLS 0: se cumple y mejora. La diferencia con las mediciones locales se debe a que Vercel sirve desde una CDN con compresión y caché.
+
+**Vista previa al compartir (Open Graph).** Revisada en el HTML publicado: `og:title`, `og:description`, `og:site_name`, `og:locale` (`es_AR`), `og:image` (PNG de 1200×630, responde 200) y `twitter:card` (`summary_large_image`) en la home, las categorías, el detalle y Nosotros. El detalle usa la imagen de la marca porque la ilustración del producto es SVG. `/sitemap.xml` (21 URLs) y `/robots.txt` (excluye `/cart` y `/checkout`) responden 200. No se probó cómo se ve la tarjeta dentro de WhatsApp o LinkedIn (hace falta compartir el enlace desde esas apps).
+
+**Flujo de compra.** Se recorrió en la demo con el navegador automatizado: catálogo → detalle → carrito (con un producto cargado en `localStorage`) → formulario del checkout. **No se envió ninguna orden**, para no escribir en la base de producción.
+
+**Hallazgo: el 404 de rutas inválidas responde con status 200 en producción.** `/category/no-existe` y `/checkout/success?order=x` muestran la página "No encontramos esta página" (la reescritura de `src/proxy.ts` funciona: `X-Matched-Path: /_not-found`), pero Vercel responde **200** en lugar de 404; una ruta que no existe (`/ruta-cualquiera`) sí devuelve 404, y en local las tres devuelven 404. Para los buscadores es un _soft 404_ (la página no entra al sitemap, pero podría indexarse). No se arregló acá: es un bug aparte, que necesita un test de regresión y probar el arreglo en un Preview Deployment.
+
+**No se pudo cubrir desde el entorno de desarrollo:** la prueba en un iPhone con Safari (la hace el dueño, ver EH-57) y los datos reales del local (`STORE_INFO` sigue siendo ficticio).
+
 ## Pendientes
 
 - Los datos del local (`STORE_INFO`) siguen siendo ficticios: el mapa y los horarios se reemplazan todos juntos al retomar el negocio.

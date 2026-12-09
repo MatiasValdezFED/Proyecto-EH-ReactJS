@@ -14,7 +14,7 @@ Cada push a `main` se publica en producción y cada pull request genera un Previ
 
 ![Recorrido de compra: catálogo, detalle de producto, carrito y checkout](docs/recorrido-de-compra.png)
 
-_Recorrido de compra: catálogo, detalle de producto, carrito y checkout._
+_Recorrido de compra: catálogo, detalle de producto, carrito y checkout (capturas de la demo publicada). El diseño anterior y el actual, lado a lado, están en [`docs/rediseno/capturas-eh-57/`](docs/rediseno/capturas-eh-57/)._
 
 ### Hola! gracias por ver mi proyecto!
 
@@ -37,6 +37,17 @@ La motivación principal de este trabajo fue crear una tienda ecommerce para el 
 - **Alertas** (Toastify) al borrar o vaciar el carrito y cuando se pide más que el stock (agregar un producto abre el mini-carrito en lugar de mostrar un aviso), y un indicador de carga mientras se traen los productos.
 
 Algunas lógicas de validación del checkout y el Loading fueron investigadas por fuera de las clases, en Internet y con ChatGPT.
+
+## Diseño y animaciones
+
+El rediseño (épica [EH-44](https://matiasvaldez33.atlassian.net/browse/EH-44)) cambió solo la capa visual y de interacción: no tocó el esquema de la base, `createOrder` ni las rutas. Todo está documentado en [`docs/rediseno/`](docs/rediseno/), empezando por el [sistema de diseño](docs/rediseno/sistema-de-diseno.md).
+
+- **Tokens.** Colores, tipografía, espaciado, radios, sombras, movimiento y capas son variables CSS en [`src/styles/tokens.css`](src/styles/tokens.css). Ningún otro archivo CSS lleva colores hex ni medidas sueltas; si falta un valor, se agrega ahí. El tema es solo claro y mantiene el bordó del logo.
+- **Componentes base** en [`src/components/ui/`](src/components/ui/), cada uno con su CSS Module y su test: `Button`, `IconButton`, `Badge`, `Card`, `Container`, `Drawer` (panel lateral modal) y `Skeleton`. Los estilos de cada pantalla viven en CSS Modules junto a su componente.
+- **Tipografía.** Fraunces para los títulos grandes e Inter para el texto, autoalojadas con `next/font` (sin pedidos a Google Fonts).
+- **Reglas de movimiento.** Solo se animan `opacity` y `transform` (no mueven el layout, así que no suman CLS) y las duraciones y curvas salen de los tokens. Las apariciones al hacer scroll son `Reveal` y `Stagger` ([`src/components/motion/`](src/components/motion/)): CSS más un `IntersectionObserver`, 0,7 KB gzip, sin librería de animación.
+- **`prefers-reduced-motion`.** Hay dos capas, ambas con tests: una regla global de CSS anula toda animación y transición, y los componentes de movimiento no ocultan nada ni crean observadores. Con movimiento reducido tampoco se carga el video del héroe ni hay zoom en la imagen del detalle.
+- **Calidad medida.** Lighthouse móvil sobre la demo publicada: Accesibilidad y Buenas prácticas en 100 y CLS 0 en todas las pantallas; Rendimiento 100 en la home y 95–100 en el resto. Detalle y método en la [auditoría](docs/rediseno/auditoria.md#verificación-en-producción-eh-57-9-de-diciembre-de-2026).
 
 ## Tecnologías
 
@@ -113,15 +124,15 @@ Después abrí http://localhost:3000/ en el navegador.
 ```
 src/
 ├── app/            # Rutas (App Router), layout raíz y estilos globales
-├── components/     # Componentes: layout, productos, carrito, checkout y ui (base del sistema de diseño)
+├── components/     # Componentes por dominio (layout, home, productos, carrito, checkout), ui (base del sistema de diseño) y motion (Reveal, Stagger)
 ├── db/             # Esquema de Drizzle, conexión y seed de productos
 ├── lib/            # Consultas, validación, formato y utilidades
-├── styles/         # Tokens de diseño (tokens.css): colores, tipografía, espaciado, radios, sombras y movimiento
+├── styles/         # tokens.css (colores, tipografía, espaciado, radios, sombras y movimiento) y reset.css (reseteo propio)
 └── proxy.ts        # 404 antes del render (categorías y órdenes inválidas)
 drizzle/            # Migraciones SQL
 scripts/            # Seed de la base (db:seed)
 public/             # Logo, video (1 MB, 720p) y portada del héroe e imágenes de productos
-docs/               # Imágenes del README y documentos del rediseño (docs/rediseno, con el informe de auditoría)
+docs/               # Imágenes del README y documentos del rediseño (docs/rediseno: referencias, sistema de diseño, auditoría y capturas antes/después)
 .github/workflows/  # Integración continua
 ```
 
