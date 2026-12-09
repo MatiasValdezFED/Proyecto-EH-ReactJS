@@ -85,8 +85,9 @@ export default function CheckoutForm() {
     );
   }
 
-  // Mientras se lee el carrito guardado no hay que mostrar "Tu carrito está vacío".
-  if (!hydrated) return null;
+  // Mientras se lee el carrito guardado no hay que mostrar "Tu carrito está vacío", pero el `main`
+  // reserva el alto de la pantalla: sin él el footer salta al llegar el contenido (CLS).
+  if (!hydrated) return <main className={styles.page} aria-busy="true" />;
 
   if (items.length === 0) {
     return (

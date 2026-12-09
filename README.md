@@ -121,7 +121,7 @@ src/
 drizzle/            # Migraciones SQL
 scripts/            # Seed de la base (db:seed)
 public/             # Logo, video (1 MB, 720p) y portada del héroe e imágenes de productos
-docs/               # Imágenes del README y documentos del rediseño (docs/rediseno)
+docs/               # Imágenes del README y documentos del rediseño (docs/rediseno, con el informe de auditoría)
 .github/workflows/  # Integración continua
 ```
 

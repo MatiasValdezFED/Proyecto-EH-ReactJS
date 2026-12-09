@@ -79,8 +79,10 @@ export default function CartView() {
     finishRemoval(productId);
   }
 
-  // Mientras se lee el carrito guardado no se muestra ni "vacío" ni los productos.
-  if (!hydrated) return null;
+  // Mientras se lee el carrito guardado no se muestra ni "vacío" ni los productos. Pero el `main`
+  // tiene que estar (con `flex: 1`): sin él el footer queda pegado al header y salta al llegar el
+  // contenido (CLS 0,4 medido en EH-56).
+  if (!hydrated) return <main className={styles.page} aria-busy="true" />;
 
   if (items.length === 0) {
     return (

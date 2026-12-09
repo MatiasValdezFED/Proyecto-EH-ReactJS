@@ -1,0 +1,49 @@
+/* Banner de las páginas de categoría (EH-56). Solo tokens. Fondo de marca: el saludo se lee aunque
+   el video no cargue o el usuario pida menos movimiento (en ese caso `HeroVideo` no lo monta). */
+
+.banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(160px, 25vh, 320px);
+  overflow: hidden;
+  background-color: var(--color-brand);
+}
+
+.poster,
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video {
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+.video[data-playing="true"] {
+  opacity: 1;
+}
+
+/* Oscurece la portada y el video (son claros) para que el saludo blanco tenga contraste. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--color-brand-darker) 62%, transparent);
+}
+
+.greeting {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0 var(--space-4);
+  text-align: center;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+  color: var(--color-on-brand);
+}
