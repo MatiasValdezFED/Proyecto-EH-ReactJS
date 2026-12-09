@@ -2,6 +2,9 @@
 
 .page {
   flex: 1;
+  /* Una pantalla menos el header: el footer (de más de 1000 px en celular) empieza fuera de la vista en
+     todos los estados (cargando, vacío, con productos) y no salta cuando llega el contenido (CLS). */
+  min-height: calc(100svh - var(--header-height));
   background-color: var(--color-bg);
   color: var(--color-text);
   padding-block: var(--space-6) var(--space-12);

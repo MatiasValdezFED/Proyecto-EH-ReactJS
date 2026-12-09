@@ -195,7 +195,7 @@ Tarea [EH-50](https://matiasvaldez33.atlassian.net/browse/EH-50). Los componente
 - **Criterio de "destacados":** los más recientes con stock (`stock > 0`, `created_at` descendente, empate por título; 4 productos). No hay campo de oferta ni de popularidad y no se inventa ninguno. Si no hay productos con stock, la sección no se muestra.
 - **"Cómo comprar" describe el flujo real:** elegir productos → armar el pedido (carrito y checkout) → enviarlo por WhatsApp, donde se coordinan el pago y el retiro. No promete envíos, pagos online, plazos ni descuentos (hay un test que lo vigila).
 - **Con una búsqueda activa** (`/?q=lana`, también desde el buscador del header) se salta la presentación y se muestran solo los resultados. Cambiar solo el orden mantiene todo.
-- **Hay un `h1` por página:** el titular del héroe. Los títulos de sección son `h2` y los nombres de producto `h3` (antes `h5`, lo que salteaba niveles); el `h3` de la tarjeta conserva Inter. Las categorías siguen usando `CategoryBanner` (el saludo sobre el video de siempre); se rediseñan en otra tarea.
+- **Hay un `h1` por página:** el titular del héroe. Los títulos de sección son `h2` y los nombres de producto `h3` (antes `h5`, lo que salteaba niveles); el `h3` de la tarjeta conserva Inter. Las categorías usan `CategoryBanner`, que desde EH-56 comparte con el héroe la portada y `HeroVideo` (ver [Auditoría](auditoria.md)).
 - **El botón "Ver catálogo" es un ancla** (`#catalogo`); la sección lleva `scroll-margin-top` para no quedar bajo el header fijo.
 - **`Button` pasó a ser componente de cliente:** con `href` le pasa un `onClick` a `Link`, y eso falla si se usa desde un Server Component como el héroe (se vio recién en el navegador; tiene un test de regresión).
 
@@ -458,6 +458,14 @@ Tarjeta, filtros, estados de carga y vacío del catálogo (`/` y `/category/[cat
 | `/category/hilos` | 1388 KB    | 1048 KB       | 92–97       | 100           | 100              | 2,4–3,3 s | 0   |
 
 El peso de `/` baja **79 %** (−5,3 MB). El rendimiento ya estaba por encima del 89 que pedía el ticket porque desde EH-50 el video no compite con el LCP (se pide 1,5 s después de la carga); el beneficio es sobre todo para el ancho de banda real del usuario, que Lighthouse no simula tan bien. El LCP oscila ±0,4 s entre corridas, igual que antes.
+
+## Auditoría (EH-56)
+
+Informe completo en [`auditoria.md`](auditoria.md): Lighthouse de las 6 páginas, contraste, teclado, movimiento reducido y responsive. Cambios que afectan al sistema:
+
+- **El carrito y el checkout reservan el alto de la pantalla** (`min-height: calc(100svh - var(--header-height))` en `.page`) y renderizan el `main` mientras leen `localStorage`: el footer es más alto que una pantalla en celular y saltaba al llegar el contenido (CLS 0,4–0,5). Una pantalla que muestre contenido que solo se conoce en el navegador debe reservar su lugar así, nunca devolver `null`.
+- **`CategoryBanner`** usa `Image` de portada con prioridad + `HeroVideo` (video diferido y sin montar con movimiento reducido). El CSS viejo (`.greetingContainer`, `.greeting`, `.video`, `.pageCover`) salió de `globals.css`.
+- **Zod no viaja en el JavaScript de todas las páginas**: `cartStorage` valida a mano lo guardado en `localStorage` (−29 KB gzip). En el cliente, Zod queda solo en el checkout. Antes de importar una librería en el `layout` o en `CartProvider`, medir su peso.
 
 ## Pendientes que quedan en otras tareas
 

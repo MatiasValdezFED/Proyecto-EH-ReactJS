@@ -29,6 +29,53 @@ describe("parseStoredCart", () => {
   });
 });
 
+describe("parseStoredCart: formato (antes validado con Zod, EH-56)", () => {
+  const parse = (value: unknown) => parseStoredCart(JSON.stringify(value));
+
+  it("acepta un carrito vacío", () => {
+    expect(parse({ items: [] })).toEqual([]);
+  });
+
+  it("descarta los campos que no conoce", () => {
+    expect(parse({ items: [{ ...lana, extra: "x" }] })).toEqual([lana]);
+  });
+
+  it.each([
+    ["no es un objeto", "hola"],
+    ["es null", null],
+    ["no tiene items", {}],
+    ["items no es una lista", { items: "x" }],
+    ["precio negativo", { items: [{ ...lana, priceCents: -1 }] }],
+    ["precio decimal", { items: [{ ...lana, priceCents: 10.5 }] }],
+    ["precio como texto", { items: [{ ...lana, priceCents: "100" }] }],
+    ["cantidad cero", { items: [{ ...lana, quantity: 0 }] }],
+    ["cantidad mayor al stock", { items: [{ ...lana, quantity: 6 }] }],
+    ["stock cero", { items: [{ ...lana, stock: 0, quantity: 1 }] }],
+    ["falta el título", { items: [{ ...lana, title: undefined }] }],
+    ["título vacío", { items: [{ ...lana, title: "" }] }],
+    ["título de más de 200 caracteres", { items: [{ ...lana, title: "x".repeat(201) }] }],
+    ["productId vacío", { items: [{ ...lana, productId: "" }] }],
+    ["un producto es null", { items: [lana, null] }],
+    [
+      "un producto es inválido entre otros válidos",
+      { items: [lana, { ...lana, productId: "b", quantity: 0 }] },
+    ],
+    ["productos repetidos", { items: [lana, lana] }],
+    [
+      "más de 200 productos",
+      { items: Array.from({ length: 201 }, (_, i) => ({ ...lana, productId: String(i) })) },
+    ],
+  ])("devuelve un carrito vacío si %s", (_caso, value) => {
+    expect(parse(value)).toEqual([]);
+  });
+
+  it("solo admite imágenes locales", () => {
+    for (const imageUrl of ["https://malo.example/x.png", "//malo.example/x.png", "javascript:1"]) {
+      expect(parse({ items: [{ ...lana, imageUrl }] })).toEqual([]);
+    }
+  });
+});
+
 describe("readStoredCart / writeStoredCart", () => {
   afterEach(() => {
     vi.restoreAllMocks();
