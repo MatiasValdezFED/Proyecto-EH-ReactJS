@@ -126,16 +126,10 @@
   font-weight: var(--weight-medium);
 }
 
-/* El contador es global (QuantityStepper, compartido con el detalle): acá solo se compacta. */
-.stepper :global(.counterButton) {
-  justify-content: flex-start;
-  padding-left: 0;
-}
-
-.stepper :global(.count) {
-  min-width: 1.5rem;
-  margin-inline: var(--space-3);
-  text-align: center;
+/* Contador compacto (ver QuantityStepper.module.css). */
+.stepper {
+  --stepper-gap: var(--space-3);
+  --stepper-count-min: 1.5rem;
 }
 
 .subtotal {

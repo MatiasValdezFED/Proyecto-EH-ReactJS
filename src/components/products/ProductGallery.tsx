@@ -38,12 +38,11 @@ export default function ProductGallery({ src, alt }: { src: string; alt: string 
     element.style.setProperty("--zoom-y", `${((event.clientY - top) / height) * 100}%`);
   };
 
-  // `ui-button` deja al botón fuera del estilo heredado de `button` en globals.css (que fuerza el fondo).
   return (
     <button
       ref={frame}
       type="button"
-      className={`ui-button ${styles.frame}`}
+      className={styles.frame}
       aria-label={`Ampliar la imagen de ${alt}`}
       aria-pressed={zoomed}
       data-zoomed={zoomed ? "true" : undefined}

@@ -1,9 +1,11 @@
+import styles from "./Loading.module.css";
+
 /** Indicador de carga para los `loading.tsx` de las rutas. */
 export default function Loading() {
   return (
-    <div className="loading">
-      <div className="spinner-border text-dark" role="status">
-        <span className="visually-hidden">Cargando...</span>
+    <div className={styles.loading}>
+      <div className={styles.spinner} role="status">
+        <span className="sr-only">Cargando...</span>
       </div>
     </div>
   );

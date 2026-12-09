@@ -1,0 +1,18 @@
+/* Error de una página (EH-58). Solo tokens. */
+
+.page {
+  min-height: 50vh;
+  padding: var(--space-12) var(--page-gutter);
+  background: var(--color-bg);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-2xl);
+}
+
+.text {
+  margin: 0 0 var(--space-4);
+}

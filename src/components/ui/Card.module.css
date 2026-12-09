@@ -1,4 +1,6 @@
-.card {
+/* `:where` deja la base sin especificidad: la clase que una pantalla pasa por `className` siempre gana,
+   sin depender del orden en que se cargue cada CSS (cambia entre builds; ver EH-58). */
+:where(.card) {
   position: relative;
   box-sizing: border-box;
   background-color: var(--color-surface);
@@ -7,20 +9,20 @@
   box-shadow: var(--shadow-sm);
 }
 
-.tint {
+:where(.tint) {
   background-color: var(--color-surface-tint);
 }
 
-.padding-none {
+:where(.padding-none) {
   padding: 0;
 }
-.padding-sm {
+:where(.padding-sm) {
   padding: var(--space-3);
 }
-.padding-md {
+:where(.padding-md) {
   padding: var(--space-5);
 }
-.padding-lg {
+:where(.padding-lg) {
   padding: var(--space-8);
 }
 

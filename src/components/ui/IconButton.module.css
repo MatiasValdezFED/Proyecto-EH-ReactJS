@@ -1,5 +1,3 @@
-/* Lleva la clase global `ui-button` (en el TSX): queda fuera del estilo heredado de botones sueltos. */
-
 .iconButton {
   display: inline-flex;
   align-items: center;

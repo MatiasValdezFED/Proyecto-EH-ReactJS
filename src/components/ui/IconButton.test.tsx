@@ -17,12 +17,6 @@ describe("IconButton", () => {
     expect(screen.getByTestId("icono").closest("[aria-hidden='true']")).not.toBeNull();
   });
 
-  it("lleva `ui-button` para quedar fuera del estilo heredado de botones", () => {
-    render(<IconButton label="Cerrar">x</IconButton>);
-
-    expect(screen.getByRole("button", { name: "Cerrar" })).toHaveClass("ui-button");
-  });
-
   it("dispara onClick, respeta disabled y pasa atributos y ref", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();

@@ -35,16 +35,14 @@ export default function ItemCount({
   return (
     <div className={styles.item}>
       {outOfStock && showSoldOutNotice && <p className={styles.soldOut}>Sin stock</p>}
-      <div className={styles.stepper}>
-        <QuantityStepper
-          value={outOfStock ? 0 : quantity}
-          max={stock}
-          onChange={change}
-          decreaseLabel="Quitar una unidad"
-          increaseLabel="Agregar una unidad"
-          disabled={outOfStock}
-        />
-      </div>
+      <QuantityStepper
+        value={outOfStock ? 0 : quantity}
+        max={stock}
+        onChange={change}
+        decreaseLabel="Quitar una unidad"
+        increaseLabel="Agregar una unidad"
+        disabled={outOfStock}
+      />
       <Button
         size="lg"
         className={styles.add}
@@ -55,7 +53,7 @@ export default function ItemCount({
         {added ? "¡Agregado!" : "Agregar al carrito"}
       </Button>
       {/* Anuncia la confirmación a los lectores de pantalla (el botón cambia de texto). */}
-      <span role="status" className="visually-hidden">
+      <span role="status" className="sr-only">
         {added ? "Producto agregado al carrito" : ""}
       </span>
     </div>

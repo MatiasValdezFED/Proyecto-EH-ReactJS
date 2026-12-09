@@ -111,7 +111,7 @@ export default function NavBar() {
                 página completa (/cart) se alcanza con "Ver carrito" dentro de él. */}
             <button
               type="button"
-              className={cx("ui-button", styles.cartButton)}
+              className={styles.cartButton}
               aria-label="Abrir carrito"
               aria-expanded={drawerOpen}
               aria-controls={CART_DRAWER_ID}

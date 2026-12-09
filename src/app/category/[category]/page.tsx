@@ -52,7 +52,7 @@ export default async function CategoryPage({
       <CategoryChips active={category} query={query} sort={sort} />
       <CatalogToolbar query={query} sort={sort} />
       {/* Las tarjetas son h3: este h2 evita saltar de nivel desde el h1 de la categoría. */}
-      <h2 className="visually-hidden">Productos</h2>
+      <h2 className="sr-only">Productos</h2>
       <CatalogResults
         products={products}
         query={query}

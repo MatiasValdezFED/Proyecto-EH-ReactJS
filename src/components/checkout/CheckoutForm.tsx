@@ -175,7 +175,7 @@ export default function CheckoutForm() {
           <p className={styles.subtitle}>
             Completá tus datos para confirmar el pedido. Los campos con{" "}
             <span aria-hidden="true">*</span>
-            <span className="visually-hidden">asterisco</span> son obligatorios.
+            <span className="sr-only">asterisco</span> son obligatorios.
           </p>
         </header>
 

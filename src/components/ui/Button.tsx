@@ -44,7 +44,6 @@ export default function Button(props: ButtonProps) {
   } = props;
 
   const classes = cx(
-    "ui-button",
     styles.button,
     styles[variant],
     styles[size],

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
-import "bootstrap/dist/css/bootstrap.min.css";
 import "@/styles/tokens.css";
+import "@/styles/reset.css";
 import "./globals.css";
 import CartDrawer from "@/components/cart/CartDrawer";
 import CartProvider from "@/components/cart/CartProvider";

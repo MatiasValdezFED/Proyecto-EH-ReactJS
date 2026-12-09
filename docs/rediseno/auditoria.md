@@ -80,8 +80,8 @@ Resultado: rendimiento 91–92 → 95–97 y LCP 3,3 → 2,5–2,9 s. Esto resue
 
 - **`next/dynamic` para el drawer.** El panel del mini-carrito ya difiere lo costoso (no dibuja su contenido hasta la primera apertura). Partirlo en otro _chunk_ ahorraría unos pocos KB y haría esperar una descarga justo al abrirlo (el panel se anima en 300 ms). El grueso del ahorro estaba en Zod.
 - **Carga diferida de `motion`.** No hay librería de animación: `Reveal` y `Stagger` usan `IntersectionObserver` y CSS (decisión de EH-47, ver `sistema-de-diseno.md`).
-- **Retirar el CSS de Bootstrap** (227 KB crudos, **31 KB gzip**, bloquea el renderizado). Sigue siendo la mayor oportunidad que queda, pero cambia el reseteo (`box-sizing`, márgenes) de todas las pantallas y necesita su propia revisión visual: `error.tsx` y `Loading` usan `btn`, `spinner-border` y `visually-hidden`, y `QuantityStepper`, `ProductGallery`, `CheckoutSummary` y `NavBar` dependen de la regla heredada `button:not(.ui-button)`. Se recomienda una tarea aparte; ver [Pendientes](#pendientes).
-- Del CSS de `globals.css` se eliminó lo que no tenía quien lo usara: el banner viejo y las reglas `.emptyState a` y `.emptyState a.btn` (no hay enlaces dentro de ese bloque). El resto (`.loading`, `.productos__grid`, `.categoryTitle`, `.emptyState`, el contador de unidades, `.btn-primary`) sigue en uso.
+- **Retirar el CSS de Bootstrap** (227 KB crudos, **31 KB gzip**, bloqueaba el renderizado): se hizo aparte, en EH-58 (ver [Retiro de Bootstrap](#retiro-de-bootstrap-eh-58)).
+- Del CSS de `globals.css` se eliminó lo que no tenía quien lo usara: el banner viejo y las reglas `.emptyState a` y `.emptyState a.btn` (no hay enlaces dentro de ese bloque). El resto de lo que quedaba (`.loading`, `.emptyState`, el contador de unidades, `.btn-primary`) se migró a CSS Modules en EH-58.
 
 ## Accesibilidad
 
@@ -133,7 +133,33 @@ No se puede cubrir desde acá. Lo que conviene mirar en un iPhone real (Safari):
 5. El checkout: el teclado numérico del teléfono y que el campo enfocado no quede tapado por el teclado.
 6. La altura de pantalla: `100svh` en `/cart` y `/checkout`, con la barra de direcciones de Safari que se achica al desplazar.
 
+## Retiro de Bootstrap (EH-58)
+
+Se quitó el CSS de Bootstrap (227 KB crudos, 31 KB gzip, bloqueante), junto con la dependencia, las variables `--bs-*` y la regla heredada `button:not(.ui-button)`. Reemplazos y reglas nuevas en [`sistema-de-diseno.md`](sistema-de-diseno.md#qué-se-hizo-con-bootstrap).
+
+**Revisión visual.** Se capturaron las pantallas a 360, 768 y 1280 px antes y después ([`capturas-eh-58/`](capturas-eh-58/): `antes-*` y `despues-*`: inicio, categoría, detalle, carrito vacío y con productos, mini-carrito, checkout, nosotros, 404, menú móvil y la página de error) y se compararon además caja por caja (posición, tamaño, tipografía, márgenes, rellenos y colores de unos 5400 elementos). Salieron tres diferencias no buscadas, las tres corregidas:
+
+1. **Las tarjetas de producto perdían su radio y su sombra** (`Card` y `ProductCard` definían `.card` con la misma especificidad y, sin Bootstrap, el orden de los CSS cambió). Se resolvió con `:where()` en la base de `Card`.
+2. **Las tarjetas de categoría perdían 16 px de relleno inferior** (el mismo problema con `padding-none`).
+3. **El contador de unidades** quedaba 1 px más alto por un `min-height` que se había agregado de más.
+
+Sin diferencias de caja o de estilo en el resto, salvo las buscadas: los botones del contador (hoy en un módulo propio), la página de error (ahora con `Button`) y el texto solo para lectores. Las capturas completas pueden mostrar ruido de 1–2 px (carga del mapa, imágenes diferidas): por eso la comparación decisiva es la de cajas.
+
+**Lighthouse móvil** (`npm run build` + `next start`, 3 corridas por página):
+
+| Página            | Rendimiento (antes → después) | Accesibilidad | Buenas prácticas | CLS | LCP (antes → después) | Peso (antes → después) |
+| ----------------- | ----------------------------- | ------------- | ---------------- | --- | --------------------- | ---------------------- |
+| `/`               | 95–97 → **99**                | 100           | 100              | 0   | 2,4–2,8 → 2,2 s       | 1369 → 1338 KB         |
+| `/category/hilos` | 95–97 → **99**                | 100           | 100              | 0   | 2,5–2,9 → 2,0–2,1 s   | 1367 → 1337 KB         |
+| `/item/<id>`      | 95–98 → 96–99                 | 100           | 100              | 0   | 2,3–2,8 → 2,2–2,7 s   | 303 → 273 KB           |
+| `/cart`           | 100 → 100                     | 100           | 100              | 0   | 1,4 → 1,1 s           | 298 → 264 KB           |
+| `/checkout`       | 92 → 94                       | 100           | 100              | 0   | 3,3 → 3,1 s           | 328 → 297 KB           |
+| `/nosotros`       | 91–100 → 100                  | 100           | 100              | 0   | 1,4 → 0,9 s           | 793 → 762 KB           |
+
+Sin regresiones: Accesibilidad y Buenas prácticas siguen en 100 y el CLS en 0; el peso baja unos 30 KB en todas las páginas. SEO queda igual que antes (66 en `/cart` y `/checkout` por el `noindex` a propósito; 92 en el detalle por la descripción).
+
+**Sin scroll horizontal** a 360 px en ninguna pantalla y foco visible en todos los controles (el anillo `:focus-visible` pasó de Bootstrap a `globals.css`).
+
 ## Pendientes
 
-- Retirar el CSS de Bootstrap y la regla heredada de botones (ver arriba). Ahorro estimado: ~31 KB gzip bloqueantes. Conviene hacerlo con capturas antes y después de las 6 pantallas a 360, 768 y 1280 px.
 - Los datos del local (`STORE_INFO`) siguen siendo ficticios: el mapa y los horarios se reemplazan todos juntos al retomar el negocio.
