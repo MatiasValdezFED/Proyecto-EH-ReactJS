@@ -80,6 +80,9 @@ flowchart LR
 - **Postgres en Neon + Drizzle.** Un modelo relacional encaja con productos, órdenes e ítems, y las transacciones evitan vender stock que no hay. Neon escala a cero y se integra con Vercel; Drizzle da tipos de TypeScript desde el esquema y migraciones en SQL versionadas en `drizzle/`.
 - **Carrito en `localStorage`.** No hay cuentas de usuario: el carrito vive en el navegador y la orden se guarda recién al confirmar la compra.
 - **Vercel.** Despliegue automático desde GitHub, con un Preview Deployment por pull request.
+- **Panel de administración (épica EH-60, todavía no implementado).** Decisiones tomadas en EH-61 (10 de diciembre de 2026):
+  - **Autenticación: [Better Auth](https://www.better-auth.com/) autoalojado**, con el adaptador de Drizzle (`provider: "pg"`) sobre el cliente HTTP de Neon y sus tablas en `src/db/schema.ts` (migraciones propias, y los pedidos podrán referenciar al usuario). La dueña ingresa con **email y contraseña** y se crea con un script (no hay registro público de admin); los clientes ingresan con **Google** y siempre son `customer`. Descartadas: Auth.js (su versión 5 sigue en beta y su mantenimiento pasó al equipo de Better Auth) y Neon Managed Better Auth (tablas fuera de nuestras migraciones y personalización del plugin admin todavía en desarrollo).
+  - **Imágenes: [Vercel Blob](https://vercel.com/docs/vercel-blob) público**, con subida directa desde el navegador mediante un permiso que solo emite el servidor para administradores: una foto de celular supera el límite de 1 MB de una Server Action. Plan Hobby: 1 GB de almacenamiento y 10 GB de transferencia por mes; al superarlos Blob queda bloqueado 30 días.
 
 ## Cómo correrlo localmente
 
