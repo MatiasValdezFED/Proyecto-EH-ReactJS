@@ -34,6 +34,13 @@ export type GetProductsOptions = {
   sort?: CatalogSort;
 };
 
+/**
+ * Condición que toda consulta **de la tienda** debe incluir: un producto oculto (`published = false`)
+ * no se lista, no se encuentra por id y no aparece en el sitemap. El panel de administración usa
+ * `getAdminProducts` (`src/lib/admin-products.ts`), que sí los devuelve.
+ */
+const isPublished = eq(products.published, true);
+
 const ORDER_BY = {
   name: [asc(products.title)],
   "price-asc": [asc(products.priceCents), asc(products.title)],
@@ -45,7 +52,7 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Pro
   const { category, query, sort = DEFAULT_SORT } = options;
   const pattern = query === undefined ? undefined : toContainsPattern(query);
 
-  const conditions: SQL[] = [];
+  const conditions: SQL[] = [isPublished];
   if (category) conditions.push(eq(products.category, category));
   if (pattern) {
     const match = or(ilike(products.title, pattern), ilike(products.description, pattern));
@@ -73,7 +80,7 @@ export async function getFeaturedProducts(
   return db
     .select(productColumns)
     .from(products)
-    .where(gt(products.stock, 0))
+    .where(and(isPublished, gt(products.stock, 0)))
     .orderBy(desc(products.createdAt), asc(products.title))
     .limit(limit);
 }
@@ -92,17 +99,17 @@ export async function getRelatedProducts(
   return db
     .select(productColumns)
     .from(products)
-    .where(and(eq(products.category, product.category), ne(products.id, product.id)))
+    .where(and(isPublished, eq(products.category, product.category), ne(products.id, product.id)))
     .orderBy(desc(products.createdAt), asc(products.title))
     .limit(limit);
 }
 
-/** Devuelve el producto con ese id, o `null` si no existe. */
+/** Devuelve el producto con ese id, o `null` si no existe o está oculto. */
 export async function getProductById(id: string): Promise<ProductView | null> {
   const [product] = await db
     .select(productColumns)
     .from(products)
-    .where(eq(products.id, id))
+    .where(and(isPublished, eq(products.id, id)))
     .limit(1);
   return product ?? null;
 }

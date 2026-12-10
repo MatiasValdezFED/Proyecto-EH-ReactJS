@@ -164,11 +164,11 @@ erDiagram
 
 | Tabla         | Campos principales                                                                                                                                                                                             |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `products`    | `id` (texto, PK), `title`, `description`, `price_cents`, `stock`, `image_url`, `category` (enum de las 7 categorías), `created_at`. Checks: precio y stock ≥ 0.                                                |
+| `products`    | `id` (texto, PK), `title`, `description`, `price_cents`, `stock`, `image_url`, `category` (enum de las 7 categorías), `published` (`false` = oculto), `created_at`, `updated_at`. Checks: precio y stock ≥ 0.  |
 | `orders`      | `id` (UUID, PK), `first_name`, `last_name`, `phone`, `email`, `total_cents`, `status` (por defecto `pending`), `created_at`.                                                                                   |
 | `order_items` | `id` (serial, PK), `order_id` (→ `orders`, borrado en cascada), `product_id` (→ `products`), `title_snapshot`, `unit_price_cents`, `quantity` (> 0). El título y el precio quedan fijos al momento de comprar. |
 
-Al enviar el checkout, la Server Action `createOrder` valida los datos con Zod y, en una transacción, guarda la orden y descuenta el stock.
+Al enviar el checkout, la Server Action `createOrder` valida los datos con Zod y, en una transacción, guarda la orden y descuenta el stock. Un producto **oculto** (`published = false`) no aparece en la tienda ni en el sitemap, su detalle responde como inexistente y `createOrder` lo rechaza como si ya no existiera; se conserva en la base porque los pedidos lo referencian. El panel de administración lo lista con `getAdminProducts`.
 
 ## Seed de productos (Neon)
 

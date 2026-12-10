@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
@@ -25,7 +26,14 @@ export const products = pgTable(
     stock: integer("stock").notNull(),
     imageUrl: text("image_url").notNull(),
     category: categoryEnum("category").notNull(),
+    // `false` = oculto: no aparece en la tienda ni se puede comprar, pero se conserva (los pedidos
+    // lo referencian y no se puede borrar). Los consulta el panel de administración.
+    published: boolean("published").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
   },
   (t) => [
     index("products_category_idx").on(t.category),
