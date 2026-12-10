@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   FEATURED_PRODUCTS_LIMIT,
   getFeaturedProducts,
+  getProductById,
+  getProducts,
   getRelatedProducts,
   RELATED_PRODUCTS_LIMIT,
   type ProductView,
@@ -25,9 +27,10 @@ function query(result: unknown[]) {
       calls.where = condition;
       return chain;
     },
+    // Sin `limit` la consulta termina en `orderBy`: se puede esperar directamente (`await`).
     orderBy: (...order: SQL[]) => {
       calls.orderBy = order;
-      return chain;
+      return Object.assign(Promise.resolve(result), { limit: chain.limit });
     },
     limit: (limit: number) => {
       calls.limit = limit;
@@ -64,8 +67,17 @@ describe("getFeaturedProducts", () => {
     await getFeaturedProducts();
 
     const { sql, params } = toSql(calls.where as SQL);
-    expect(sql).toContain('"stock" > $1');
-    expect(params).toEqual([0]);
+    expect(sql).toContain('"stock" > $2');
+    expect(params).toEqual([true, 0]);
+  });
+
+  it("excluye los productos ocultos (EH-70)", async () => {
+    const { chain, calls } = query([]);
+    select.mockReturnValueOnce(chain);
+
+    await getFeaturedProducts();
+
+    expect(toSql(calls.where as SQL).sql).toContain('"products"."published" = $1');
   });
 
   it("ordena por los más recientes y desempata por título", async () => {
@@ -113,9 +125,18 @@ describe("getRelatedProducts (EH-52)", () => {
     await getRelatedProducts(current);
 
     const { sql, params } = toSql(calls.where as SQL);
-    expect(sql).toContain('"category" = $1');
-    expect(sql).toContain('"id" <> $2');
-    expect(params).toEqual(["lanas", "lana"]);
+    expect(sql).toContain('"category" = $2');
+    expect(sql).toContain('"id" <> $3');
+    expect(params).toEqual([true, "lanas", "lana"]);
+  });
+
+  it("excluye los productos ocultos (EH-70)", async () => {
+    const { chain, calls } = query([]);
+    select.mockReturnValueOnce(chain);
+
+    await getRelatedProducts(current);
+
+    expect(toSql(calls.where as SQL).sql).toContain('"products"."published" = $1');
   });
 
   it("ordena por los más recientes y desempata por título", async () => {
@@ -148,5 +169,52 @@ describe("getRelatedProducts (EH-52)", () => {
     select.mockReturnValueOnce(chain);
 
     expect(await getRelatedProducts(current)).toEqual([]);
+  });
+});
+
+describe("getProducts (EH-70)", () => {
+  beforeEach(() => select.mockReset());
+
+  it("devuelve lo que trae la base", async () => {
+    const { chain } = query([lana]);
+    select.mockReturnValueOnce(chain);
+
+    expect(await getProducts()).toEqual([lana]);
+  });
+
+  it("solo lista productos publicados, también al filtrar por categoría o por texto", async () => {
+    for (const options of [{}, { category: "lanas" as const }, { query: "lana" }]) {
+      const { chain, calls } = query([]);
+      select.mockReturnValueOnce(chain);
+
+      await getProducts(options);
+
+      const { sql, params } = toSql(calls.where as SQL);
+      expect(sql).toContain('"products"."published" = $1');
+      expect(params[0]).toBe(true);
+    }
+  });
+});
+
+describe("getProductById (EH-70)", () => {
+  beforeEach(() => select.mockReset());
+
+  it("devuelve el producto publicado", async () => {
+    const { chain } = query([lana]);
+    select.mockReturnValueOnce(chain);
+
+    expect(await getProductById("lana")).toEqual(lana);
+  });
+
+  it("busca solo entre los publicados: un producto oculto se comporta como inexistente", async () => {
+    const { chain, calls } = query([]);
+    select.mockReturnValueOnce(chain);
+
+    expect(await getProductById("lana")).toBeNull();
+
+    const { sql, params } = toSql(calls.where as SQL);
+    expect(sql).toContain('"products"."published" = $1');
+    expect(sql).toContain('"products"."id" = $2');
+    expect(params).toEqual([true, "lana"]);
   });
 });

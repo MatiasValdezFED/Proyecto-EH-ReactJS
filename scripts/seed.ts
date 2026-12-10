@@ -52,7 +52,8 @@ async function main() {
     .values(items)
     .onConflictDoUpdate({
       target: products.id,
-      // `excluded` = la fila que se intentó insertar. `createdAt` se conserva.
+      // `excluded` = la fila que se intentó insertar. `createdAt` se conserva, y `published` no se
+      // toca a propósito: si la dueña ocultó un producto, volver a correr el seed no lo republica.
       set: {
         title: sql`excluded.title`,
         description: sql`excluded.description`,

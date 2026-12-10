@@ -15,6 +15,13 @@
       "when": 1796068373694,
       "tag": "0001_add_lenceria_tinturas",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796908509981,
+      "tag": "0002_add_published_updated_at",
+      "breakpoints": true
     }
   ]
 }

@@ -37,6 +37,8 @@ export async function createOrder(input: unknown): Promise<CreateOrderResult> {
       const productIds = [...new Set(order.items.map((item) => item.productId))];
 
       // Se bloquean las filas en un orden fijo (por id) para evitar deadlocks entre pedidos.
+      // Un producto oculto no se devuelve: para `buildOrder` es como uno inexistente, y el cliente
+      // recibe el mismo aviso ("ya no está disponible").
       const rows = await tx
         .select({
           id: products.id,
@@ -45,7 +47,7 @@ export async function createOrder(input: unknown): Promise<CreateOrderResult> {
           stock: products.stock,
         })
         .from(products)
-        .where(inArray(products.id, productIds))
+        .where(and(inArray(products.id, productIds), eq(products.published, true)))
         .orderBy(asc(products.id))
         .for("update");
 
