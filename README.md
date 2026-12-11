@@ -163,13 +163,21 @@ La base es Postgres en Neon y el esquema está en [`src/db/schema.ts`](src/db/sc
 erDiagram
     products ||--o{ order_items : "se vende en"
     orders ||--|{ order_items : "contiene"
+    user ||--o{ session : "inicia"
+    user ||--o{ account : "ingresa con"
 ```
 
-| Tabla         | Campos principales                                                                                                                                                                                             |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `products`    | `id` (texto, PK), `title`, `description`, `price_cents`, `stock`, `image_url`, `category` (enum de las 7 categorías), `published` (`false` = oculto), `created_at`, `updated_at`. Checks: precio y stock ≥ 0.  |
-| `orders`      | `id` (UUID, PK), `first_name`, `last_name`, `phone`, `email`, `total_cents`, `status` (por defecto `pending`), `created_at`.                                                                                   |
-| `order_items` | `id` (serial, PK), `order_id` (→ `orders`, borrado en cascada), `product_id` (→ `products`), `title_snapshot`, `unit_price_cents`, `quantity` (> 0). El título y el precio quedan fijos al momento de comprar. |
+| Tabla                        | Campos principales                                                                                                                                                                                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `products`                   | `id` (texto, PK), `title`, `description`, `price_cents`, `stock`, `image_url`, `category` (enum de las 7 categorías), `published` (`false` = oculto), `created_at`, `updated_at`. Checks: precio y stock ≥ 0.                                                     |
+| `orders`                     | `id` (UUID, PK), `first_name`, `last_name`, `phone`, `email`, `total_cents`, `status` (por defecto `pending`), `created_at`.                                                                                                                                      |
+| `order_items`                | `id` (serial, PK), `order_id` (→ `orders`, borrado en cascada), `product_id` (→ `products`), `title_snapshot`, `unit_price_cents`, `quantity` (> 0). El título y el precio quedan fijos al momento de comprar.                                                    |
+| `user`                       | `id` (texto, PK), `name`, `email` (único **sin distinguir mayúsculas**: índice sobre `lower(email)`), `email_verified`, `image`, `role` (enum `user_role`: `customer` por defecto, o `admin`), `banned`, `ban_reason`, `ban_expires`, `created_at`, `updated_at`. |
+| `account`                    | Cómo ingresa cada usuario: `provider_id` (`credential` o `google`), `account_id`, `password` (hash, solo para contraseña), tokens de Google. Borrado en cascada con el usuario.                                                                                   |
+| `session`                    | Sesiones activas: `token` (único), `expires_at`, `ip_address`, `user_agent`. Borrado en cascada con el usuario.                                                                                                                                                   |
+| `verification`, `rate_limit` | Tokens de verificación y contadores del límite de intentos de login, que guarda la librería de autenticación.                                                                                                                                                     |
+
+Las tablas `user`, `account`, `session`, `verification` y `rate_limit` son las que usa [Better Auth](https://www.better-auth.com/) (ver "Panel de administración" más arriba) y se generaron con su CLI, adaptadas al estilo del esquema. Sus nombres no se cambian sin ajustar también la configuración de la librería. Los roles salen de [`src/lib/roles.ts`](src/lib/roles.ts) (`USER_ROLES`, `isAdminRole`), que también define el enum de la base, igual que las categorías. Todo usuario nuevo es `customer`: el rol `admin` solo se asigna creando a la administradora con un script (ticket EH-65), nunca por registro público ni con Google.
 
 Al enviar el checkout, la Server Action `createOrder` valida los datos con Zod y, en una transacción, guarda la orden y descuenta el stock. Un producto **oculto** (`published = false`) no aparece en la tienda ni en el sitemap, su detalle responde como inexistente y `createOrder` lo rechaza como si ya no existiera; se conserva en la base porque los pedidos lo referencian. El panel de administración lo lista con `getAdminProducts`.
 
