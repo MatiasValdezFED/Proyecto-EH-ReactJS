@@ -100,7 +100,7 @@ npm run dev
 
 Después abrí http://localhost:3000/ en el navegador.
 
-`DATABASE_URL` es la única variable obligatoria. `DATABASE_URL_UNPOOLED` (conexión directa, sin pooler) es opcional: si existe, `db:migrate` la usa y, si no, usa `DATABASE_URL`. `NEXT_PUBLIC_SITE_URL` (opcional) es la URL pública del sitio y arma los enlaces absolutos del sitemap, de robots y de la vista previa. Si falta, en Vercel se usa la URL de producción del proyecto y, en local, `http://localhost:3000`.
+`DATABASE_URL` es la única variable obligatoria para el catálogo y el checkout; la autenticación (ver más abajo) necesita además `BETTER_AUTH_SECRET` y `BETTER_AUTH_URL`. `DATABASE_URL_UNPOOLED` (conexión directa, sin pooler) es opcional: si existe, `db:migrate` la usa y, si no, usa `DATABASE_URL`. `NEXT_PUBLIC_SITE_URL` (opcional) es la URL pública del sitio y arma los enlaces absolutos del sitemap, de robots y de la vista previa. Si falta, en Vercel se usa la URL de producción del proyecto y, en local, `http://localhost:3000`.
 
 ### Scripts
 
@@ -129,7 +129,7 @@ src/
 ├── app/            # Rutas (App Router), layout raíz y estilos globales
 ├── components/     # Componentes por dominio (layout, home, productos, carrito, checkout), ui (base del sistema de diseño) y motion (Reveal, Stagger)
 ├── db/             # Esquema de Drizzle, conexión y seed de productos
-├── lib/            # Consultas, validación, formato y utilidades
+├── lib/            # Consultas, validación, formato, autenticación (auth.ts, session.ts) y utilidades
 ├── styles/         # tokens.css (colores, tipografía, espaciado, radios, sombras y movimiento) y reset.css (reseteo propio)
 └── proxy.ts        # 404 antes del render (categorías y órdenes inválidas)
 drizzle/            # Migraciones SQL
@@ -152,6 +152,7 @@ docs/               # Imágenes del README y documentos del rediseño (docs/redi
 | `/nosotros`            | Historia, dirección, horarios y mapa     |
 | `/sitemap.xml`         | Sitemap (home, categorías y productos)   |
 | `/robots.txt`          | Reglas para buscadores                   |
+| `/api/auth/*`          | Rutas de autenticación (Better Auth)     |
 
 **Estados HTTP.** Las páginas se transmiten con `loading.tsx`, así que una vez que empieza la respuesta el status ya no se puede cambiar a 404 (ver la sección "Status codes" de la doc de `loading` de Next). Por eso `src/proxy.ts` devuelve 404 antes del render (reescribe a una ruta que ninguna página sirve, y no a `/_not-found`, que en Vercel respondía 200), sin consultar la base, para una categoría que no existe y para un `/checkout/success?order=` que no es un UUID. Un producto o una orden con formato válido pero inexistente se resuelve con la base: la página muestra el "no encontrado" con `<meta name="robots" content="noindex">`, pero responde 200.
 
@@ -180,6 +181,24 @@ erDiagram
 Las tablas `user`, `account`, `session`, `verification` y `rate_limit` son las que usa [Better Auth](https://www.better-auth.com/) (ver "Panel de administración" más arriba) y se generaron con su CLI, adaptadas al estilo del esquema. Sus nombres no se cambian sin ajustar también la configuración de la librería. Los roles salen de [`src/lib/roles.ts`](src/lib/roles.ts) (`USER_ROLES`, `isAdminRole`), que también define el enum de la base, igual que las categorías. Todo usuario nuevo es `customer`: el rol `admin` solo se asigna creando a la administradora con un script (ticket EH-65), nunca por registro público ni con Google.
 
 Al enviar el checkout, la Server Action `createOrder` valida los datos con Zod y, en una transacción, guarda la orden y descuenta el stock. Un producto **oculto** (`published = false`) no aparece en la tienda ni en el sitemap, su detalle responde como inexistente y `createOrder` lo rechaza como si ya no existiera; se conserva en la base porque los pedidos lo referencian. El panel de administración lo lista con `getAdminProducts`.
+
+## Autenticación
+
+Configurada en EH-64 con [Better Auth](https://www.better-auth.com/) (decisión en EH-61). Todavía no hay pantallas de login: llegan con EH-65 (administradora) y EH-66 (clientes con Google).
+
+| Archivo                                                                        | Qué hace                                                                                                                                |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| [`src/lib/auth-options.ts`](src/lib/auth-options.ts)                           | Configuración (sesión, cookies, límite de intentos, plugin `admin`). No importa la base, así que se prueba con un adaptador en memoria. |
+| [`src/lib/auth.ts`](src/lib/auth.ts)                                           | Instancia de Better Auth con el adaptador de Drizzle sobre el cliente HTTP de Neon (solo servidor, `server-only`).                      |
+| [`src/app/api/auth/[...all]/route.ts`](src/app/api/auth/%5B...all%5D/route.ts) | Monta todas las rutas de autenticación en `/api/auth/*`.                                                                                |
+| [`src/lib/session.ts`](src/lib/session.ts)                                     | `getSession()` (memoizado por request), `requireUser()` y `requireAdmin()`.                                                             |
+
+- **Quién entra al panel.** `requireAdmin()` lee la sesión y el rol de la **base de datos** en el servidor (la configuración no usa caché de cookie, así que quitar el rol o banear a alguien rige al instante). Sin sesión redirige a `/login`; con sesión de un cliente responde 404 para no revelar que el panel existe. Úsese en cada página, layout y Server Action del panel: el proxy no alcanza.
+- **El proxy es solo una comprobación optimista.** Si se agrega protección de rutas en `src/proxy.ts`, solo debe verificar que exista la cookie de sesión (`getSessionCookie` de `better-auth/cookies`) y nunca consultar la base; la verificación real es la de `getSession()`/`requireAdmin()`.
+- **Sesión.** Dura 7 días y se renueva como máximo una vez por día mientras la persona usa el sitio (`SESSION_MAX_AGE_SECONDS` y `SESSION_UPDATE_AGE_SECONDS`). La cookie es `httpOnly`, `sameSite=lax` y `secure` en producción.
+- **Límite de intentos.** Los contadores se guardan en la tabla `rate_limit` (`storage: "database"`) y no en memoria, porque en serverless la memoria no se comparte entre instancias. Better Auth ya limita más fuerte el inicio de sesión (3 intentos cada 10 segundos por IP) y responde 429.
+- **Sin registro público.** El registro por email está desactivado: la administradora se crea con un script (EH-65) y los clientes entran con Google, siempre con rol `customer`.
+- **Variables** (ver `.env.example`): `BETTER_AUTH_SECRET` (distinto en local y en producción) y `BETTER_AUTH_URL` son obligatorias; `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` son opcionales y, si falta alguna, el login con Google queda desactivado (los Preview Deployments no las tienen). Ninguna lleva el prefijo `NEXT_PUBLIC_`, así que no llegan al navegador.
 
 ## Seed de productos (Neon)
 
