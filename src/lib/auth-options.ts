@@ -1,6 +1,15 @@
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { admin } from "better-auth/plugins/admin";
 import { nextCookies } from "better-auth/next-js";
 import type { BetterAuthOptions } from "better-auth";
+import {
+  clearLoginFailures,
+  getLoginLockSeconds,
+  LOGIN_LOCK_SECONDS,
+  recordLoginFailure,
+  type ThrottleAdapter,
+} from "@/lib/login-throttle";
+import { TOO_MANY_ATTEMPTS_MESSAGE } from "@/lib/login-messages";
 import { DEFAULT_USER_ROLE, USER_ROLES } from "@/lib/roles";
 
 /**
@@ -14,7 +23,20 @@ export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 /** Cada cuánto se renueva el vencimiento mientras la persona sigue usando el sitio: 1 vez por día. */
 export const SESSION_UPDATE_AGE_SECONDS = 60 * 60 * 24;
 
+/** Intentos de ingreso por IP en la ventana (cuentan todos, no solo los fallidos). */
+export const SIGN_IN_MAX_PER_IP = 10;
+
+/** Ventana del límite por IP: el mismo tiempo que dura el bloqueo por email. */
+export const SIGN_IN_WINDOW_SECONDS = LOGIN_LOCK_SECONDS;
+
+const SIGN_IN_PATH = "/sign-in/email";
+
 type Env = Record<string, string | undefined>;
+
+function emailFrom(body: unknown): string | null {
+  const email = (body as { email?: unknown } | null | undefined)?.email;
+  return typeof email === "string" && email.trim() !== "" ? email : null;
+}
 
 /** Google es opcional: los Preview Deployments no tienen sus variables y el sitio debe seguir andando. */
 export function getSocialProviders(env: Env): BetterAuthOptions["socialProviders"] {
@@ -50,7 +72,44 @@ export function buildAuthOptions(
     },
     // En serverless la memoria no se comparte entre instancias: los contadores van a la tabla
     // `rate_limit`. Se activa también fuera de producción para poder probarlo contra `dev`.
-    rateLimit: { enabled: true, storage: "database" },
+    rateLimit: {
+      enabled: true,
+      storage: "database",
+      // Por IP: reemplaza el tope por defecto del ingreso (3 cada 10 segundos) por uno que dura lo
+      // mismo que el bloqueo por email, para que cambiar de intervalo no sirva de atajo.
+      customRules: {
+        [SIGN_IN_PATH]: { window: SIGN_IN_WINDOW_SECONDS, max: SIGN_IN_MAX_PER_IP },
+      },
+    },
+    // Por email: bloqueo temporal tras varios fallos seguidos (ver `login-throttle.ts`).
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== SIGN_IN_PATH) return;
+        const email = emailFrom(ctx.body);
+        if (!email) return;
+        const adapter = ctx.context.adapter as unknown as ThrottleAdapter;
+        const lockSeconds = await getLoginLockSeconds(adapter, email);
+        if (lockSeconds !== null) {
+          throw new APIError("TOO_MANY_REQUESTS", {
+            message: TOO_MANY_ATTEMPTS_MESSAGE,
+            code: "TOO_MANY_ATTEMPTS",
+          });
+        }
+      }),
+      after: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== SIGN_IN_PATH) return;
+        const email = emailFrom(ctx.body);
+        if (!email) return;
+        const adapter = ctx.context.adapter as unknown as ThrottleAdapter;
+        const returned = ctx.context.returned;
+        if (returned instanceof APIError) {
+          // El bloqueo en sí (429) no suma: ya está bloqueado.
+          if (returned.statusCode !== 429) await recordLoginFailure(adapter, email);
+        } else {
+          await clearLoginFailures(adapter, email);
+        }
+      }),
+    },
     plugins: [
       admin({
         defaultRole: DEFAULT_USER_ROLE,

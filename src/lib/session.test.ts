@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getSession, LOGIN_PATH, requireAdmin, requireUser } from "./session";
+import { ADMIN_LOGIN_PATH, getSession, LOGIN_PATH, requireAdmin, requireUser } from "./session";
 
 const getSessionApi = vi.fn();
 vi.mock("server-only", () => ({}));
@@ -50,9 +50,9 @@ describe("requireUser", () => {
 });
 
 describe("requireAdmin", () => {
-  it("redirige al login sin sesión", async () => {
+  it("redirige al login de la administradora sin sesión", async () => {
     getSessionApi.mockResolvedValue(null);
-    await expect(requireAdmin()).rejects.toThrow(`NEXT_REDIRECT:${LOGIN_PATH}`);
+    await expect(requireAdmin()).rejects.toThrow(`NEXT_REDIRECT:${ADMIN_LOGIN_PATH}`);
   });
 
   it("un cliente no pasa: responde 404", async () => {

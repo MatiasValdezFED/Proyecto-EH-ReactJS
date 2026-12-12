@@ -1,17 +1,39 @@
 import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { describe, expect, it } from "vitest";
+import { upsertAdminAccount } from "./admin-account";
 import {
   buildAuthOptions,
   getSocialProviders,
   SESSION_MAX_AGE_SECONDS,
   SESSION_UPDATE_AGE_SECONDS,
+  SIGN_IN_MAX_PER_IP,
 } from "./auth-options";
+import { TOO_MANY_ATTEMPTS_MESSAGE } from "./login-messages";
+import { LOGIN_MAX_FAILURES } from "./login-throttle";
 
 const env = {
   BETTER_AUTH_SECRET: "secreto-de-prueba-con-mas-de-32-caracteres-xx",
   BETTER_AUTH_URL: "http://localhost:3000",
 };
+
+const PASSWORD = "una-clave-larga-123";
+
+type TestAuth = ReturnType<typeof createTestAuth>["auth"];
+
+function signIn(auth: TestAuth, email: string, password: string, ip = "203.0.113.7") {
+  return auth.handler(
+    new Request("http://localhost:3000/api/auth/sign-in/email", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: "http://localhost:3000",
+        "x-forwarded-for": ip,
+      },
+      body: JSON.stringify({ email, password }),
+    }),
+  );
+}
 
 function createTestAuth(overrides: Record<string, string> = {}) {
   const store: Record<string, Record<string, unknown>[]> = {
@@ -88,28 +110,102 @@ describe("buildAuthOptions", () => {
     expect(created.role).toBe("customer");
   });
 
-  it("cuenta los intentos en la tabla rate_limit y bloquea al pasar el máximo (429)", async () => {
+  it("limita por IP los ingresos y guarda los contadores en rate_limit (429)", async () => {
     const { auth, store } = createTestAuth();
-    const signIn = () =>
-      auth.handler(
-        new Request("http://localhost:3000/api/auth/sign-in/email", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            origin: "http://localhost:3000",
-            "x-forwarded-for": "203.0.113.7",
-          },
-          body: JSON.stringify({ email: "nadie@example.com", password: "clave-incorrecta-1" }),
-        }),
-      );
-
     const statuses: number[] = [];
-    for (let i = 0; i < 6; i++) statuses.push((await signIn()).status);
+    for (let i = 0; i < SIGN_IN_MAX_PER_IP + 2; i++) {
+      // El email cambia en cada intento: el bloqueo es el de la IP, no el del email.
+      statuses.push((await signIn(auth, `persona${i}@example.com`, "clave-incorrecta-1")).status);
+    }
 
-    expect(statuses.slice(0, 3)).not.toContain(429);
-    expect(statuses.at(-1)).toBe(429);
+    expect(statuses.slice(0, SIGN_IN_MAX_PER_IP)).not.toContain(429);
+    expect(statuses.slice(SIGN_IN_MAX_PER_IP)).toEqual([429, 429]);
     // Los contadores están en la "base", así que valen para todas las instancias serverless.
     expect(store.rateLimit.length).toBeGreaterThan(0);
+  });
+});
+
+describe("ingreso de la administradora", () => {
+  async function authWithAdmin() {
+    const test = createTestAuth();
+    await upsertAdminAccount(await test.auth.$context, {
+      email: "duena@example.com",
+      password: PASSWORD,
+      name: "Dueña",
+    });
+    return test;
+  }
+
+  it("ingresa con email y contraseña correctos y recibe la cookie de sesión", async () => {
+    const { auth } = await authWithAdmin();
+
+    const response = await signIn(auth, "duena@example.com", PASSWORD);
+
+    expect(response.status).toBe(200);
+    const cookie = response.headers.get("set-cookie") ?? "";
+    expect(cookie).toContain("better-auth.session_token");
+    expect(cookie).toMatch(/HttpOnly/i);
+    expect(cookie).toMatch(/SameSite=Lax/i);
+  });
+
+  it("responde igual para un email inexistente y para una contraseña errónea", async () => {
+    const { auth } = await authWithAdmin();
+
+    const unknownEmail = await signIn(auth, "nadie@example.com", PASSWORD, "203.0.113.1");
+    const wrongPassword = await signIn(
+      auth,
+      "duena@example.com",
+      "otra-clave-incorrecta",
+      "203.0.113.2",
+    );
+
+    expect(unknownEmail.status).toBe(401);
+    expect(wrongPassword.status).toBe(401);
+    expect(await unknownEmail.json()).toEqual(await wrongPassword.json());
+  });
+
+  it("bloquea el email tras varios fallos aunque cambie la IP, y también al acertar", async () => {
+    const { auth, store } = await authWithAdmin();
+
+    for (let i = 0; i < LOGIN_MAX_FAILURES; i++) {
+      const response = await signIn(
+        auth,
+        "duena@example.com",
+        "clave-incorrecta-1",
+        `198.51.100.${i}`,
+      );
+      expect(response.status).toBe(401);
+    }
+
+    // IP nueva y contraseña correcta: sigue bloqueado durante la ventana.
+    const blocked = await signIn(auth, "duena@example.com", PASSWORD, "192.0.2.50");
+    expect(blocked.status).toBe(429);
+    expect((await blocked.json()).message).toBe(TOO_MANY_ATTEMPTS_MESSAGE);
+    expect(store.rateLimit.some((row) => String(row.key).startsWith("login-fail:"))).toBe(true);
+  });
+
+  it("el bloqueo cuenta igual para un email que no existe (no revela cuentas)", async () => {
+    const { auth } = await authWithAdmin();
+
+    for (let i = 0; i < LOGIN_MAX_FAILURES; i++) {
+      await signIn(auth, "nadie@example.com", "clave-incorrecta-1", `198.51.100.${i}`);
+    }
+    const blocked = await signIn(auth, "nadie@example.com", "clave-incorrecta-1", "192.0.2.50");
+
+    expect(blocked.status).toBe(429);
+  });
+
+  it("un ingreso correcto borra los fallos acumulados", async () => {
+    const { auth, store } = await authWithAdmin();
+
+    for (let i = 0; i < LOGIN_MAX_FAILURES - 1; i++) {
+      await signIn(auth, "duena@example.com", "clave-incorrecta-1", `198.51.100.${i}`);
+    }
+    expect((await signIn(auth, "duena@example.com", PASSWORD, "192.0.2.60")).status).toBe(200);
+
+    expect(store.rateLimit.some((row) => String(row.key).startsWith("login-fail:"))).toBe(false);
+    // Y vuelve a tener todos los intentos.
+    expect((await signIn(auth, "duena@example.com", "mal", "192.0.2.61")).status).toBe(401);
   });
 });
 
