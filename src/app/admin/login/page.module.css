@@ -1,0 +1,24 @@
+/* Página de ingreso de la administradora (EH-65). Solo tokens. */
+
+.page {
+  flex: 1;
+  /* Una pantalla menos el header: el footer queda fuera de la vista y no salta al cargar. */
+  min-height: calc(100svh - var(--header-height));
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  padding-block: var(--space-8) var(--space-12);
+}
+
+.header {
+  margin-bottom: var(--space-6);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-3xl);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+}

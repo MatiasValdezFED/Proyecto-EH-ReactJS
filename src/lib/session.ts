@@ -2,11 +2,14 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { ADMIN_LOGIN_PATH } from "@/lib/admin-paths";
 import { auth } from "@/lib/auth";
 import { isAdminRole } from "@/lib/roles";
 
-/** Adónde se manda a quien no inició sesión. La página la crean EH-65 (admin) y EH-66 (clientes). */
+/** Adónde se manda a un cliente sin sesión. La página la crea EH-66 (login con Google). */
 export const LOGIN_PATH = "/login";
+
+export { ADMIN_LOGIN_PATH };
 
 /**
  * Sesión de quien hace el pedido, o `null`. Se memoiza por request: varias llamadas en el mismo
@@ -24,11 +27,13 @@ export async function requireUser() {
 }
 
 /**
- * Exige sesión de administradora. Sin sesión redirige al login; con sesión de otro rol responde 404
- * para no revelar que el panel existe. El rol sale de la base, nunca de algo que mande el cliente.
+ * Exige sesión de administradora. Sin sesión redirige a `/admin/login`; con sesión de otro rol
+ * responde 404 para no revelar que el panel existe. El rol sale de la base, nunca de algo que mande
+ * el cliente.
  */
 export async function requireAdmin() {
-  const session = await requireUser();
+  const session = await getSession();
+  if (!session) redirect(ADMIN_LOGIN_PATH);
   if (!isAdminRole(session.user.role)) notFound();
   return session;
 }

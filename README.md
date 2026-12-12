@@ -104,19 +104,20 @@ Después abrí http://localhost:3000/ en el navegador.
 
 ### Scripts
 
-| Comando               | Qué hace                                                        |
-| --------------------- | --------------------------------------------------------------- |
-| `npm run dev`         | Levanta el servidor de desarrollo con recarga automática.       |
-| `npm run build`       | Genera la versión de producción.                                |
-| `npm run start`       | Sirve la versión generada por `build`.                          |
-| `npm run lint`        | Revisa el código con ESLint.                                    |
-| `npm run typecheck`   | Revisa los tipos con TypeScript.                                |
-| `npm run format`      | Da formato al código con Prettier (`format:check` solo revisa). |
-| `npm test`            | Corre los tests con Vitest (`test:watch` queda escuchando).     |
-| `npm run db:generate` | Genera una migración de Drizzle a partir de `src/db/schema.ts`. |
-| `npm run db:migrate`  | Aplica las migraciones de `drizzle/` a la base.                 |
-| `npm run db:studio`   | Abre Drizzle Studio para mirar la base.                         |
-| `npm run db:seed`     | Carga los productos de `src/db/seed/products.json`.             |
+| Comando                   | Qué hace                                                                                              |
+| ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `npm run dev`             | Levanta el servidor de desarrollo con recarga automática.                                             |
+| `npm run build`           | Genera la versión de producción.                                                                      |
+| `npm run start`           | Sirve la versión generada por `build`.                                                                |
+| `npm run lint`            | Revisa el código con ESLint.                                                                          |
+| `npm run typecheck`       | Revisa los tipos con TypeScript.                                                                      |
+| `npm run format`          | Da formato al código con Prettier (`format:check` solo revisa).                                       |
+| `npm test`                | Corre los tests con Vitest (`test:watch` queda escuchando).                                           |
+| `npm run db:generate`     | Genera una migración de Drizzle a partir de `src/db/schema.ts`.                                       |
+| `npm run db:migrate`      | Aplica las migraciones de `drizzle/` a la base.                                                       |
+| `npm run db:studio`       | Abre Drizzle Studio para mirar la base.                                                               |
+| `npm run db:seed`         | Carga los productos de `src/db/seed/products.json`.                                                   |
+| `npm run db:create-admin` | Crea la cuenta de la administradora o le resetea la contraseña (ver [Autenticación](#autenticación)). |
 
 ### Integración continua
 
@@ -133,7 +134,7 @@ src/
 ├── styles/         # tokens.css (colores, tipografía, espaciado, radios, sombras y movimiento) y reset.css (reseteo propio)
 └── proxy.ts        # 404 antes del render (categorías y órdenes inválidas)
 drizzle/            # Migraciones SQL
-scripts/            # Seed de la base (db:seed)
+scripts/            # Seed de la base (db:seed) y alta de la administradora (db:create-admin)
 public/             # Logo, video (1 MB, 720p) y portada del héroe e imágenes de productos
 docs/               # Imágenes del README y documentos del rediseño (docs/rediseno: referencias, sistema de diseño, auditoría y capturas antes/después)
 .github/workflows/  # Integración continua
@@ -152,6 +153,7 @@ docs/               # Imágenes del README y documentos del rediseño (docs/redi
 | `/nosotros`            | Historia, dirección, horarios y mapa     |
 | `/sitemap.xml`         | Sitemap (home, categorías y productos)   |
 | `/robots.txt`          | Reglas para buscadores                   |
+| `/admin/login`         | Ingreso de la administradora             |
 | `/api/auth/*`          | Rutas de autenticación (Better Auth)     |
 
 **Estados HTTP.** Las páginas se transmiten con `loading.tsx`, así que una vez que empieza la respuesta el status ya no se puede cambiar a 404 (ver la sección "Status codes" de la doc de `loading` de Next). Por eso `src/proxy.ts` devuelve 404 antes del render (reescribe a una ruta que ninguna página sirve, y no a `/_not-found`, que en Vercel respondía 200), sin consultar la base, para una categoría que no existe y para un `/checkout/success?order=` que no es un UUID. Un producto o una orden con formato válido pero inexistente se resuelve con la base: la página muestra el "no encontrado" con `<meta name="robots" content="noindex">`, pero responde 200.
@@ -184,7 +186,7 @@ Al enviar el checkout, la Server Action `createOrder` valida los datos con Zod y
 
 ## Autenticación
 
-Configurada en EH-64 con [Better Auth](https://www.better-auth.com/) (decisión en EH-61). Todavía no hay pantallas de login: llegan con EH-65 (administradora) y EH-66 (clientes con Google).
+Configurada en EH-64 con [Better Auth](https://www.better-auth.com/) (decisión en EH-61). El ingreso de la administradora (EH-65) está en `/admin/login`; el de los clientes con Google llega con EH-66 y el panel mismo, con la épica EH-60 (hoy `/admin` responde 404).
 
 | Archivo                                                                        | Qué hace                                                                                                                                |
 | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -196,8 +198,20 @@ Configurada en EH-64 con [Better Auth](https://www.better-auth.com/) (decisión 
 - **Quién entra al panel.** `requireAdmin()` lee la sesión y el rol de la **base de datos** en el servidor (la configuración no usa caché de cookie, así que quitar el rol o banear a alguien rige al instante). Sin sesión redirige a `/login`; con sesión de un cliente responde 404 para no revelar que el panel existe. Úsese en cada página, layout y Server Action del panel: el proxy no alcanza.
 - **El proxy es solo una comprobación optimista.** Si se agrega protección de rutas en `src/proxy.ts`, solo debe verificar que exista la cookie de sesión (`getSessionCookie` de `better-auth/cookies`) y nunca consultar la base; la verificación real es la de `getSession()`/`requireAdmin()`.
 - **Sesión.** Dura 7 días y se renueva como máximo una vez por día mientras la persona usa el sitio (`SESSION_MAX_AGE_SECONDS` y `SESSION_UPDATE_AGE_SECONDS`). La cookie es `httpOnly`, `sameSite=lax` y `secure` en producción.
-- **Límite de intentos.** Los contadores se guardan en la tabla `rate_limit` (`storage: "database"`) y no en memoria, porque en serverless la memoria no se comparte entre instancias. Better Auth ya limita más fuerte el inicio de sesión (3 intentos cada 10 segundos por IP) y responde 429.
-- **Sin registro público.** El registro por email está desactivado: la administradora se crea con un script (EH-65) y los clientes entran con Google, siempre con rol `customer`.
+- **Límite de intentos.** Todo se guarda en la tabla `rate_limit` (`storage: "database"`) y no en memoria, porque en serverless la memoria no se comparte entre instancias. El ingreso (`/api/auth/sign-in/email`) tiene dos topes: **por IP**, 10 intentos cada 15 minutos (`SIGN_IN_MAX_PER_IP`), y **por email**, bloqueo de 15 minutos tras 5 fallos seguidos (`LOGIN_MAX_FAILURES`, [`login-throttle.ts`](src/lib/login-throttle.ts)); ambos responden 429. El bloqueo por email cuenta igual para un email que no existe, así que no revela qué cuentas hay; a cambio, alguien podría bloquear a la dueña 15 minutos escribiendo su email mal a propósito. Un ingreso correcto borra los fallos.
+- **Sin registro público.** El registro por email está desactivado: la administradora se crea con un script y los clientes entran con Google, siempre con rol `customer`. No existe ninguna forma pública de crear una cuenta `admin`.
+- **Ingreso de la administradora (`/admin/login`).** Email y contraseña, con botón para mostrarla u ocultarla y `autocomplete` para gestores de contraseñas. Ante cualquier rechazo muestra el mismo mensaje ("Email o contraseña incorrectos"), exista o no la cuenta. El formulario ingresa por `/api/auth` (no por una Server Action) para que valgan los límites de arriba. Una cuenta `customer` no entra al panel: `requireAdmin()` le responde 404 aunque conozca la URL.
+- **Crear la cuenta o recuperar la contraseña.** No hay "olvidé mi contraseña" por email (no hay proveedor de emails): la recuperación es volver a correr el script, que es idempotente. Si el email ya existe le **resetea la contraseña**, lo deja con rol `admin` y cierra sus sesiones abiertas. Valida con Zod (email válido y al menos 12 caracteres) y **no imprime la contraseña**. El hash es el de la librería (`context.password.hash`), no uno propio.
+
+  ```powershell
+  $env:ADMIN_EMAIL = "<email de la dueña>"
+  $env:ADMIN_PASSWORD = "<contraseña>"
+  npm.cmd run db:create-admin
+  Remove-Item Env:ADMIN_EMAIL, Env:ADMIN_PASSWORD   # limpiar siempre al terminar
+  ```
+
+  Usa `DATABASE_URL` de `.env.local` (la rama `dev` de Neon). Para producción hay que definir también `$env:DATABASE_URL = "<connection string de producción>"` (y limpiarla después). `ADMIN_NAME` es opcional (por defecto "Administradora"). No guardar `ADMIN_PASSWORD` en `.env.local` ni en ningún archivo, y entregarle la contraseña inicial a la dueña por un canal privado.
+
 - **Variables** (ver `.env.example`): `BETTER_AUTH_SECRET` (distinto en local y en producción) y `BETTER_AUTH_URL` son obligatorias; `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` son opcionales y, si falta alguna, el login con Google queda desactivado (los Preview Deployments no las tienen). Ninguna lleva el prefijo `NEXT_PUBLIC_`, así que no llegan al navegador.
 
 ## Seed de productos (Neon)
