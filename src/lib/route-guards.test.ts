@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORY_SLUGS } from "./categories";
-import { shouldReturnNotFound } from "./route-guards";
+import { isAdminPath, isProtectedAdminPath, shouldReturnNotFound } from "./route-guards";
 
 const params = (query = "") => new URLSearchParams(query);
 const ORDER = "3f2504e0-4f89-41d3-9a0c-0305e82c3301";
@@ -50,5 +50,37 @@ describe("shouldReturnNotFound (EH-23)", () => {
     expect(shouldReturnNotFound("/item/no-existe", params())).toBe(false);
     expect(shouldReturnNotFound("/cart", params())).toBe(false);
     expect(shouldReturnNotFound("/checkout", params("order=no-es-uuid"))).toBe(false);
+  });
+});
+
+describe("rutas del panel (EH-67)", () => {
+  it.each(["/admin", "/admin/", "/admin/login", "/admin/productos", "/admin/a/b/c"])(
+    "%s es del panel",
+    (path) => {
+      expect(isAdminPath(path)).toBe(true);
+    },
+  );
+
+  it.each(["/", "/administracion", "/adminx", "/api/admin", "/category/admin", "/Admin"])(
+    "%s no es del panel",
+    (path) => {
+      expect(isAdminPath(path)).toBe(false);
+    },
+  );
+
+  it.each(["/admin", "/admin/", "/admin/productos", "/admin/login-falso", "/admin/login/otra"])(
+    "%s exige sesión",
+    (path) => {
+      expect(isProtectedAdminPath(path)).toBe(true);
+    },
+  );
+
+  it.each(["/admin/login", "/admin/login/"])("%s es el login y no exige sesión", (path) => {
+    expect(isProtectedAdminPath(path)).toBe(false);
+  });
+
+  it("lo que no es del panel nunca exige sesión", () => {
+    expect(isProtectedAdminPath("/cart")).toBe(false);
+    expect(isProtectedAdminPath("/administracion")).toBe(false);
   });
 });

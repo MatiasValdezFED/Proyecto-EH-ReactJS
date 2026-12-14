@@ -14,7 +14,9 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-beforeEach(() => getSession.mockReset());
+beforeEach(() => {
+  getSession.mockReset();
+});
 
 describe("/admin/login", () => {
   it("muestra el formulario sin sesión", async () => {

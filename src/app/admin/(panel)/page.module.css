@@ -1,0 +1,19 @@
+/* Inicio provisorio del panel (EH-67). Solo tokens. */
+
+.page {
+  flex: 1;
+  min-height: calc(100svh - var(--header-height));
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  padding-block: var(--space-8) var(--space-12);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-3xl);
+}
+
+.text {
+  margin: 0;
+  color: var(--color-text-muted);
+}

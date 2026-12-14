@@ -6,6 +6,19 @@ import type { NextConfig } from "next";
 // bajo un velo oscuro en la que la compresión no se nota.
 const nextConfig: NextConfig = {
   images: { qualities: [50, 75] },
+  // El panel (EH-67) no se indexa ni se guarda en cachés. Además del `<meta robots>` y de robots.txt,
+  // el encabezado cubre cualquier respuesta (también redirecciones y errores).
+  async headers() {
+    return [
+      {
+        source: "/admin/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "no-store" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
