@@ -1,0 +1,14 @@
+/* Esqueleto del panel (EH-68): misma grilla que los contadores del inicio. Solo tokens. */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--space-4);
+}

@@ -1,19 +1,34 @@
-/* Inicio provisorio del panel (EH-67). Solo tokens. */
+/* Inicio del panel (EH-68). Solo tokens. */
 
-.page {
-  flex: 1;
-  min-height: calc(100svh - var(--header-height));
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  padding-block: var(--space-8) var(--space-12);
+.section {
+  margin-bottom: var(--space-10);
 }
 
-.title {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-3xl);
+.sectionTitle {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-xl);
 }
 
-.text {
+/* Listas: sin viñetas ni margen propio. */
+.stats,
+.actions {
+  display: grid;
   margin: 0;
-  color: var(--color-text-muted);
+  padding: 0;
+  list-style: none;
+  gap: var(--space-4);
+}
+
+.stats {
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+}
+
+.actions {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 48rem) {
+  .actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

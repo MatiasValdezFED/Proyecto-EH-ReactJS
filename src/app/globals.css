@@ -119,6 +119,18 @@ h1 {
   color: var(--color-on-brand);
 }
 
+/* Panel de administración (EH-68): trae su propia navegación, así que la pantalla que lleva
+   `data-admin-screen` (el login y el panel) oculta el encabezado, el carrito, el footer y el botón de
+   WhatsApp de la tienda. Se decide por la pantalla y no por la ruta: la 404 que ve un cliente en
+   `/admin` no lleva el marcador y se ve igual que cualquier otra 404 del sitio. */
+[data-store-chrome] {
+  display: contents;
+}
+
+body:has([data-admin-screen]) [data-store-chrome] {
+  display: none;
+}
+
 /* Catálogo */
 
 .categoryTitle {

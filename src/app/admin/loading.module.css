@@ -1,0 +1,8 @@
+/* Carga del panel antes de que haya estructura (EH-68). Solo tokens. */
+
+.page {
+  flex: 1;
+  min-height: 100svh;
+  padding: var(--space-6) var(--page-gutter);
+  background-color: var(--color-bg);
+}

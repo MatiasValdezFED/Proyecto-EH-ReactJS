@@ -32,3 +32,32 @@ export const adminLoginSchema = z.object({
   email: z.string().trim().min(1).max(254),
   password: z.string().min(1).max(ADMIN_PASSWORD_MAX_LENGTH),
 });
+
+/**
+ * Cambio de contraseña desde `/admin/cuenta` (EH-68). El servidor (Better Auth) vuelve a exigir el
+ * largo y comprueba la contraseña actual; esto es la validación del formulario, con textos para la
+ * dueña.
+ */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Escribí tu contraseña actual."),
+    newPassword: z
+      .string()
+      .min(
+        ADMIN_PASSWORD_MIN_LENGTH,
+        `La contraseña nueva debe tener al menos ${ADMIN_PASSWORD_MIN_LENGTH} caracteres.`,
+      )
+      .max(
+        ADMIN_PASSWORD_MAX_LENGTH,
+        `La contraseña nueva no puede superar los ${ADMIN_PASSWORD_MAX_LENGTH} caracteres.`,
+      ),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    path: ["newPassword"],
+    message: "La contraseña nueva tiene que ser distinta de la actual.",
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Las contraseñas no coinciden.",
+  });

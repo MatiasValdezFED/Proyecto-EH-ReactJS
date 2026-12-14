@@ -8,7 +8,10 @@ vi.mock("@/lib/auth", () => ({
   auth: { api: { getSession: (...args: unknown[]) => getSessionApi(...args) } },
 }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("@/lib/auth-client", () => ({ authClient: { signOut: vi.fn() } }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/admin",
+  useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }),
   redirect: (path: string) => {
     throw new Error(`NEXT_REDIRECT:${path}`);
   },
@@ -17,7 +20,10 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const sessionOf = (role: string) => ({ session: { id: "s1" }, user: { id: "u1", role } });
+const sessionOf = (role: string) => ({
+  session: { id: "s1" },
+  user: { id: "u1", role, name: "Marta" },
+});
 const page = <p>contenido del panel</p>;
 
 beforeEach(() => {
@@ -39,5 +45,20 @@ describe("layout del panel (EH-67)", () => {
     getSessionApi.mockResolvedValue(sessionOf("admin"));
     render(await PanelLayout({ children: page }));
     expect(screen.getByText("contenido del panel")).toBeInTheDocument();
+  });
+
+  it("rodea la pantalla con la estructura del panel: encabezado con el nombre, navegación y 'Salir' (EH-68)", async () => {
+    getSessionApi.mockResolvedValue(sessionOf("admin"));
+    render(await PanelLayout({ children: page }));
+
+    expect(screen.getByRole("banner")).toHaveTextContent("Marta");
+    expect(screen.getByRole("navigation", { name: "Secciones del panel" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Salir" })).toBeVisible();
+    expect(screen.getByRole("main")).toHaveTextContent("contenido del panel");
+  });
+
+  it("a un cliente no le arma la estructura del panel: responde 404 sin renderizarla (EH-68)", async () => {
+    getSessionApi.mockResolvedValue(sessionOf("customer"));
+    await expect(PanelLayout({ children: page })).rejects.toThrow("NEXT_NOT_FOUND");
   });
 });

@@ -2,6 +2,7 @@ import "server-only";
 import { asc, desc } from "drizzle-orm";
 import { db } from "@/db";
 import { products } from "@/db/schema";
+import { summarizeProducts, type AdminSummary } from "@/lib/admin-summary";
 import type { CategorySlug } from "@/lib/categories";
 import { requireAdmin } from "@/lib/session";
 
@@ -45,4 +46,17 @@ export async function getAdminProducts(): Promise<AdminProductView[]> {
     })
     .from(products)
     .orderBy(desc(products.createdAt), asc(products.title));
+}
+
+/**
+ * Contadores del inicio del panel (total, publicados, ocultos, agotados y con stock bajo). Trae solo
+ * `published` y `stock` de cada producto. Como `getAdminProducts`, **verifica ella misma la sesión**
+ * de administradora antes de consultar la base.
+ */
+export async function getAdminSummary(): Promise<AdminSummary> {
+  await requireAdmin();
+  const rows = await db
+    .select({ published: products.published, stock: products.stock })
+    .from(products);
+  return summarizeProducts(rows);
 }
