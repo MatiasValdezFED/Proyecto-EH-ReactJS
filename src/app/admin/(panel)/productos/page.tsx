@@ -1,0 +1,88 @@
+import type { Metadata } from "next";
+import AdminProductFilters from "@/components/admin/products/AdminProductFilters";
+import AdminPagination from "@/components/admin/products/AdminPagination";
+import AdminProductList from "@/components/admin/products/AdminProductList";
+import EmptyState from "@/components/admin/EmptyState";
+import PageHeader from "@/components/admin/PageHeader";
+import { Button } from "@/components/ui";
+import {
+  buildAdminProductsHref,
+  hasActiveFilters,
+  parseAdminProductFilters,
+} from "@/lib/admin-product-filters";
+import { getAdminProductsPage } from "@/lib/admin-products";
+import { requireAdmin } from "@/lib/session";
+import styles from "./page.module.css";
+
+// Sin `metadata` estática: Next la resuelve aunque el layout responda 404 y el título delataría el
+// panel a un cliente logueado (ver "Panel de administración" en CLAUDE.md).
+export async function generateMetadata(): Promise<Metadata> {
+  await requireAdmin();
+  return { title: "Mis productos" };
+}
+
+export default async function AdminProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // Cada página del panel verifica la sesión por su cuenta: el layout no alcanza.
+  await requireAdmin();
+  const filters = parseAdminProductFilters(await searchParams);
+  const { items, total, page, pageCount } = await getAdminProductsPage(filters);
+  const filtered = hasActiveFilters(filters);
+
+  // Sin ningún producto cargado no hay nada que buscar: se explica y se invita a cargar el primero.
+  if (total === 0 && !filtered) {
+    return (
+      <>
+        <PageHeader title="Mis productos" text="Todo lo que cargaste, publicado u oculto." />
+        <EmptyState
+          title="Todavía no cargaste productos"
+          text="Cuando cargues el primero, lo vas a ver acá con su stock y su estado."
+        >
+          {/* Sin enlace: la pantalla de alta llega con EH-72. */}
+          <Button disabled aria-describedby="alta-pronto">
+            Cargar el primer producto
+          </Button>
+          <p id="alta-pronto" className={styles.soon}>
+            Esta opción llega pronto.
+          </p>
+        </EmptyState>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <PageHeader title="Mis productos" text="Todo lo que cargaste, publicado u oculto." />
+      <AdminProductFilters
+        query={filters.query}
+        category={filters.category}
+        status={filters.status}
+        sort={filters.sort}
+      />
+
+      {total === 0 ? (
+        <EmptyState
+          title="No encontramos productos con esos filtros"
+          text="Probá con otra palabra o sacá algún filtro."
+        >
+          <Button href={buildAdminProductsHref({ sort: filters.sort })}>
+            Ver todos los productos
+          </Button>
+        </EmptyState>
+      ) : (
+        <>
+          {/* Región en vivo: al buscar o filtrar, los lectores de pantalla oyen cuántos quedaron. */}
+          <p className={styles.summary} aria-live="polite">
+            {total} {total === 1 ? "producto" : "productos"}
+            {pageCount > 1 && ` · Página ${page} de ${pageCount}`}
+          </p>
+          <AdminProductList products={items} />
+          <AdminPagination filters={filters} page={page} pageCount={pageCount} />
+        </>
+      )}
+    </>
+  );
+}

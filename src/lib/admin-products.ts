@@ -1,8 +1,14 @@
 import "server-only";
-import { asc, desc } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { products } from "@/db/schema";
+import {
+  ADMIN_PRODUCTS_PAGE_SIZE,
+  type AdminProductFilters,
+  type AdminProductSort,
+} from "@/lib/admin-product-filters";
 import { summarizeProducts, type AdminSummary } from "@/lib/admin-summary";
+import { toContainsPattern } from "@/lib/catalog-search";
 import type { CategorySlug } from "@/lib/categories";
 import { requireAdmin } from "@/lib/session";
 
@@ -59,4 +65,68 @@ export async function getAdminSummary(): Promise<AdminSummary> {
     .select({ published: products.published, stock: products.stock })
     .from(products);
   return summarizeProducts(rows);
+}
+
+/** Fila de la lista del panel: el producto sin la descripción (que puede ser larga y no se muestra). */
+export type AdminProductRow = Omit<AdminProductView, "description">;
+
+export type AdminProductsPage = {
+  items: AdminProductRow[];
+  /** Cuántos productos cumplen los filtros, en todas las páginas. */
+  total: number;
+  /** Página devuelta: la pedida, recortada al rango válido. */
+  page: number;
+  pageCount: number;
+};
+
+/** Orden de cada opción; el `id` al final desempata y hace estable la paginación. */
+const ORDER_BY = {
+  recent: [desc(products.createdAt), asc(products.title), asc(products.id)],
+  name: [asc(products.title), asc(products.id)],
+  "stock-asc": [asc(products.stock), asc(products.title), asc(products.id)],
+} satisfies Record<AdminProductSort, SQL[]>;
+
+/**
+ * Una página de la lista de productos del panel, con búsqueda por nombre, filtro por categoría y por
+ * estado, y orden. Devuelve también el total para la paginación. Si la página pedida se pasa del
+ * final devuelve la última (una URL vieja no muestra una lista vacía).
+ *
+ * Como `getAdminProducts`, **verifica ella misma la sesión** de administradora antes de consultar la
+ * base. Los filtros llegan ya validados con Zod (`parseAdminProductFilters`).
+ */
+export async function getAdminProductsPage(
+  filters: AdminProductFilters,
+): Promise<AdminProductsPage> {
+  await requireAdmin();
+
+  const conditions: SQL[] = [];
+  const pattern = filters.query === undefined ? undefined : toContainsPattern(filters.query);
+  if (pattern) conditions.push(ilike(products.title, pattern));
+  if (filters.category) conditions.push(eq(products.category, filters.category));
+  if (filters.status) conditions.push(eq(products.published, filters.status === "published"));
+  const where = conditions.length > 0 ? and(...conditions) : undefined;
+
+  const [{ total }] = await db.select({ total: count() }).from(products).where(where);
+  const pageCount = Math.max(1, Math.ceil(total / ADMIN_PRODUCTS_PAGE_SIZE));
+  const page = Math.min(Math.max(1, filters.page), pageCount);
+  if (total === 0) return { items: [], total, page, pageCount };
+
+  const items = await db
+    .select({
+      id: products.id,
+      title: products.title,
+      priceCents: products.priceCents,
+      stock: products.stock,
+      imageUrl: products.imageUrl,
+      category: products.category,
+      published: products.published,
+      createdAt: products.createdAt,
+      updatedAt: products.updatedAt,
+    })
+    .from(products)
+    .where(where)
+    .orderBy(...ORDER_BY[filters.sort])
+    .limit(ADMIN_PRODUCTS_PAGE_SIZE)
+    .offset((page - 1) * ADMIN_PRODUCTS_PAGE_SIZE);
+  return { items, total, page, pageCount };
 }

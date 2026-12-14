@@ -10,7 +10,7 @@ beforeEach(() => {
 });
 
 describe("AdminNav (EH-68)", () => {
-  it("es una navegación con nombre y enlaza a Inicio y a Mi cuenta", () => {
+  it("es una navegación con nombre y enlaza a Inicio, Productos y Mi cuenta", () => {
     render(<AdminNav />);
     const nav = screen.getByRole("navigation", { name: "Secciones del panel" });
     expect(nav).toContainElement(screen.getByRole("link", { name: "Inicio" }));

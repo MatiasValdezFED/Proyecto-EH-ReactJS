@@ -1,0 +1,151 @@
+/* Lista de productos del panel (EH-71): tarjetas en celular, tabla desde 1120 px. Solo tokens. */
+
+.thumb {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-tint);
+  object-fit: cover;
+}
+
+.stock {
+  font-weight: var(--weight-semibold);
+}
+
+.date {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ───────── Tarjetas (celular y tablet) ───────── */
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  gap: var(--space-3);
+}
+
+/* Un producto oculto se ve apagado, aunque lleve además su etiqueta "Oculto". */
+.card[data-hidden="true"] .thumb {
+  opacity: 0.55;
+}
+
+.body {
+  min-width: 0;
+}
+
+.body p {
+  margin: 0;
+}
+
+.cardName {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.price {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.body .badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-block: var(--space-2);
+}
+
+/* ───────── Tabla (escritorio) ───────── */
+
+.tableWrap {
+  display: none;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.table thead th {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table tbody tr[data-hidden="true"] .thumb {
+  opacity: 0.55;
+}
+
+.name {
+  font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+/* Ancho fijo: con `width: 1%` la celda encoge la miniatura (la regla global `max-width: 100%`). */
+.table .imageCell {
+  width: 4.75rem;
+  padding-right: 0;
+}
+
+.number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.stockCell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.date {
+  white-space: nowrap;
+}
+
+@media (min-width: 36rem) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 70rem) {
+  .tableWrap {
+    display: block;
+  }
+
+  .cards {
+    display: none;
+  }
+}
