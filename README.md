@@ -210,7 +210,7 @@ Configurada en EH-64 con [Better Auth](https://www.better-auth.com/) (decisión 
   Remove-Item Env:ADMIN_EMAIL, Env:ADMIN_PASSWORD   # limpiar siempre al terminar
   ```
 
-  Usa `DATABASE_URL` de `.env.local` (la rama `dev` de Neon). Para producción hay que definir también `$env:DATABASE_URL = "<connection string de producción>"` (y limpiarla después). `ADMIN_NAME` es opcional (por defecto "Administradora"). No guardar `ADMIN_PASSWORD` en `.env.local` ni en ningún archivo, y entregarle la contraseña inicial a la dueña por un canal privado.
+  Usa `DATABASE_URL` de `.env.local` (la rama `dev` de Neon). Para producción hay que definir también `$env:DATABASE_URL = "<connection string de producción>"` (y limpiarla después). `ADMIN_NAME` es opcional (por defecto "Administradora"). Si algo falla, el script muestra el motivo real (por ejemplo, que `DATABASE_URL` conserva los `< >` del ejemplo o que no se puede conectar al servidor) sin imprimir contraseñas ni connection strings. No guardar `ADMIN_PASSWORD` en `.env.local` ni en ningún archivo, y entregarle la contraseña inicial a la dueña por un canal privado.
 
 - **Variables** (ver `.env.example`): `BETTER_AUTH_SECRET` (distinto en local y en producción) y `BETTER_AUTH_URL` son obligatorias; `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` son opcionales y, si falta alguna, el login con Google queda desactivado (los Preview Deployments no las tienen). Ninguna lleva el prefijo `NEXT_PUBLIC_`, así que no llegan al navegador.
 
