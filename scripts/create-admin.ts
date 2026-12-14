@@ -20,20 +20,26 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { config } from "dotenv";
 import { drizzle } from "drizzle-orm/neon-http";
-import { z } from "zod";
 import { account, rateLimit, session, user, verification } from "../src/db/schema";
 import { upsertAdminAccount } from "../src/lib/admin-account";
 import { buildAuthOptions } from "../src/lib/auth-options";
+import { checkDatabaseUrl, describeScriptError } from "../src/lib/script-errors";
 import { adminCredentialsSchema } from "../src/lib/validation/admin-credentials";
 
 // No pisa variables ya definidas en el entorno.
 config({ path: ".env.local", quiet: true });
+
+// Se guardan antes de que `main` saque la contraseña del entorno: sirven para tapar cualquier
+// aparición en un mensaje de error.
+const SECRETS = [process.env.DATABASE_URL, process.env.ADMIN_PASSWORD];
 
 async function main() {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
     throw new Error("Falta DATABASE_URL (en .env.local o en el entorno).");
   }
+  const databaseUrlProblem = checkDatabaseUrl(databaseUrl);
+  if (databaseUrlProblem) throw new Error(databaseUrlProblem);
 
   const parsed = adminCredentialsSchema.safeParse({
     email: process.env.ADMIN_EMAIL,
@@ -69,7 +75,7 @@ async function main() {
 }
 
 main().catch((error) => {
-  // Solo el mensaje: nunca se vuelca el objeto del error ni las variables de entorno.
-  console.error(error instanceof z.ZodError ? "Datos inválidos." : (error as Error).message);
+  // Solo el motivo, sin credenciales: nunca se vuelca el objeto del error ni las variables de entorno.
+  console.error(describeScriptError(error, SECRETS));
   process.exit(1);
 });
