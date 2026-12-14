@@ -4,7 +4,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { config, NOT_FOUND_PATH, proxy } from "./proxy";
 
-const request = (path: string) => new NextRequest(`http://localhost:3000${path}`);
+const request = (path: string, cookie?: string) =>
+  new NextRequest(`http://localhost:3000${path}`, cookie ? { headers: { cookie } } : undefined);
 const REWRITE_HEADER = "x-middleware-rewrite";
 
 describe("proxy (EH-23)", () => {
@@ -38,7 +39,77 @@ describe("proxy (EH-23)", () => {
     ).toBeNull();
   });
 
-  it("solo corre en las rutas que valida", () => {
-    expect(config.matcher).toEqual(["/category/:category", "/checkout/success"]);
+  it("solo corre en las rutas que valida y en el panel", () => {
+    expect(config.matcher).toEqual(["/category/:category", "/checkout/success", "/admin/:path*"]);
+  });
+});
+
+describe("proxy: protección de /admin (EH-67)", () => {
+  const SESSION = "better-auth.session_token=abc.def";
+  const SECURE_SESSION = "__Secure-better-auth.session_token=abc.def";
+
+  it.each(["/admin", "/admin/productos", "/admin/productos/nuevo", "/admin/"])(
+    "un anónimo en %s va a /admin/login",
+    (path) => {
+      const response = proxy(request(path));
+
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe("http://localhost:3000/admin/login");
+    },
+  );
+
+  it("una cookie ajena no cuenta como sesión", () => {
+    const response = proxy(request("/admin/productos", "otra=1; theme=dark"));
+
+    expect(response.headers.get("location")).toBe("http://localhost:3000/admin/login");
+  });
+
+  it.each([SESSION, SECURE_SESSION])("con la cookie de sesión (%s) deja pasar", (cookie) => {
+    const response = proxy(request("/admin/productos", cookie));
+
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("deja pasar /admin/login sin sesión (si no, redirigiría a sí mismo)", () => {
+    for (const path of ["/admin/login", "/admin/login/"]) {
+      const response = proxy(request(path));
+      expect(response.headers.get("location")).toBeNull();
+      expect(response.headers.get("x-middleware-next")).toBe("1");
+    }
+  });
+
+  it("no confunde /admin/login-falso ni /admin/login/otra con el login", () => {
+    for (const path of ["/admin/login-falso", "/admin/login/otra", "/admin/loginx"]) {
+      expect(proxy(request(path)).headers.get("location")).toBe(
+        "http://localhost:3000/admin/login",
+      );
+    }
+  });
+
+  it("las respuestas del panel (redirección y paso) llevan Cache-Control: no-store", () => {
+    expect(proxy(request("/admin/productos")).headers.get("cache-control")).toBe("no-store");
+    expect(proxy(request("/admin/productos", SESSION)).headers.get("cache-control")).toBe(
+      "no-store",
+    );
+    expect(proxy(request("/admin/login")).headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("no toca el resto del sitio: ni redirige ni agrega no-store", () => {
+    for (const path of ["/", "/cart", "/administracion", "/category/lanas"]) {
+      const response = proxy(request(path));
+      expect(response.headers.get("location")).toBeNull();
+      expect(response.headers.get("cache-control")).toBeNull();
+    }
+  });
+
+  // Regresión: sumar el panel no debe romper los 404 de EH-59.
+  it("sigue reescribiendo a 404 las categorías y órdenes inválidas", () => {
+    expect(proxy(request("/category/zapatos")).headers.get(REWRITE_HEADER)).toBe(
+      "http://localhost:3000/_ruta-inexistente",
+    );
+    expect(proxy(request("/checkout/success?order=x")).headers.get(REWRITE_HEADER)).toBe(
+      "http://localhost:3000/_ruta-inexistente",
+    );
   });
 });

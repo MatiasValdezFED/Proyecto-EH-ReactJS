@@ -39,4 +39,14 @@ describe("sitemap", () => {
 
     expect(urls.some((url) => url.includes("/cart") || url.includes("/checkout"))).toBe(false);
   });
+
+  it("no incluye ninguna ruta del panel (EH-67)", async () => {
+    vi.mocked(getProducts).mockResolvedValue([{ id: "p1" }] as Awaited<
+      ReturnType<typeof getProducts>
+    >);
+
+    const urls = (await sitemap()).map((entry) => entry.url);
+
+    expect(urls.filter((url) => url.includes("/admin"))).toEqual([]);
+  });
 });

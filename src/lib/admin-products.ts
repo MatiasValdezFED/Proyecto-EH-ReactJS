@@ -3,6 +3,7 @@ import { asc, desc } from "drizzle-orm";
 import { db } from "@/db";
 import { products } from "@/db/schema";
 import type { CategorySlug } from "@/lib/categories";
+import { requireAdmin } from "@/lib/session";
 
 /** Producto tal como lo ve el panel de administración: incluye el estado y las fechas. */
 export type AdminProductView = {
@@ -23,10 +24,12 @@ export type AdminProductView = {
  * Lista **todos** los productos, publicados y ocultos, los más recientes primero (los empates, por
  * título para que el orden sea estable).
  *
- * Es exclusiva del panel: no filtra por `published`, así que **quien la llame debe haber verificado
- * antes que la sesión es de administrador** (`requireAdmin()`). La tienda usa `src/lib/products.ts`.
+ * Es exclusiva del panel: no filtra por `published`, así que **verifica ella misma que la sesión sea
+ * de administradora** (`requireAdmin()`, EH-67): el layout del panel no alcanza, porque no se vuelve
+ * a ejecutar en cada navegación ni protege las Server Actions. La tienda usa `src/lib/products.ts`.
  */
 export async function getAdminProducts(): Promise<AdminProductView[]> {
+  await requireAdmin();
   return db
     .select({
       id: products.id,

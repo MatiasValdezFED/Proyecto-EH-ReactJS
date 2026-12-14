@@ -1,3 +1,4 @@
+import { ADMIN_LOGIN_PATH } from "@/lib/admin-paths";
 import { isCategorySlug } from "@/lib/categories";
 import { isOrderId } from "@/lib/validation/order-id";
 
@@ -24,4 +25,20 @@ export function shouldReturnNotFound(pathname: string, searchParams: URLSearchPa
   }
 
   return false;
+}
+
+/** `true` para `/admin` y todo lo que cuelga de él (incluido `/admin/login`). */
+export function isAdminPath(pathname: string): boolean {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
+}
+
+/**
+ * `true` para las rutas del panel que exigen sesión: todo `/admin/**` menos el login (sin esa
+ * excepción el login redirigiría a sí mismo). Solo decide si hace falta la cookie de sesión: es una
+ * comprobación optimista del proxy; la verificación real va en `requireAdmin()`.
+ */
+export function isProtectedAdminPath(pathname: string): boolean {
+  if (!isAdminPath(pathname)) return false;
+  const login = new RegExp(`^${ADMIN_LOGIN_PATH}/?$`);
+  return !login.test(pathname);
 }
