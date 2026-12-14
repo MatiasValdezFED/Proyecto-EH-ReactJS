@@ -88,11 +88,20 @@ describe("/admin: inicio con resumen (EH-68)", () => {
     expect(screen.getByText("Ver mis productos")).toBeVisible();
   });
 
-  it("no enlaza a pantallas que todavía no existen (EH-71 y EH-72)", async () => {
+  it("'Ver mis productos' lleva a la lista (EH-71)", async () => {
     render(await AdminHomePage());
 
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
-    expect(screen.getAllByText("Próximamente")).toHaveLength(2);
+    expect(screen.getByRole("link", { name: /Ver mis productos/ })).toHaveAttribute(
+      "href",
+      "/admin/productos",
+    );
+  });
+
+  it("'Cargar producto' no es un enlace hasta que exista la pantalla de alta (EH-72)", async () => {
+    render(await AdminHomePage());
+
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.getAllByText("Próximamente")).toHaveLength(1);
   });
 
   it("si la consulta falla, el error sube al error.tsx del panel", async () => {

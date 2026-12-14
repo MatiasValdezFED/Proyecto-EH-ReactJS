@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FaHouse, FaUser } from "react-icons/fa6";
-import { ADMIN_ACCOUNT_PATH, ADMIN_HOME } from "@/lib/admin-paths";
+import { FaBoxOpen, FaHouse, FaUser } from "react-icons/fa6";
+import { ADMIN_ACCOUNT_PATH, ADMIN_HOME, ADMIN_PRODUCTS_PATH } from "@/lib/admin-paths";
 import styles from "./AdminNav.module.css";
 
 /** Secciones del panel. Las pantallas nuevas (productos, pedidos) se suman acá. */
 const ITEMS = [
   { href: ADMIN_HOME, label: "Inicio", icon: <FaHouse /> },
+  { href: ADMIN_PRODUCTS_PATH, label: "Productos", icon: <FaBoxOpen /> },
   { href: ADMIN_ACCOUNT_PATH, label: "Mi cuenta", icon: <FaUser /> },
 ] as const;
 

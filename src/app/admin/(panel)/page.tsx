@@ -4,6 +4,7 @@ import ActionCard from "@/components/admin/ActionCard";
 import EmptyState from "@/components/admin/EmptyState";
 import PageHeader from "@/components/admin/PageHeader";
 import StatCard from "@/components/admin/StatCard";
+import { ADMIN_PRODUCTS_PATH } from "@/lib/admin-paths";
 import { getAdminSummary } from "@/lib/admin-products";
 import { LOW_STOCK_THRESHOLD } from "@/lib/config";
 import { requireAdmin } from "@/lib/session";
@@ -61,7 +62,7 @@ export default async function AdminHomePage() {
         <h2 id="acciones-titulo" className={styles.sectionTitle}>
           ¿Qué querés hacer?
         </h2>
-        {/* Sin `href`: las pantallas de productos llegan con EH-71 (lista) y EH-72 (alta). */}
+        {/* "Cargar producto" sin `href`: la pantalla de alta llega con EH-72. */}
         <ul className={styles.actions}>
           <ActionCard
             title="Cargar producto"
@@ -72,6 +73,7 @@ export default async function AdminHomePage() {
             title="Ver mis productos"
             text="Mirá todo lo que cargaste."
             icon={<FaBoxOpen />}
+            href={ADMIN_PRODUCTS_PATH}
           />
         </ul>
       </section>

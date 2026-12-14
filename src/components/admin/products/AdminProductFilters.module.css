@@ -1,0 +1,47 @@
+/* Búsqueda y filtros de la lista de productos del panel (EH-71). Solo tokens. */
+
+/* Celular: dos columnas, para que los productos queden a la vista sin tanto desplazamiento. */
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  column-gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.search {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  /* El botón queda alineado con el campo de al lado, no con su etiqueta. */
+  align-self: end;
+  margin-bottom: var(--space-4);
+}
+
+.actions > * {
+  flex: 1 1 6rem;
+}
+
+@media (min-width: 48rem) {
+  .form {
+    grid-template-columns: minmax(14rem, 2fr) repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-4);
+  }
+
+  .search {
+    grid-column: auto;
+  }
+
+  .actions {
+    grid-column: 1 / -1;
+    align-self: start;
+  }
+
+  .actions > * {
+    flex: 0 0 auto;
+  }
+}
