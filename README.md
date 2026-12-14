@@ -142,20 +142,21 @@ docs/               # Imágenes del README y documentos del rediseño (docs/redi
 
 ### Rutas
 
-| Ruta                   | Pantalla                                 |
-| ---------------------- | ---------------------------------------- |
-| `/`                    | Catálogo completo                        |
-| `/category/[category]` | Catálogo filtrado por categoría          |
-| `/item/[id]`           | Detalle de un producto                   |
-| `/cart`                | Carrito                                  |
-| `/checkout`            | Finalizar compra                         |
-| `/checkout/success`    | Resumen de la orden y envío por WhatsApp |
-| `/nosotros`            | Historia, dirección, horarios y mapa     |
-| `/sitemap.xml`         | Sitemap (home, categorías y productos)   |
-| `/robots.txt`          | Reglas para buscadores                   |
-| `/admin/login`         | Ingreso de la administradora             |
-| `/admin`               | Panel (solo administradora; provisorio)  |
-| `/api/auth/*`          | Rutas de autenticación (Better Auth)     |
+| Ruta                   | Pantalla                                                    |
+| ---------------------- | ----------------------------------------------------------- |
+| `/`                    | Catálogo completo                                           |
+| `/category/[category]` | Catálogo filtrado por categoría                             |
+| `/item/[id]`           | Detalle de un producto                                      |
+| `/cart`                | Carrito                                                     |
+| `/checkout`            | Finalizar compra                                            |
+| `/checkout/success`    | Resumen de la orden y envío por WhatsApp                    |
+| `/nosotros`            | Historia, dirección, horarios y mapa                        |
+| `/sitemap.xml`         | Sitemap (home, categorías y productos)                      |
+| `/robots.txt`          | Reglas para buscadores                                      |
+| `/admin/login`         | Ingreso de la administradora                                |
+| `/admin`               | Panel: inicio con el resumen (solo administradora)          |
+| `/admin/cuenta`        | Cambiar la contraseña y cerrar sesión (solo administradora) |
+| `/api/auth/*`          | Rutas de autenticación (Better Auth)                        |
 
 **Estados HTTP.** Las páginas se transmiten con `loading.tsx`, así que una vez que empieza la respuesta el status ya no se puede cambiar a 404 (ver la sección "Status codes" de la doc de `loading` de Next). Por eso `src/proxy.ts` devuelve 404 antes del render (reescribe a una ruta que ninguna página sirve, y no a `/_not-found`, que en Vercel respondía 200), sin consultar la base, para una categoría que no existe y para un `/checkout/success?order=` que no es un UUID. Un producto o una orden con formato válido pero inexistente se resuelve con la base: la página muestra el "no encontrado" con `<meta name="robots" content="noindex">`, pero responde 200.
 
@@ -185,9 +186,19 @@ Las tablas `user`, `account`, `session`, `verification` y `rate_limit` son las q
 
 Al enviar el checkout, la Server Action `createOrder` valida los datos con Zod y, en una transacción, guarda la orden y descuenta el stock. Un producto **oculto** (`published = false`) no aparece en la tienda ni en el sitemap, su detalle responde como inexistente y `createOrder` lo rechaza como si ya no existiera; se conserva en la base porque los pedidos lo referencian. El panel de administración lo lista con `getAdminProducts`.
 
+## Panel de administración: estructura
+
+Armada en EH-68; las pantallas de productos y pedidos llegan con EH-71, EH-72 y EH-75.
+
+- **Estructura.** `src/app/admin/(panel)/layout.tsx` verifica la sesión y envuelve cada pantalla en `AdminShell` ([`src/components/admin/`](src/components/admin/)): encabezado con el nombre del panel, "Ver la tienda", quién ingresó y "Salir"; barra lateral desde 1024 px y barra inferior fija en el celular (un único `<nav>`, con `aria-current` en la sección actual); enlace "Ir al contenido" para el teclado. Las secciones se suman en `AdminNav.tsx`.
+- **La tienda se oculta por pantalla, no por ruta.** El layout raíz marca el encabezado, el carrito, el footer y WhatsApp con `data-store-chrome`; la pantalla del panel (y el login) lleva `data-admin-screen` y `globals.css` oculta lo marcado cuando está presente. Así la 404 que ve un cliente en `/admin` es idéntica a cualquier otra 404 del sitio. Toda pantalla nueva del panel va dentro de `AdminShell` (lo hace el layout) y el esqueleto de carga lleva el marcador.
+- **Inicio (`/admin`).** Contadores de productos: en total, publicados, ocultos, **agotados** (sin unidades) y **con stock bajo** (de 1 hasta `LOW_STOCK_THRESHOLD`, de [`src/lib/config.ts`](src/lib/config.ts)). Agotados y stock bajo se cuentan sobre todos los productos, publicados y ocultos, con el mismo criterio que la tienda (`getStockStatus`). El cálculo es `summarizeProducts` ([`src/lib/admin-summary.ts`](src/lib/admin-summary.ts)); `getAdminSummary` lo consulta y verifica la sesión por su cuenta. Los accesos "Cargar producto" y "Ver mis productos" figuran como "Próximamente" hasta que existan esas pantallas (se les pasa `href` en `page.tsx`).
+- **Mi cuenta (`/admin/cuenta`).** Cambiar la contraseña (pide la actual, la nueva y su repetición; mínimo de 12 caracteres, igual que el script de creación) y cerrar sesión. Pasa por `/api/auth` (no por una Server Action) para que valga el límite de intentos de la librería; el servidor exige el largo (`minPasswordLength` en `auth-options.ts`) y comprueba la actual. Al cambiarla se cierran las sesiones de los demás dispositivos y esta sigue abierta.
+- **Componentes reutilizables** para las pantallas que siguen: `TextField`, `TextAreaField`, `SelectField` y `SubmitButton` en `src/components/admin/form/` (etiqueta, ayuda y error asociados con `aria-describedby`; `SubmitButton` toma el estado de carga del formulario), más `PageHeader`, `StatCard`, `ActionCard`, `EmptyState`, `AdminErrorState` y `AdminPageSkeleton`. Hay `loading.tsx` (también en `admin/` para antes de que haya estructura) y `error.tsx` del panel; la animación respeta `prefers-reduced-motion` (regla global de `globals.css`).
+
 ## Autenticación
 
-Configurada en EH-64 con [Better Auth](https://www.better-auth.com/) (decisión en EH-61). El ingreso de la administradora (EH-65) está en `/admin/login`; el de los clientes con Google llega con EH-66 y el panel mismo, con la épica EH-60 (hoy `/admin` es una pantalla provisoria que va a reemplazar EH-68).
+Configurada en EH-64 con [Better Auth](https://www.better-auth.com/) (decisión en EH-61). El ingreso de la administradora (EH-65) está en `/admin/login`; el de los clientes con Google llega con EH-66 y el panel mismo, con la épica EH-60 (la estructura del panel es de EH-68; ver "Panel de administración: estructura").
 
 | Archivo                                                                        | Qué hace                                                                                                                                |
 | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |

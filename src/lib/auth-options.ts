@@ -11,6 +11,10 @@ import {
 } from "@/lib/login-throttle";
 import { TOO_MANY_ATTEMPTS_MESSAGE } from "@/lib/login-messages";
 import { DEFAULT_USER_ROLE, USER_ROLES } from "@/lib/roles";
+import {
+  ADMIN_PASSWORD_MAX_LENGTH,
+  ADMIN_PASSWORD_MIN_LENGTH,
+} from "@/lib/validation/admin-credentials";
 
 /**
  * Configuración de Better Auth, separada de `auth.ts` para poder probarla sin la base de datos:
@@ -58,7 +62,14 @@ export function buildAuthOptions(
     secret: env.BETTER_AUTH_SECRET,
     database,
     // La dueña la crea un script (EH-65) y los clientes entran con Google: no hay registro público.
-    emailAndPassword: { enabled: true, disableSignUp: true },
+    // El largo de la contraseña lo exige el servidor también al cambiarla (EH-68): el mismo mínimo que
+    // el script de creación. El ingreso no lo comprueba, así que no afecta a cuentas ya creadas.
+    emailAndPassword: {
+      enabled: true,
+      disableSignUp: true,
+      minPasswordLength: ADMIN_PASSWORD_MIN_LENGTH,
+      maxPasswordLength: ADMIN_PASSWORD_MAX_LENGTH,
+    },
     socialProviders: getSocialProviders(env),
     session: {
       expiresIn: SESSION_MAX_AGE_SECONDS,

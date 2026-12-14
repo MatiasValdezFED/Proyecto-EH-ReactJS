@@ -49,12 +49,19 @@ export default function RootLayout({
     <html lang="es" className={`${fraunces.variable} ${inter.variable}`}>
       <body>
         <CartProvider>
-          <NavBar />
-          <CartDrawer />
+          {/* `data-store-chrome`: el panel de administración los oculta (ver globals.css, EH-68). */}
+          <div data-store-chrome>
+            <NavBar />
+            <CartDrawer />
+          </div>
           {children}
-          <Footer />
+          <div data-store-chrome>
+            <Footer />
+          </div>
         </CartProvider>
-        <WhatsAppButton />
+        <div data-store-chrome>
+          <WhatsAppButton />
+        </div>
       </body>
     </html>
   );

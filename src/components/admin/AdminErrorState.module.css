@@ -1,0 +1,16 @@
+/* Error de una pantalla del panel (EH-68). Solo tokens. */
+
+.error {
+  padding: var(--space-8) 0;
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-2xl);
+}
+
+.text {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+}

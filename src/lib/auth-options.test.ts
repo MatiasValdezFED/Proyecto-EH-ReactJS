@@ -11,6 +11,10 @@ import {
 } from "./auth-options";
 import { TOO_MANY_ATTEMPTS_MESSAGE } from "./login-messages";
 import { LOGIN_MAX_FAILURES } from "./login-throttle";
+import {
+  ADMIN_PASSWORD_MAX_LENGTH,
+  ADMIN_PASSWORD_MIN_LENGTH,
+} from "./validation/admin-credentials";
 
 const env = {
   BETTER_AUTH_SECRET: "secreto-de-prueba-con-mas-de-32-caracteres-xx",
@@ -217,5 +221,96 @@ describe("getSocialProviders", () => {
     expect(getSocialProviders({ GOOGLE_CLIENT_ID: "id" })).toEqual({});
     expect(getSocialProviders({ GOOGLE_CLIENT_SECRET: "sec" })).toEqual({});
     expect(getSocialProviders({})).toEqual({});
+  });
+});
+
+describe("cambio de contraseña de la administradora (EH-68)", () => {
+  const NEW_PASSWORD = "otra-clave-bien-larga-456";
+
+  async function signedIn() {
+    const test = createTestAuth();
+    await upsertAdminAccount(await test.auth.$context, {
+      email: "duena@example.com",
+      password: PASSWORD,
+      name: "Dueña",
+    });
+    const response = await signIn(test.auth, "duena@example.com", PASSWORD);
+    const cookie = (response.headers.get("set-cookie") ?? "").split(";")[0];
+    return { ...test, cookie };
+  }
+
+  function changePassword(auth: TestAuth, cookie: string, body: Record<string, unknown>) {
+    return auth.handler(
+      new Request("http://localhost:3000/api/auth/change-password", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          origin: "http://localhost:3000",
+          cookie,
+          "x-forwarded-for": "203.0.113.9",
+        },
+        body: JSON.stringify(body),
+      }),
+    );
+  }
+
+  it("el servidor exige el mismo largo mínimo que el script de creación", () => {
+    const { auth } = createTestAuth();
+    expect(auth.options.emailAndPassword).toMatchObject({
+      minPasswordLength: ADMIN_PASSWORD_MIN_LENGTH,
+      maxPasswordLength: ADMIN_PASSWORD_MAX_LENGTH,
+    });
+  });
+
+  it("cambia la contraseña con la actual correcta y después ingresa con la nueva", async () => {
+    const { auth, cookie } = await signedIn();
+
+    const changed = await changePassword(auth, cookie, {
+      currentPassword: PASSWORD,
+      newPassword: NEW_PASSWORD,
+      revokeOtherSessions: true,
+    });
+
+    expect(changed.status).toBe(200);
+    expect((await signIn(auth, "duena@example.com", NEW_PASSWORD, "203.0.113.20")).status).toBe(
+      200,
+    );
+    expect((await signIn(auth, "duena@example.com", PASSWORD, "203.0.113.21")).status).toBe(401);
+  });
+
+  it("rechaza la contraseña actual incorrecta y no cambia nada", async () => {
+    const { auth, cookie } = await signedIn();
+
+    const rejected = await changePassword(auth, cookie, {
+      currentPassword: "no-es-la-actual-1",
+      newPassword: NEW_PASSWORD,
+    });
+
+    expect(rejected.status).toBe(400);
+    expect((await rejected.json()).code).toBe("INVALID_PASSWORD");
+    expect((await signIn(auth, "duena@example.com", PASSWORD, "203.0.113.22")).status).toBe(200);
+  });
+
+  it("rechaza una nueva más corta que el mínimo aunque la actual sea correcta", async () => {
+    const { auth, cookie } = await signedIn();
+
+    const rejected = await changePassword(auth, cookie, {
+      currentPassword: PASSWORD,
+      newPassword: "a".repeat(ADMIN_PASSWORD_MIN_LENGTH - 1),
+    });
+
+    expect(rejected.status).toBe(400);
+    expect((await signIn(auth, "duena@example.com", PASSWORD, "203.0.113.23")).status).toBe(200);
+  });
+
+  it("sin sesión no cambia nada", async () => {
+    const { auth } = await signedIn();
+
+    const rejected = await changePassword(auth, "", {
+      currentPassword: PASSWORD,
+      newPassword: NEW_PASSWORD,
+    });
+
+    expect(rejected.status).toBe(401);
   });
 });

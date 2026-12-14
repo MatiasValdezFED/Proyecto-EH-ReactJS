@@ -20,7 +20,7 @@ export default async function AdminLoginPage() {
   if (session && isAdminRole(session.user.role)) redirect(ADMIN_HOME);
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-admin-screen>
       <Container size="narrow">
         <header className={styles.header}>
           <h1 className={styles.title}>Ingresar al panel</h1>

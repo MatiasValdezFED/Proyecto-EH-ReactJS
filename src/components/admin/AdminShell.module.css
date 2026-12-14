@@ -1,0 +1,132 @@
+/* Estructura del panel de administración (EH-68). Solo tokens. */
+
+.shell {
+  /* Alto del encabezado: lo usa también la barra lateral para quedar debajo. */
+  --admin-header-height: 4rem;
+  /* Alto de la barra inferior del celular, para que el contenido no quede tapado. */
+  --admin-bottom-nav-height: 4.5rem;
+
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+.skip {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--z-overlay);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--color-brand);
+  color: var(--color-on-brand);
+  border-radius: var(--radius-md);
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--admin-header-height);
+  padding-inline: var(--page-gutter);
+}
+
+.brand,
+.brand:visited {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.brand:hover {
+  color: var(--color-brand);
+}
+
+.logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+}
+
+/* En 360 px no entra el nombre completo junto a "Ver la tienda" y "Salir". */
+.shopName {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.storeLink,
+.storeLink:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  font-size: var(--text-sm);
+}
+
+.userName {
+  display: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-6) var(--page-gutter) calc(var(--admin-bottom-nav-height) + var(--space-8));
+}
+
+/* Se enfoca al saltar el menú: no hace falta el anillo sobre toda la pantalla. */
+.main:focus {
+  outline: none;
+}
+
+@media (min-width: 36rem) {
+  .shopName {
+    display: inline;
+  }
+}
+
+@media (min-width: 48rem) {
+  .userName {
+    display: inline;
+  }
+}
+
+@media (min-width: 64rem) {
+  .main {
+    padding-block: var(--space-8) var(--space-12);
+  }
+}

@@ -1,7 +1,7 @@
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getAdminProducts, type AdminProductView } from "./admin-products";
+import { getAdminProducts, getAdminSummary, type AdminProductView } from "./admin-products";
 
 const select = vi.fn();
 const requireAdmin = vi.fn();
@@ -83,6 +83,50 @@ describe("getAdminProducts (EH-70)", () => {
     requireAdmin.mockRejectedValue(new Error("NEXT_NOT_FOUND"));
 
     await expect(getAdminProducts()).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(select).not.toHaveBeenCalled();
+  });
+});
+
+describe("getAdminSummary (EH-68)", () => {
+  // `select(...).from(...)` se resuelve sin `where` ni `orderBy`: alcanza con que `from` devuelva las filas.
+  const rows = (result: unknown[]) => ({ from: () => Promise.resolve(result) });
+
+  beforeEach(() => {
+    select.mockReset();
+    requireAdmin.mockReset();
+    requireAdmin.mockResolvedValue({ user: { role: "admin" } });
+  });
+
+  it("cuenta todos los productos, publicados y ocultos", async () => {
+    select.mockReturnValueOnce(
+      rows([
+        { published: true, stock: 20 },
+        { published: true, stock: 0 },
+        { published: false, stock: 3 },
+      ]),
+    );
+
+    expect(await getAdminSummary()).toEqual({
+      total: 3,
+      published: 2,
+      hidden: 1,
+      outOfStock: 1,
+      lowStock: 1,
+    });
+  });
+
+  it("trae solo el estado y el stock, no los datos completos", async () => {
+    select.mockReturnValueOnce(rows([]));
+
+    await getAdminSummary();
+
+    expect(Object.keys(select.mock.calls[0][0]).sort()).toEqual(["published", "stock"]);
+  });
+
+  it("exige una administradora antes de consultar la base", async () => {
+    requireAdmin.mockRejectedValue(new Error("NEXT_NOT_FOUND"));
+
+    await expect(getAdminSummary()).rejects.toThrow("NEXT_NOT_FOUND");
     expect(select).not.toHaveBeenCalled();
   });
 });
