@@ -71,6 +71,12 @@
   cursor: pointer;
 }
 
+/* Selector de archivo: el botón nativo conserva el área táctil de 3 rem. */
+.file {
+  padding: var(--space-2);
+  cursor: pointer;
+}
+
 .hint {
   margin: 0;
   color: var(--color-text-muted);

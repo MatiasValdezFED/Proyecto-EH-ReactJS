@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { FALLBACK_IMAGE_URL } from "@/lib/images/validation";
 
 /** Imagen local que se muestra cuando la foto de un producto no carga. */
-export const FALLBACK_IMAGE = "/images/products/fallback.svg";
+export const FALLBACK_IMAGE = FALLBACK_IMAGE_URL;
 
 type ProductImageProps = {
   src: string;

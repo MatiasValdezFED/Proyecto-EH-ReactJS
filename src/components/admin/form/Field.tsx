@@ -147,3 +147,37 @@ export function SelectField({
     </FieldShell>
   );
 }
+
+export type FileFieldProps = FieldBase &
+  Omit<ComponentPropsWithRef<"input">, "id" | "type"> & {
+    id?: string;
+    /** Vista previa u otros controles que van debajo del selector. */
+    children?: ReactNode;
+  };
+
+/** Selector de archivo con etiqueta. En el celular, con `accept="image/*"`, permite sacar la foto. */
+export function FileField({
+  label,
+  optional,
+  hint,
+  error,
+  id: idProp,
+  className,
+  children,
+  ...rest
+}: FileFieldProps) {
+  const { id, describedBy } = useFieldIds(idProp, { label, hint, error });
+  return (
+    <FieldShell id={id} label={label} optional={optional} hint={hint} error={error}>
+      <input
+        {...rest}
+        id={id}
+        type="file"
+        className={cx(styles.control, styles.file, className)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+      />
+      {children}
+    </FieldShell>
+  );
+}

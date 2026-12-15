@@ -4,7 +4,7 @@ import type { AdminProductRow } from "@/lib/admin-products";
 import { CATEGORIES } from "@/lib/categories";
 import { formatDate, formatPrice } from "@/lib/format";
 import styles from "./AdminProductList.module.css";
-import { PublishedBadge, StockBadge } from "./ProductStatusBadges";
+import { NoPhotoBadge, PublishedBadge, StockBadge } from "./ProductStatusBadges";
 
 const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
   CATEGORIES.map(({ slug, label }) => [slug, label]),
@@ -71,7 +71,10 @@ export default function AdminProductList({ products }: { products: AdminProductR
                   </span>
                 </td>
                 <td>
-                  <PublishedBadge published={product.published} />
+                  <span className={styles.stockCell}>
+                    <PublishedBadge published={product.published} />
+                    <NoPhotoBadge imageUrl={product.imageUrl} />
+                  </span>
                 </td>
                 <td className={styles.date}>{formatDate(product.createdAt)}</td>
               </tr>
@@ -102,6 +105,7 @@ export default function AdminProductList({ products }: { products: AdminProductR
               <p className={styles.badges}>
                 <StockBadge stock={product.stock} />
                 <PublishedBadge published={product.published} />
+                <NoPhotoBadge imageUrl={product.imageUrl} />
               </p>
               <p className={styles.date}>Cargado el {formatDate(product.createdAt)}</p>
             </div>

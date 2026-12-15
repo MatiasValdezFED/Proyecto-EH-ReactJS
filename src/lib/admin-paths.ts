@@ -11,3 +11,9 @@ export const ADMIN_ACCOUNT_PATH = "/admin/cuenta";
 
 /** Lista de productos del panel (EH-71). */
 export const ADMIN_PRODUCTS_PATH = "/admin/productos";
+
+/** Alta de un producto (EH-72). */
+export const ADMIN_NEW_PRODUCT_PATH = "/admin/productos/nuevo";
+
+/** Parámetro con el que la lista se entera de que se acaba de cargar un producto (muestra el aviso). */
+export const PRODUCT_CREATED_PARAM = "creado";

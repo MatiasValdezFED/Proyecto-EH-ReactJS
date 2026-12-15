@@ -1,7 +1,31 @@
 /* Título de pantalla del panel (EH-68). Solo tokens. */
 
 .header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
   margin-bottom: var(--space-6);
+}
+
+/* Celular: la acción principal debajo del título y a todo el ancho; desde tablet, a la derecha. */
+.actions > * {
+  width: 100%;
+}
+
+@media (min-width: 40rem) {
+  .header {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .actions {
+    flex: none;
+  }
+
+  .actions > * {
+    width: auto;
+  }
 }
 
 .title {
