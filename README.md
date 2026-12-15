@@ -142,22 +142,23 @@ docs/               # Imágenes del README y documentos del rediseño (docs/redi
 
 ### Rutas
 
-| Ruta                   | Pantalla                                                                    |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `/`                    | Catálogo completo                                                           |
-| `/category/[category]` | Catálogo filtrado por categoría                                             |
-| `/item/[id]`           | Detalle de un producto                                                      |
-| `/cart`                | Carrito                                                                     |
-| `/checkout`            | Finalizar compra                                                            |
-| `/checkout/success`    | Resumen de la orden y envío por WhatsApp                                    |
-| `/nosotros`            | Historia, dirección, horarios y mapa                                        |
-| `/sitemap.xml`         | Sitemap (home, categorías y productos)                                      |
-| `/robots.txt`          | Reglas para buscadores                                                      |
-| `/admin/login`         | Ingreso de la administradora                                                |
-| `/admin`               | Panel: inicio con el resumen (solo administradora)                          |
-| `/admin/productos`     | Lista de productos con búsqueda, filtros y paginación (solo administradora) |
-| `/admin/cuenta`        | Cambiar la contraseña y cerrar sesión (solo administradora)                 |
-| `/api/auth/*`          | Rutas de autenticación (Better Auth)                                        |
+| Ruta                     | Pantalla                                                                    |
+| ------------------------ | --------------------------------------------------------------------------- |
+| `/`                      | Catálogo completo                                                           |
+| `/category/[category]`   | Catálogo filtrado por categoría                                             |
+| `/item/[id]`             | Detalle de un producto                                                      |
+| `/cart`                  | Carrito                                                                     |
+| `/checkout`              | Finalizar compra                                                            |
+| `/checkout/success`      | Resumen de la orden y envío por WhatsApp                                    |
+| `/nosotros`              | Historia, dirección, horarios y mapa                                        |
+| `/sitemap.xml`           | Sitemap (home, categorías y productos)                                      |
+| `/robots.txt`            | Reglas para buscadores                                                      |
+| `/admin/login`           | Ingreso de la administradora                                                |
+| `/admin`                 | Panel: inicio con el resumen (solo administradora)                          |
+| `/admin/productos`       | Lista de productos con búsqueda, filtros y paginación (solo administradora) |
+| `/admin/productos/nuevo` | Alta de un producto (solo administradora)                                   |
+| `/admin/cuenta`          | Cambiar la contraseña y cerrar sesión (solo administradora)                 |
+| `/api/auth/*`            | Rutas de autenticación (Better Auth)                                        |
 
 **Estados HTTP.** Las páginas se transmiten con `loading.tsx`, así que una vez que empieza la respuesta el status ya no se puede cambiar a 404 (ver la sección "Status codes" de la doc de `loading` de Next). Por eso `src/proxy.ts` devuelve 404 antes del render (reescribe a una ruta que ninguna página sirve, y no a `/_not-found`, que en Vercel respondía 200), sin consultar la base, para una categoría que no existe y para un `/checkout/success?order=` que no es un UUID. Un producto o una orden con formato válido pero inexistente se resuelve con la base: la página muestra el "no encontrado" con `<meta name="robots" content="noindex">`, pero responde 200.
 
@@ -189,13 +190,15 @@ Al enviar el checkout, la Server Action `createOrder` valida los datos con Zod y
 
 ## Panel de administración: estructura
 
-Armada en EH-68; la lista de productos es de EH-71. El alta, la edición, ocultar/eliminar y los pedidos llegan con EH-72, EH-73, EH-74 y EH-75.
+Armada en EH-68; la lista de productos es de EH-71 y el alta, de EH-72. La edición, ocultar/eliminar y los pedidos llegan con EH-73, EH-74 y EH-75.
 
 - **Estructura.** `src/app/admin/(panel)/layout.tsx` verifica la sesión y envuelve cada pantalla en `AdminShell` ([`src/components/admin/`](src/components/admin/)): encabezado con el nombre del panel, "Ver la tienda", quién ingresó y "Salir"; barra lateral desde 1024 px y barra inferior fija en el celular (un único `<nav>`, con `aria-current` en la sección actual); enlace "Ir al contenido" para el teclado. Las secciones se suman en `AdminNav.tsx`.
 - **La tienda se oculta por pantalla, no por ruta.** El layout raíz marca el encabezado, el carrito, el footer y WhatsApp con `data-store-chrome`; la pantalla del panel (y el login) lleva `data-admin-screen` y `globals.css` oculta lo marcado cuando está presente. Así la 404 que ve un cliente en `/admin` es idéntica a cualquier otra 404 del sitio. Toda pantalla nueva del panel va dentro de `AdminShell` (lo hace el layout) y el esqueleto de carga lleva el marcador.
 - **Inicio (`/admin`).** Contadores de productos: en total, publicados, ocultos, **agotados** (sin unidades) y **con stock bajo** (de 1 hasta `LOW_STOCK_THRESHOLD`, de [`src/lib/config.ts`](src/lib/config.ts)). Agotados y stock bajo se cuentan sobre todos los productos, publicados y ocultos, con el mismo criterio que la tienda (`getStockStatus`). El cálculo es `summarizeProducts` ([`src/lib/admin-summary.ts`](src/lib/admin-summary.ts)); `getAdminSummary` lo consulta y verifica la sesión por su cuenta. "Ver mis productos" lleva a la lista; "Cargar producto" figura como "Próximamente" hasta que exista la pantalla de alta (EH-72; se le pasa `href` en `page.tsx`).
 - **Mi cuenta (`/admin/cuenta`).** Cambiar la contraseña (pide la actual, la nueva y su repetición; mínimo de 12 caracteres, igual que el script de creación) y cerrar sesión. Pasa por `/api/auth` (no por una Server Action) para que valga el límite de intentos de la librería; el servidor exige el largo (`minPasswordLength` en `auth-options.ts`) y comprueba la actual. Al cambiarla se cierran las sesiones de los demás dispositivos y esta sigue abierta.
 - **Lista de productos (`/admin/productos`, EH-71).** Muestra todo lo cargado, publicado u oculto, de a 20 por página: tabla desde 1120 px (miniatura, nombre, categoría, precio, stock, estado y fecha) y tarjetas en el celular. "Agotado" (sin unidades) y "Stock bajo" (hasta `LOW_STOCK_THRESHOLD`) salen como `Badge` de color, junto a "Publicado" u "Oculto". Búsqueda por nombre (`toContainsPattern`), categoría, estado y orden (más recientes, nombre, menos stock) **viven en la URL** (`?q=&category=&status=&sort=&page=`), así que se conservan al recargar y se pueden compartir; se validan con Zod en [`src/lib/admin-product-filters.ts`](src/lib/admin-product-filters.ts) y un valor inválido se ignora. La consulta es `getAdminProductsPage` (cuenta el total aparte, pagina en la base, desempata por `id` para que las páginas no repitan filas y recorta una página que se pasa del final; verifica la sesión por su cuenta). Sin productos cargados invita a cargar el primero; con filtros sin resultados ofrece limpiarlos. Las filas todavía **no enlazan a la edición ni traen acciones** (EH-73 y EH-74 las suman en `AdminProductList`).
+
+- **Cargar un producto (`/admin/productos/nuevo`, EH-72).** Formulario con nombre, categoría (de `CATEGORIES`), descripción opcional, precio, stock, foto opcional y "Mostrar en la tienda" (activado por defecto; apagado queda como borrador). El precio se escribe en pesos con coma o punto y **se convierte a centavos enteros sin coma flotante** (`parsePriceToCents` en [`src/lib/validation/product.ts`](src/lib/validation/product.ts)): `1.234,50` → `123450`, `1.234` → `123400`, `1234.5` → `123450`; el formato de EE. UU. (`1,234.50`) se rechaza y se pide reescribir. El esquema Zod es el mismo en el navegador y en la Server Action `createProduct` ([`actions.ts`](<src/app/admin/(panel)/productos/nuevo/actions.ts>)), que **vuelve a validar todo**: `requireAdmin()` → Zod → verifica la foto (`verifyUploadedImage`) → inserta → `revalidatePath` de la home, las categorías y la lista → vuelve a la lista con el aviso "Producto cargado". Si falla algo, el formulario conserva lo tipeado y muestra el error en su campo. El `id` lo genera el formulario (`crypto.randomUUID()`) y el insert ignora un `id` repetido (`onConflictDoNothing`), así que un doble clic o un reintento no duplican el producto; además el botón se bloquea mientras guarda. La foto sube directo a Vercel Blob al guardar (ver EH-69); sin foto el producto queda con `fallback.svg` y la lista lo marca "Sin foto". Si el servidor rechaza el producto, borra la foto recién subida (salvo que otro producto ya la use).
 - **Componentes reutilizables** para las pantallas que siguen: `TextField`, `TextAreaField`, `SelectField` y `SubmitButton` en `src/components/admin/form/` (etiqueta, ayuda y error asociados con `aria-describedby`; `SubmitButton` toma el estado de carga del formulario), más `PageHeader`, `StatCard`, `ActionCard`, `EmptyState`, `AdminErrorState` y `AdminPageSkeleton`. Hay `loading.tsx` (también en `admin/` para antes de que haya estructura) y `error.tsx` del panel; la animación respeta `prefers-reduced-motion` (regla global de `globals.css`).
 
 ## Autenticación

@@ -14,3 +14,10 @@ describe("PageHeader (EH-68)", () => {
     expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
   });
 });
+
+describe("PageHeader con acción", () => {
+  it("muestra la acción principal junto al título", () => {
+    render(<PageHeader title="Mis productos" actions={<a href="/x">Cargar producto</a>} />);
+    expect(screen.getByRole("link", { name: "Cargar producto" })).toBeVisible();
+  });
+});

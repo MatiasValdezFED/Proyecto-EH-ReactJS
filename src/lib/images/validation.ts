@@ -21,6 +21,9 @@ export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 /** Cuántos bytes iniciales alcanzan para reconocer la firma de cualquiera de los formatos. */
 export const SIGNATURE_BYTES = 12;
 
+/** Imagen local que queda cuando un producto no tiene foto (y que `ProductImage` usa si una no carga). */
+export const FALLBACK_IMAGE_URL = "/images/products/fallback.svg";
+
 /** Carpeta del almacenamiento donde van las fotos de productos. */
 export const IMAGE_FOLDER = "products";
 
