@@ -230,6 +230,8 @@ Configurada en EH-64 con [Better Auth](https://www.better-auth.com/) (decisión 
 
 - **Variables** (ver `.env.example`): `BETTER_AUTH_SECRET` (distinto en local y en producción) y `BETTER_AUTH_URL` son obligatorias; `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` son opcionales y, si falta alguna, el login con Google queda desactivado (los Preview Deployments no las tienen). Ninguna lleva el prefijo `NEXT_PUBLIC_`, así que no llegan al navegador.
 
+- **Subida de imágenes (EH-69).** Las fotos que carga la dueña van a **Vercel Blob público**; las del seed siguen siendo locales. Hace falta `BLOB_READ_WRITE_TOKEN` (se crea el store en Vercel > Storage > Blob y se conecta al proyecto; para local, `vercel env pull` o copiarlo a `.env.local`). El navegador sube el archivo directo al almacenamiento con un permiso que emite `POST /api/admin/images` **solo a administradoras**, para un nombre `products/<uuid>.<jpg|png|webp>` y hasta 5 MB. Antes de guardar la URL en un producto, el servidor vuelve a comprobar el tamaño, el tipo y la **firma real** del archivo (`verifyUploadedImage` en `src/lib/images/storage.ts`) y borra el que no pase. `deleteProductImage` solo borra fotos subidas, nunca las de `public/images/products/`.
+
 ## Seed de productos (Neon)
 
 El catálogo vive en [`src/db/seed/products.json`](src/db/seed/products.json), que es la fuente del seed. Los ids de los productos se conservaron desde la versión original (ver [Historia](#historia)) para no romper las URLs `/item/<id>`.
