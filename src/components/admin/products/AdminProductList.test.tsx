@@ -1,7 +1,9 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { AdminProductRow } from "@/lib/admin-products";
 import AdminProductList from "./AdminProductList";
+
+vi.mock("@/app/admin/(panel)/productos/actions", () => ({ adjustStock: vi.fn() }));
 
 const base: AdminProductRow = {
   id: "a",
@@ -39,6 +41,7 @@ describe("AdminProductList (EH-71)", () => {
       "Stock",
       "Estado",
       "Cargado",
+      "Acciones",
     ]);
   });
 
@@ -48,7 +51,7 @@ describe("AdminProductList (EH-71)", () => {
     expect(within(row).getByRole("rowheader")).toHaveTextContent("Lana merino");
     expect(row).toHaveTextContent("Lanas");
     expect(row.textContent).toMatch(/\$\s?1\.500,00/);
-    expect(within(row).getByText("20")).toBeVisible();
+    expect(within(row).getByRole("textbox", { name: "Stock de Lana merino" })).toHaveValue("20");
     expect(row).toHaveTextContent("14/12/2026");
   });
 
@@ -89,11 +92,35 @@ describe("AdminProductList (EH-71)", () => {
 
     expect(items[0].textContent).toMatch(/\$\s?1\.500,00/);
     expect(items[2]).toHaveTextContent("Stock bajo");
-    expect(items[2]).toHaveTextContent("Stock: 3");
+    expect(within(items[2]).getByRole("textbox", { name: "Stock de Cierre 20 cm" })).toHaveValue(
+      "3",
+    );
   });
 
-  it("no enlaza a la edición todavía (EH-73): no hay enlaces que lleven a páginas inexistentes", () => {
+  it("cada producto enlaza a su pantalla de edición, en la tabla y en las tarjetas (EH-73)", () => {
     render(<AdminProductList products={products} />);
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    for (const { id, title } of products) {
+      const links = screen.getAllByRole("link", { name: `Editar ${title}` });
+      expect(links).toHaveLength(2);
+      for (const link of links)
+        expect(link).toHaveAttribute("href", `/admin/productos/${id}/editar`);
+    }
+  });
+
+  it("el ajuste rápido de stock está en cada fila, sin abrir el formulario (EH-73)", () => {
+    render(<AdminProductList products={products} />);
+    const row = rowOf("Lana merino");
+    expect(
+      within(row).getByRole("button", { name: "Restar una unidad de Lana merino" }),
+    ).toBeEnabled();
+    expect(
+      within(row).getByRole("button", { name: "Sumar una unidad a Lana merino" }),
+    ).toBeEnabled();
+    // Sin unidades no se puede restar más.
+    expect(
+      within(rowOf("Hilo de coser")).getByRole("button", {
+        name: "Restar una unidad de Hilo de coser",
+      }),
+    ).toBeDisabled();
   });
 });

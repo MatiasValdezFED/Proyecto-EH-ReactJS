@@ -9,6 +9,7 @@ vi.mock("@/lib/session", () => ({ requireAdmin: () => requireAdmin() }));
 vi.mock("@/lib/admin-products", () => ({
   getAdminProductsPage: (...args: unknown[]) => getAdminProductsPage(...args),
 }));
+vi.mock("@/app/admin/(panel)/productos/actions", () => ({ adjustStock: vi.fn() }));
 const replace = vi.fn();
 const showToast = vi.fn();
 vi.mock("@/lib/toast", () => ({
@@ -101,8 +102,8 @@ describe("/admin/productos (EH-71)", () => {
     expect(screen.getByRole("search")).toBeVisible();
     expect(screen.getByText("2 productos")).toBeVisible();
     const table = screen.getByRole("table");
-    expect(within(table).getByText("Producto a")).toBeVisible();
-    expect(within(table).getByText("Producto b")).toBeVisible();
+    expect(within(table).getByRole("rowheader", { name: "Producto a" })).toBeVisible();
+    expect(within(table).getByRole("rowheader", { name: "Producto b" })).toBeVisible();
   });
 
   it("dice '1 producto' en singular", async () => {
@@ -189,6 +190,15 @@ describe("/admin/productos (EH-71)", () => {
 
       expect(showToast).toHaveBeenCalledTimes(1);
       expect(showToast).toHaveBeenCalledWith("Producto cargado", expect.any(String));
+      expect(replace).toHaveBeenCalledWith("/admin/productos");
+    });
+
+    it("tras guardar cambios (?editado=1) muestra 'Cambios guardados'", async () => {
+      getAdminProductsPage.mockResolvedValue(result([product("a")]));
+      await render_({ editado: "1" });
+
+      expect(showToast).toHaveBeenCalledTimes(1);
+      expect(showToast).toHaveBeenCalledWith("Cambios guardados", expect.any(String));
       expect(replace).toHaveBeenCalledWith("/admin/productos");
     });
 

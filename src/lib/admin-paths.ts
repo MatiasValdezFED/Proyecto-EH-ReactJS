@@ -17,3 +17,10 @@ export const ADMIN_NEW_PRODUCT_PATH = "/admin/productos/nuevo";
 
 /** Parámetro con el que la lista se entera de que se acaba de cargar un producto (muestra el aviso). */
 export const PRODUCT_CREATED_PARAM = "creado";
+
+/** Parámetro con el que la lista se entera de que se acaban de guardar cambios en un producto. */
+export const PRODUCT_UPDATED_PARAM = "editado";
+
+/** Edición de un producto (EH-73). */
+export const adminEditProductPath = (id: string) =>
+  `/admin/productos/${encodeURIComponent(id)}/editar`;

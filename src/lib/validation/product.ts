@@ -72,13 +72,8 @@ const stockField = z
   .transform(Number)
   .pipe(z.number().max(PRODUCT_STOCK_MAX, `El stock no puede superar ${PRODUCT_STOCK_MAX}.`));
 
-/**
- * Datos del formulario tal como los escribe la persona (todo texto) y como los recibe la Server
- * Action. En la salida, `price` ya son **centavos** y `stock` un entero.
- */
-export const productFormSchema = z.object({
-  /** Identificador generado en el formulario: hace idempotente un doble envío. */
-  id: z.uuid("Recargá la página e intentá de nuevo."),
+/** Campos que comparten el alta y la edición. */
+const productFields = {
   title: z
     .string()
     .trim()
@@ -97,10 +92,32 @@ export const productFormSchema = z.object({
   /** URL de la foto ya subida, o vacío si no hay. La Server Action la verifica antes de usarla. */
   imageUrl: z.string().trim().max(500),
   published: z.boolean(),
+};
+
+/**
+ * Datos del formulario de alta tal como los escribe la persona (todo texto) y como los recibe la
+ * Server Action. En la salida, `price` ya son **centavos** y `stock` un entero.
+ */
+export const productFormSchema = z.object({
+  /** Identificador generado en el formulario: hace idempotente un doble envío. */
+  id: z.uuid("Recargá la página e intentá de nuevo."),
+  ...productFields,
 });
 
-export type ProductFormField = keyof z.input<typeof productFormSchema>;
+/**
+ * Datos del formulario de edición (EH-73). El `id` es el del producto existente: puede ser un id de
+ * Firestore (no UUID). `originalStock` es el stock con el que se abrió el formulario: sirve para no
+ * pisar el stock si no se tocó (ver `updateProduct`).
+ */
+export const productUpdateSchema = z.object({
+  id: z.string().trim().min(1, "Falta el producto.").max(100, "El producto no es válido."),
+  ...productFields,
+  originalStock: stockField,
+});
+
+export type ProductFormField = keyof z.input<typeof productUpdateSchema>;
 export type ProductFormValues = z.input<typeof productFormSchema>;
+export type ProductUpdateValues = z.input<typeof productUpdateSchema>;
 
 /** Producto listo para guardar: precio en centavos y sin foto como `null`. */
 export type ProductInput = {
@@ -114,22 +131,75 @@ export type ProductInput = {
   published: boolean;
 };
 
+export type ProductUpdateInput = ProductInput & { originalStock: number };
+
 export type ProductFieldErrors = Partial<Record<ProductFormField, string>>;
 
 export type ParsedProduct =
   { ok: true; data: ProductInput } | { ok: false; errors: ProductFieldErrors };
 
-/** Valida los datos del formulario; con error devuelve un mensaje (el primero) por campo. */
+export type ParsedProductUpdate =
+  { ok: true; data: ProductUpdateInput } | { ok: false; errors: ProductFieldErrors };
+
+/** Un mensaje (el primero) por campo, a partir de los problemas de Zod. */
+function firstErrorPerField(issues: readonly z.core.$ZodIssue[]): ProductFieldErrors {
+  const errors: ProductFieldErrors = {};
+  for (const issue of issues) {
+    const field = issue.path[0] as ProductFormField | undefined;
+    if (field) errors[field] ??= issue.message;
+  }
+  return errors;
+}
+
+/** Valida los datos del formulario de alta; con error devuelve un mensaje (el primero) por campo. */
 export function parseProductInput(input: unknown): ParsedProduct {
   const parsed = productFormSchema.safeParse(input);
-  if (!parsed.success) {
-    const errors: ProductFieldErrors = {};
-    for (const issue of parsed.error.issues) {
-      const field = issue.path[0] as ProductFormField | undefined;
-      if (field) errors[field] ??= issue.message;
-    }
-    return { ok: false, errors };
-  }
+  if (!parsed.success) return { ok: false, errors: firstErrorPerField(parsed.error.issues) };
   const { price, imageUrl, ...rest } = parsed.data;
   return { ok: true, data: { ...rest, priceCents: price, imageUrl: imageUrl || null } };
 }
+
+/** Igual que `parseProductInput`, para el formulario de edición. */
+export function parseProductUpdate(input: unknown): ParsedProductUpdate {
+  const parsed = productUpdateSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, errors: firstErrorPerField(parsed.error.issues) };
+  const { price, imageUrl, ...rest } = parsed.data;
+  return { ok: true, data: { ...rest, priceCents: price, imageUrl: imageUrl || null } };
+}
+
+/**
+ * Centavos → texto para precargar el campo de precio al editar: `123450` → `"1234,50"` y
+ * `150000` → `"1500"`. Es la inversa de `parsePriceToCents` (sin separador de miles).
+ */
+export function centsToPriceInput(cents: number): string {
+  const whole = Math.floor(cents / 100);
+  const decimals = cents % 100;
+  return decimals === 0 ? String(whole) : `${whole},${String(decimals).padStart(2, "0")}`;
+}
+
+/**
+ * Ajuste rápido de stock desde la lista (EH-73): sumar o restar unidades (`delta`) o fijar un valor
+ * (`value`). El tope del `delta` evita un ajuste absurdo por un error de tipeo.
+ */
+export const STOCK_DELTA_MAX = 1000;
+
+export const stockAdjustSchema = z.object({
+  id: z.string().trim().min(1).max(100),
+  change: z.discriminatedUnion("kind", [
+    z.object({
+      kind: z.literal("delta"),
+      delta: z
+        .number()
+        .int()
+        .min(-STOCK_DELTA_MAX)
+        .max(STOCK_DELTA_MAX)
+        .refine((delta) => delta !== 0),
+    }),
+    z.object({
+      kind: z.literal("set"),
+      value: z.number().int().min(0).max(PRODUCT_STOCK_MAX),
+    }),
+  ]),
+});
+
+export type StockAdjustInput = z.infer<typeof stockAdjustSchema>;

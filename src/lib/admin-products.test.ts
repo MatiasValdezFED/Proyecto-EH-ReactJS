@@ -2,6 +2,7 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  getAdminProductById,
   getAdminProducts,
   getAdminProductsPage,
   getAdminSummary,
@@ -303,6 +304,39 @@ describe("getAdminProductsPage (EH-71)", () => {
     requireAdmin.mockRejectedValue(new Error("NEXT_NOT_FOUND"));
 
     await expect(getAdminProductsPage(defaults)).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(select).not.toHaveBeenCalled();
+  });
+});
+
+describe("getAdminProductById (EH-73)", () => {
+  beforeEach(() => {
+    select.mockReset();
+    requireAdmin.mockReset();
+    requireAdmin.mockResolvedValue({ user: { role: "admin" } });
+  });
+
+  const byId = (rows: unknown[]) => {
+    const chain = {
+      from: () => chain,
+      where: () => chain,
+      limit: () => Promise.resolve(rows),
+    };
+    select.mockReturnValueOnce(chain);
+  };
+
+  it("devuelve el producto, publicado u oculto", async () => {
+    byId([hidden]);
+    expect(await getAdminProductById("b")).toEqual(hidden);
+  });
+
+  it("devuelve null si el id no existe", async () => {
+    byId([]);
+    expect(await getAdminProductById("nada")).toBeNull();
+  });
+
+  it("verifica la sesión de administradora antes de consultar la base", async () => {
+    requireAdmin.mockRejectedValue(new Error("NEXT_HTTP_ERROR_FALLBACK;404"));
+    await expect(getAdminProductById("a")).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
     expect(select).not.toHaveBeenCalled();
   });
 });
