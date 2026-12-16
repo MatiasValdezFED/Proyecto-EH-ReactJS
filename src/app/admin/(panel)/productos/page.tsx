@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import AdminProductFilters from "@/components/admin/products/AdminProductFilters";
 import AdminPagination from "@/components/admin/products/AdminPagination";
 import AdminProductList from "@/components/admin/products/AdminProductList";
+import ProductCreatedToast from "@/components/admin/products/ProductCreatedToast";
 import EmptyState from "@/components/admin/EmptyState";
 import PageHeader from "@/components/admin/PageHeader";
 import { Button } from "@/components/ui";
+import { ADMIN_NEW_PRODUCT_PATH, PRODUCT_CREATED_PARAM } from "@/lib/admin-paths";
 import {
   buildAdminProductsHref,
   hasActiveFilters,
@@ -28,7 +30,9 @@ export default async function AdminProductsPage({
 }) {
   // Cada página del panel verifica la sesión por su cuenta: el layout no alcanza.
   await requireAdmin();
-  const filters = parseAdminProductFilters(await searchParams);
+  const params = await searchParams;
+  const filters = parseAdminProductFilters(params);
+  const justCreated = params[PRODUCT_CREATED_PARAM] === "1";
   const { items, total, page, pageCount } = await getAdminProductsPage(filters);
   const filtered = hasActiveFilters(filters);
 
@@ -36,18 +40,13 @@ export default async function AdminProductsPage({
   if (total === 0 && !filtered) {
     return (
       <>
+        <ProductCreatedToast show={justCreated} />
         <PageHeader title="Mis productos" text="Todo lo que cargaste, publicado u oculto." />
         <EmptyState
           title="Todavía no cargaste productos"
           text="Cuando cargues el primero, lo vas a ver acá con su stock y su estado."
         >
-          {/* Sin enlace: la pantalla de alta llega con EH-72. */}
-          <Button disabled aria-describedby="alta-pronto">
-            Cargar el primer producto
-          </Button>
-          <p id="alta-pronto" className={styles.soon}>
-            Esta opción llega pronto.
-          </p>
+          <Button href={ADMIN_NEW_PRODUCT_PATH}>Cargar el primer producto</Button>
         </EmptyState>
       </>
     );
@@ -55,7 +54,12 @@ export default async function AdminProductsPage({
 
   return (
     <>
-      <PageHeader title="Mis productos" text="Todo lo que cargaste, publicado u oculto." />
+      <ProductCreatedToast show={justCreated} />
+      <PageHeader
+        title="Mis productos"
+        text="Todo lo que cargaste, publicado u oculto."
+        actions={<Button href={ADMIN_NEW_PRODUCT_PATH}>Cargar producto</Button>}
+      />
       <AdminProductFilters
         query={filters.query}
         category={filters.category}

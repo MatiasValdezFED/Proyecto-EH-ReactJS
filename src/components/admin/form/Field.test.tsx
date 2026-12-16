@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { SelectField, TextAreaField, TextField } from "./Field";
+import { FileField, SelectField, TextAreaField, TextField } from "./Field";
 
 describe("campos del panel (EH-68)", () => {
   describe("TextField", () => {
@@ -90,5 +90,37 @@ describe("campos del panel (EH-68)", () => {
       expect(screen.getByRole("alert")).toHaveTextContent("Elegí una categoría.");
       expect(screen.getByLabelText("Categoría")).toHaveAttribute("aria-invalid", "true");
     });
+  });
+});
+
+describe("FileField (EH-72)", () => {
+  it("la ayuda queda pegada al selector y la vista previa va después", () => {
+    render(
+      <FileField label="Foto" hint="JPEG, PNG o WebP, hasta 5 MB.">
+        <p>Vista previa</p>
+      </FileField>,
+    );
+    const input = screen.getByLabelText("Foto");
+    const hint = screen.getByText("JPEG, PNG o WebP, hasta 5 MB.");
+    const preview = screen.getByText("Vista previa");
+
+    expect(input).toHaveAttribute("type", "file");
+    expect(input.getAttribute("aria-describedby")).toContain(hint.id);
+    // Orden en el documento: selector → ayuda → vista previa.
+    expect(input.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(hint.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("el error también queda antes de la vista previa", () => {
+    render(
+      <FileField label="Foto" error="El archivo no es una imagen válida.">
+        <p>Vista previa</p>
+      </FileField>,
+    );
+    const alert = screen.getByRole("alert");
+    expect(
+      alert.compareDocumentPosition(screen.getByText("Vista previa")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 });

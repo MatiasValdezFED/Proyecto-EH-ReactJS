@@ -9,8 +9,13 @@ vi.mock("@/lib/session", () => ({ requireAdmin: () => requireAdmin() }));
 vi.mock("@/lib/admin-products", () => ({
   getAdminProductsPage: (...args: unknown[]) => getAdminProductsPage(...args),
 }));
+const replace = vi.fn();
+const showToast = vi.fn();
+vi.mock("@/lib/toast", () => ({
+  showToast: (...args: unknown[]) => showToast(...args),
+}));
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn() }),
+  useRouter: () => ({ replace }),
   usePathname: () => "/admin/productos",
 }));
 
@@ -40,6 +45,8 @@ const render_ = async (params: Record<string, string | string[] | undefined> = {
 beforeEach(() => {
   requireAdmin.mockReset();
   getAdminProductsPage.mockReset();
+  replace.mockReset();
+  showToast.mockReset();
   requireAdmin.mockResolvedValue({ user: { role: "admin" } });
   getAdminProductsPage.mockResolvedValue(result([product("a")]));
 });
@@ -156,14 +163,50 @@ describe("/admin/productos (EH-71)", () => {
       expect(screen.queryByRole("table")).not.toBeInTheDocument();
     });
 
-    it("'Cargar el primer producto' no lleva a una página inexistente: está apagado y lo explica", async () => {
+    it("'Cargar el primer producto' lleva a la pantalla de alta", async () => {
       getAdminProductsPage.mockResolvedValue(result([], 0));
       await render_();
 
-      const button = screen.getByRole("button", { name: "Cargar el primer producto" });
-      expect(button).toBeDisabled();
-      expect(button).toHaveAccessibleDescription("Esta opción llega pronto.");
-      expect(screen.queryByRole("link", { name: /Cargar/ })).not.toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Cargar el primer producto" })).toHaveAttribute(
+        "href",
+        "/admin/productos/nuevo",
+      );
+    });
+
+    it("con productos cargados ofrece 'Cargar producto' en el encabezado", async () => {
+      getAdminProductsPage.mockResolvedValue(result([product("a")]));
+      await render_();
+
+      expect(screen.getByRole("link", { name: "Cargar producto" })).toHaveAttribute(
+        "href",
+        "/admin/productos/nuevo",
+      );
+    });
+
+    it("tras cargar un producto (?creado=1) muestra el aviso una vez y limpia la dirección", async () => {
+      getAdminProductsPage.mockResolvedValue(result([product("a")]));
+      await render_({ creado: "1" });
+
+      expect(showToast).toHaveBeenCalledTimes(1);
+      expect(showToast).toHaveBeenCalledWith("Producto cargado", expect.any(String));
+      expect(replace).toHaveBeenCalledWith("/admin/productos");
+    });
+
+    it("sin ?creado no muestra ningún aviso", async () => {
+      getAdminProductsPage.mockResolvedValue(result([product("a")]));
+      await render_();
+
+      expect(showToast).not.toHaveBeenCalled();
+    });
+
+    it("marca 'Sin foto' al producto que usa la imagen genérica", async () => {
+      getAdminProductsPage.mockResolvedValue(
+        result([product("a", { imageUrl: "/images/products/fallback.svg" }), product("b")]),
+      );
+      await render_();
+
+      // Cada producto se dibuja dos veces (tabla y tarjetas): solo el "a" tiene la marca.
+      expect(screen.getAllByText("Sin foto")).toHaveLength(2);
     });
 
     it("con filtros sin resultados lo dice, mantiene los filtros y ofrece limpiarlos", async () => {

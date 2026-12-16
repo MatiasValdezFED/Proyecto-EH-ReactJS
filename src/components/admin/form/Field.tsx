@@ -23,8 +23,15 @@ function FieldShell({
   hint,
   error,
   className,
+  below,
   children,
-}: FieldBase & { id: string; className?: string; children: ReactNode }) {
+}: FieldBase & {
+  id: string;
+  className?: string;
+  /** Contenido extra debajo de la ayuda y del error (por ejemplo, una vista previa). */
+  below?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className={cx(styles.field, className)}>
       <label htmlFor={id} className={styles.label}>
@@ -42,6 +49,7 @@ function FieldShell({
           {error}
         </p>
       )}
+      {below}
     </div>
   );
 }
@@ -144,6 +152,46 @@ export function SelectField({
           {children}
         </select>
       </div>
+    </FieldShell>
+  );
+}
+
+export type FileFieldProps = FieldBase &
+  Omit<ComponentPropsWithRef<"input">, "id" | "type"> & {
+    id?: string;
+    /** Vista previa u otros controles que van debajo del selector. */
+    children?: ReactNode;
+  };
+
+/** Selector de archivo con etiqueta. En el celular, con `accept="image/*"`, permite sacar la foto. */
+export function FileField({
+  label,
+  optional,
+  hint,
+  error,
+  id: idProp,
+  className,
+  children,
+  ...rest
+}: FileFieldProps) {
+  const { id, describedBy } = useFieldIds(idProp, { label, hint, error });
+  return (
+    <FieldShell
+      id={id}
+      label={label}
+      optional={optional}
+      hint={hint}
+      error={error}
+      below={children}
+    >
+      <input
+        {...rest}
+        id={id}
+        type="file"
+        className={cx(styles.control, styles.file, className)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+      />
     </FieldShell>
   );
 }
