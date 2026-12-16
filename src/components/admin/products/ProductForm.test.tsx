@@ -4,9 +4,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CATEGORIES } from "@/lib/categories";
 
 const createProduct = vi.fn();
+const updateProduct = vi.fn();
 const uploadProductImage = vi.fn();
 vi.mock("@/app/admin/(panel)/productos/nuevo/actions", () => ({
   createProduct: (...args: unknown[]) => createProduct(...args),
+}));
+vi.mock("@/app/admin/(panel)/productos/[id]/editar/actions", () => ({
+  updateProduct: (...args: unknown[]) => updateProduct(...args),
 }));
 vi.mock("@/lib/images/client-upload", () => ({
   uploadProductImage: (...args: unknown[]) => uploadProductImage(...args),
@@ -225,5 +229,152 @@ describe("ProductForm (EH-72)", () => {
       const [first, second] = createProduct.mock.calls.map(([input]) => input.id);
       expect(first).toBe(second);
     });
+  });
+});
+
+describe("ProductForm: editar un producto (EH-73)", () => {
+  const product = {
+    id: "firestore-1",
+    title: "Lana merino",
+    category: "lanas",
+    description: "Suave",
+    priceCents: 123450,
+    stock: 20,
+    imageUrl: PHOTO_URL,
+    published: false,
+  };
+
+  beforeEach(() => {
+    updateProduct.mockResolvedValue({ ok: false, message: "No pudimos guardar los cambios." });
+  });
+
+  it("precarga todos los datos: el precio vuelve a pesos y la foto actual se ve", () => {
+    render(<ProductForm product={product} />);
+
+    expect(screen.getByRole("form", { name: "Editar un producto" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Nombre")).toHaveValue("Lana merino");
+    expect(screen.getByLabelText("Categoría")).toHaveValue("lanas");
+    expect(screen.getByLabelText(/^Descripción/)).toHaveValue("Suave");
+    expect(screen.getByLabelText(/Precio/)).toHaveValue("1234,50");
+    expect(screen.getByLabelText("Stock")).toHaveValue("20");
+    expect(screen.getByLabelText(/Mostrar en la tienda/)).not.toBeChecked();
+    expect(screen.getByAltText("Foto actual del producto")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeInTheDocument();
+  });
+
+  it("aclara que cambiar el precio no altera los pedidos anteriores", () => {
+    render(<ProductForm product={product} />);
+    expect(screen.getByText(/no modifica los pedidos que ya se hicieron/)).toBeInTheDocument();
+  });
+
+  it("guarda con updateProduct, con el mismo id y la foto actual sin tocar", async () => {
+    const user = userEvent.setup();
+    render(<ProductForm product={product} />);
+    await user.clear(screen.getByLabelText(/Precio/));
+    await user.type(screen.getByLabelText(/Precio/), "1.300,25");
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+    await waitFor(() => expect(updateProduct).toHaveBeenCalledTimes(1));
+    expect(createProduct).not.toHaveBeenCalled();
+    expect(updateProduct).toHaveBeenCalledWith({
+      id: "firestore-1",
+      title: "Lana merino",
+      category: "lanas",
+      description: "Suave",
+      price: "1.300,25",
+      stock: "20",
+      originalStock: "20",
+      imageUrl: PHOTO_URL,
+      published: false,
+    });
+    expect(uploadProductImage).not.toHaveBeenCalled();
+  });
+
+  it("manda el stock original aparte para que el servidor sepa si se lo tocó", async () => {
+    const user = userEvent.setup();
+    render(<ProductForm product={product} />);
+    await user.clear(screen.getByLabelText("Stock"));
+    await user.type(screen.getByLabelText("Stock"), "35");
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+    await waitFor(() => expect(updateProduct).toHaveBeenCalled());
+    expect(updateProduct).toHaveBeenCalledWith(
+      expect.objectContaining({ stock: "35", originalStock: "20" }),
+    );
+  });
+
+  it("'Quitar foto' lo deja sin foto y 'Deshacer' la recupera", async () => {
+    const user = userEvent.setup();
+    render(<ProductForm product={product} />);
+    await user.click(screen.getByRole("button", { name: "Quitar foto" }));
+    expect(screen.getByText(/va a quedar sin foto/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    await waitFor(() => expect(updateProduct).toHaveBeenCalled());
+    expect(updateProduct).toHaveBeenCalledWith(expect.objectContaining({ imageUrl: "" }));
+
+    await user.click(screen.getByRole("button", { name: "Deshacer" }));
+    expect(screen.getByAltText("Foto actual del producto")).toBeInTheDocument();
+  });
+
+  it("elegir otra foto la sube al guardar y manda su URL en lugar de la actual", async () => {
+    const user = userEvent.setup();
+    const newUrl = "https://abc.public.blob.vercel-storage.com/products/nueva.png";
+    uploadProductImage.mockResolvedValue({ ok: true, url: newUrl });
+    render(<ProductForm product={product} />);
+    await user.upload(screen.getByLabelText(/^Foto/), photo("otra.png"));
+    expect(screen.getByAltText("Vista previa de la foto elegida")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+    await waitFor(() => expect(updateProduct).toHaveBeenCalled());
+    expect(uploadProductImage).toHaveBeenCalledTimes(1);
+    expect(updateProduct).toHaveBeenCalledWith(expect.objectContaining({ imageUrl: newUrl }));
+  });
+
+  it("descartar la foto nueva vuelve a mostrar la actual", async () => {
+    const user = userEvent.setup();
+    render(<ProductForm product={product} />);
+    await user.upload(screen.getByLabelText(/^Foto/), photo("otra.png"));
+    await user.click(screen.getByRole("button", { name: "Quitar foto" }));
+
+    expect(screen.queryByAltText("Vista previa de la foto elegida")).not.toBeInTheDocument();
+    expect(screen.getByAltText("Foto actual del producto")).toBeInTheDocument();
+  });
+
+  it("un producto sin foto no muestra 'Foto actual'", () => {
+    render(<ProductForm product={{ ...product, imageUrl: "/images/products/fallback.svg" }} />);
+    expect(screen.queryByAltText("Foto actual del producto")).not.toBeInTheDocument();
+  });
+
+  it("valida igual que el alta y no envía nada si falta algo", async () => {
+    const user = userEvent.setup();
+    render(<ProductForm product={product} />);
+    await user.clear(screen.getByLabelText("Nombre"));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+    expect(screen.getByText("Escribí el nombre del producto.")).toBeInTheDocument();
+    expect(updateProduct).not.toHaveBeenCalled();
+  });
+
+  it("si el servidor falla conserva los cambios y muestra el mensaje", async () => {
+    const user = userEvent.setup();
+    render(<ProductForm product={product} />);
+    await user.type(screen.getByLabelText("Nombre"), " XL");
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+    expect(await screen.findByText("No pudimos guardar los cambios.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Nombre")).toHaveValue("Lana merino XL");
+  });
+
+  it("un doble clic no envía dos veces", async () => {
+    const user = userEvent.setup();
+    let finish: (value: unknown) => void = () => undefined;
+    updateProduct.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    render(<ProductForm product={product} />);
+    await user.dblClick(screen.getByRole("button", { name: "Guardar cambios" }));
+
+    await waitFor(() => expect(updateProduct).toHaveBeenCalledTimes(1));
+    await act(async () => finish({ ok: false, message: "No pudimos guardar los cambios." }));
+    expect(updateProduct).toHaveBeenCalledTimes(1);
   });
 });

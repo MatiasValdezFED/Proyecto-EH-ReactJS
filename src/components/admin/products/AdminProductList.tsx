@@ -1,10 +1,12 @@
 import ProductImage from "@/components/products/ProductImage";
-import { Card } from "@/components/ui";
+import { Button, Card } from "@/components/ui";
+import { adminEditProductPath } from "@/lib/admin-paths";
 import type { AdminProductRow } from "@/lib/admin-products";
 import { CATEGORIES } from "@/lib/categories";
 import { formatDate, formatPrice } from "@/lib/format";
 import styles from "./AdminProductList.module.css";
 import { NoPhotoBadge, PublishedBadge, StockBadge } from "./ProductStatusBadges";
+import StockAdjuster from "./StockAdjuster";
 
 const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
   CATEGORIES.map(({ slug, label }) => [slug, label]),
@@ -51,6 +53,9 @@ export default function AdminProductList({ products }: { products: AdminProductR
               <th scope="col">Stock</th>
               <th scope="col">Estado</th>
               <th scope="col">Cargado</th>
+              <th scope="col">
+                <span className="sr-only">Acciones</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -66,7 +71,12 @@ export default function AdminProductList({ products }: { products: AdminProductR
                 <td className={styles.number}>{formatPrice(product.priceCents)}</td>
                 <td>
                   <span className={styles.stockCell}>
-                    <span className={styles.stock}>{product.stock}</span>
+                    <StockAdjuster
+                      key={`${product.id}-${product.stock}`}
+                      productId={product.id}
+                      title={product.title}
+                      stock={product.stock}
+                    />
                     <StockBadge stock={product.stock} />
                   </span>
                 </td>
@@ -77,6 +87,11 @@ export default function AdminProductList({ products }: { products: AdminProductR
                   </span>
                 </td>
                 <td className={styles.date}>{formatDate(product.createdAt)}</td>
+                <td className={styles.actions}>
+                  <Button href={adminEditProductPath(product.id)} variant="secondary">
+                    Editar <span className="sr-only">{product.title}</span>
+                  </Button>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -99,15 +114,26 @@ export default function AdminProductList({ products }: { products: AdminProductR
                 {CATEGORY_LABELS[product.category] ?? product.category} ·{" "}
                 <span className={styles.price}>{formatPrice(product.priceCents)}</span>
               </p>
-              <p className={styles.meta}>
-                Stock: <span className={styles.stock}>{product.stock}</span>
-              </p>
+              <div className={styles.stockRow}>
+                <span className={styles.meta}>Stock</span>
+                <StockAdjuster
+                  key={`${product.id}-${product.stock}`}
+                  productId={product.id}
+                  title={product.title}
+                  stock={product.stock}
+                />
+              </div>
               <p className={styles.badges}>
                 <StockBadge stock={product.stock} />
                 <PublishedBadge published={product.published} />
                 <NoPhotoBadge imageUrl={product.imageUrl} />
               </p>
               <p className={styles.date}>Cargado el {formatDate(product.createdAt)}</p>
+              <p className={styles.cardActions}>
+                <Button href={adminEditProductPath(product.id)} variant="secondary">
+                  Editar <span className="sr-only">{product.title}</span>
+                </Button>
+              </p>
             </div>
           </Card>
         ))}

@@ -55,6 +55,32 @@ export async function getAdminProducts(): Promise<AdminProductView[]> {
 }
 
 /**
+ * Un producto por su `id` para precargar la edición (EH-73), publicado u oculto, o `null` si no
+ * existe. Como el resto de las consultas del panel, **verifica ella misma la sesión** de
+ * administradora antes de consultar la base.
+ */
+export async function getAdminProductById(id: string): Promise<AdminProductView | null> {
+  await requireAdmin();
+  const [row] = await db
+    .select({
+      id: products.id,
+      title: products.title,
+      description: products.description,
+      priceCents: products.priceCents,
+      stock: products.stock,
+      imageUrl: products.imageUrl,
+      category: products.category,
+      published: products.published,
+      createdAt: products.createdAt,
+      updatedAt: products.updatedAt,
+    })
+    .from(products)
+    .where(eq(products.id, id))
+    .limit(1);
+  return row ?? null;
+}
+
+/**
  * Contadores del inicio del panel (total, publicados, ocultos, agotados y con stock bajo). Trae solo
  * `published` y `stock` de cada producto. Como `getAdminProducts`, **verifica ella misma la sesión**
  * de administradora antes de consultar la base.

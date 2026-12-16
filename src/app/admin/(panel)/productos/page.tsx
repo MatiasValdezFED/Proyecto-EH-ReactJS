@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import AdminProductFilters from "@/components/admin/products/AdminProductFilters";
 import AdminPagination from "@/components/admin/products/AdminPagination";
 import AdminProductList from "@/components/admin/products/AdminProductList";
-import ProductCreatedToast from "@/components/admin/products/ProductCreatedToast";
+import ProductFlashToast from "@/components/admin/products/ProductFlashToast";
 import EmptyState from "@/components/admin/EmptyState";
 import PageHeader from "@/components/admin/PageHeader";
 import { Button } from "@/components/ui";
-import { ADMIN_NEW_PRODUCT_PATH, PRODUCT_CREATED_PARAM } from "@/lib/admin-paths";
+import {
+  ADMIN_NEW_PRODUCT_PATH,
+  PRODUCT_CREATED_PARAM,
+  PRODUCT_UPDATED_PARAM,
+} from "@/lib/admin-paths";
 import {
   buildAdminProductsHref,
   hasActiveFilters,
@@ -32,7 +36,13 @@ export default async function AdminProductsPage({
   await requireAdmin();
   const params = await searchParams;
   const filters = parseAdminProductFilters(params);
-  const justCreated = params[PRODUCT_CREATED_PARAM] === "1";
+  // Aviso tras cargar o editar un producto (las acciones redirigen con un parámetro).
+  const flash =
+    params[PRODUCT_CREATED_PARAM] === "1"
+      ? "Producto cargado"
+      : params[PRODUCT_UPDATED_PARAM] === "1"
+        ? "Cambios guardados"
+        : null;
   const { items, total, page, pageCount } = await getAdminProductsPage(filters);
   const filtered = hasActiveFilters(filters);
 
@@ -40,7 +50,7 @@ export default async function AdminProductsPage({
   if (total === 0 && !filtered) {
     return (
       <>
-        <ProductCreatedToast show={justCreated} />
+        <ProductFlashToast message={flash} />
         <PageHeader title="Mis productos" text="Todo lo que cargaste, publicado u oculto." />
         <EmptyState
           title="Todavía no cargaste productos"
@@ -54,7 +64,7 @@ export default async function AdminProductsPage({
 
   return (
     <>
-      <ProductCreatedToast show={justCreated} />
+      <ProductFlashToast message={flash} />
       <PageHeader
         title="Mis productos"
         text="Todo lo que cargaste, publicado u oculto."

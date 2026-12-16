@@ -9,8 +9,21 @@
   object-fit: cover;
 }
 
-.stock {
-  font-weight: var(--weight-semibold);
+.stockRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+
+.body .cardActions {
+  margin-top: var(--space-3);
+}
+
+.actions {
+  text-align: right;
+  white-space: nowrap;
 }
 
 .date {
