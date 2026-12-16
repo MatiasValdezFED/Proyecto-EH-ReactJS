@@ -122,11 +122,11 @@
   cursor: pointer;
 }
 
-.signOut:hover:not(:disabled) {
+.signOut:hover:not([aria-disabled="true"]) {
   background-color: var(--color-surface-tint);
 }
 
-.signOut:disabled {
+.signOut[aria-disabled="true"] {
   opacity: 0.6;
   cursor: wait;
 }

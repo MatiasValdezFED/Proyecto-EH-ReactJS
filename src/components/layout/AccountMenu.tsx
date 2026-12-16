@@ -89,10 +89,12 @@ export default function AccountMenu() {
   }
 
   function handleBlur(event: React.FocusEvent) {
-    // El foco salió del botón y del panel (Tab hacia otro lado): se cierra.
-    if (open && !containerRef.current?.contains(event.relatedTarget as Node | null)) {
-      setOpen(false);
-    }
+    // El foco pasó a otro elemento fuera del botón y del panel (Tab hacia otro lado): se cierra.
+    // Sin destino (`relatedTarget` nulo) no se cierra: pasa cuando el elemento enfocado se deshabilita
+    // o desaparece, y cerrar ahí ocultaría el mensaje de error de "Cerrar sesión". Tocar afuera ya lo
+    // cubre el `pointerdown` de arriba.
+    const next = event.relatedTarget as Node | null;
+    if (open && next && !containerRef.current?.contains(next)) setOpen(false);
   }
 
   function handleSignOut() {
@@ -158,7 +160,8 @@ export default function AccountMenu() {
           type="button"
           className={styles.signOut}
           onClick={handleSignOut}
-          disabled={isSigningOut}
+          // `aria-disabled` y no `disabled`: así el botón no pierde el foco mientras espera.
+          aria-disabled={isSigningOut}
         >
           {isSigningOut ? "Cerrando sesión..." : "Cerrar sesión"}
         </button>

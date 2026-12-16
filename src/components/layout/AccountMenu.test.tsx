@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -179,6 +179,39 @@ describe("AccountMenu (EH-66)", () => {
       );
     });
 
+    it("el panel no se cierra si el foco se pierde sin destino (el botón se deshabilita)", async () => {
+      // Regresión (CI de EH-66): al pulsar "Cerrar sesión" el botón perdía el foco sin
+      // `relatedTarget` y el panel se cerraba, ocultando el mensaje de error.
+      const user = userEvent.setup();
+      render(<AccountMenu />);
+      const trigger = screen.getByRole("button", { name: "Cuenta de Ana Pérez" });
+      await user.click(trigger);
+      const signOut = screen.getByRole("button", { name: "Cerrar sesión" });
+      signOut.focus();
+
+      fireEvent.blur(signOut, { relatedTarget: null });
+
+      expect(trigger).toHaveAttribute("aria-expanded", "true");
+      expect(signOut).toBeVisible();
+    });
+
+    it("mientras cierra la sesión el botón conserva el foco (no se deshabilita del todo)", async () => {
+      const user = userEvent.setup();
+      let finish: (value: unknown) => void = () => undefined;
+      auth.signOut.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+      render(<AccountMenu />);
+      await user.click(screen.getByRole("button", { name: "Cuenta de Ana Pérez" }));
+      await user.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+
+      const busyButton = await screen.findByRole("button", { name: "Cerrando sesión..." });
+      expect(busyButton).toHaveAttribute("aria-disabled", "true");
+      expect(busyButton).toHaveFocus();
+      // Un segundo clic no manda otro pedido.
+      await user.click(busyButton);
+      expect(auth.signOut).toHaveBeenCalledTimes(1);
+      finish({ error: null });
+    });
+
     it("si no se pudo cerrar la sesión lo avisa y no refresca", async () => {
       const user = userEvent.setup();
       auth.signOut.mockResolvedValue({ error: { status: 500 } });
@@ -188,6 +221,11 @@ describe("AccountMenu (EH-66)", () => {
 
       expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos cerrar la sesión");
       expect(navigation.refresh).not.toHaveBeenCalled();
+      // El panel sigue abierto: el error se ve.
+      expect(screen.getByRole("button", { name: "Cuenta de Ana Pérez" })).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
     });
 
     it("si se cae la conexión al cerrar la sesión también lo avisa", async () => {
