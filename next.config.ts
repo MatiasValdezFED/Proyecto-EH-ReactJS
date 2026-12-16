@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
         hostname: "*.public.blob.vercel-storage.com",
         pathname: "/products/**",
       },
+      // Foto de perfil de quien ingresa con Google (EH-66): solo se muestra en el menú de cuenta.
+      { protocol: "https", hostname: "lh3.googleusercontent.com", pathname: "/a/**" },
     ],
   },
   // El panel (EH-67) no se indexa ni se guarda en cachés. Además del `<meta robots>` y de robots.txt,

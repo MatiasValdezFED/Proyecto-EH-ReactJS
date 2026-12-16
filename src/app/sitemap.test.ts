@@ -27,9 +27,10 @@ describe("sitemap", () => {
       expect(urls).toContain(`https://entre-hilos.example.com/category/${slug}`);
     }
     expect(urls).toContain("https://entre-hilos.example.com/nosotros");
+    expect(urls).toContain("https://entre-hilos.example.com/privacidad");
     expect(urls).toContain("https://entre-hilos.example.com/item/p1");
     expect(urls).toContain("https://entre-hilos.example.com/item/p2");
-    expect(urls).toHaveLength(1 + 1 + CATEGORIES.length + 2);
+    expect(urls).toHaveLength(1 + 1 + 1 + CATEGORIES.length + 2);
   });
 
   it("no incluye el carrito ni el checkout", async () => {
@@ -38,6 +39,8 @@ describe("sitemap", () => {
     const urls = (await sitemap()).map((entry) => entry.url);
 
     expect(urls.some((url) => url.includes("/cart") || url.includes("/checkout"))).toBe(false);
+    // La pantalla de ingreso es de servicio: no va al sitemap.
+    expect(urls.some((url) => url.includes("/ingresar"))).toBe(false);
   });
 
   it("no incluye ninguna ruta del panel (EH-67)", async () => {

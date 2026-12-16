@@ -71,4 +71,12 @@ describe("Footer (EH-23, EH-54)", () => {
   it("el CSS del footer no anima nada", () => {
     expect(readCss("components", "layout", "Footer.module.css")).not.toMatch(MOTION_DECLARATION);
   });
+
+  it("enlaza la política de privacidad (EH-66)", () => {
+    render(<Footer />);
+    expect(screen.getByRole("link", { name: "Política de privacidad" })).toHaveAttribute(
+      "href",
+      "/privacidad",
+    );
+  });
 });

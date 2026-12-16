@@ -5,6 +5,7 @@ import { upsertAdminAccount } from "./admin-account";
 import {
   buildAuthOptions,
   getSocialProviders,
+  isGoogleConfigured,
   SESSION_MAX_AGE_SECONDS,
   SESSION_UPDATE_AGE_SECONDS,
   SIGN_IN_MAX_PER_IP,
@@ -312,5 +313,123 @@ describe("cambio de contraseña de la administradora (EH-68)", () => {
     });
 
     expect(rejected.status).toBe(401);
+  });
+});
+
+describe("ingreso de clientes con Google (EH-66)", () => {
+  const ADMIN_EMAIL = "duena@example.com";
+
+  /**
+   * Una instancia con las opciones reales de `buildAuthOptions`, pero con Google simulado: el
+   * `idToken` se da por válido y el perfil sale de `profile`. Así se ejercita la lógica de cuentas de
+   * Better Auth (alta, vinculación, rol) sin llamar a Google.
+   */
+  type GoogleProfile = { id: string; email: string; name: string };
+
+  /** `idToken` sin firmar con el perfil adentro: la verificación de la firma está simulada. */
+  function googleIdToken(profile: GoogleProfile) {
+    const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+    return [
+      encode({ alg: "none", typ: "JWT" }),
+      encode({
+        sub: profile.id,
+        email: profile.email,
+        email_verified: true,
+        name: profile.name,
+        picture: "https://example.com/a.png",
+      }),
+      "firma",
+    ].join(".");
+  }
+
+  function createGoogleAuth(profile: GoogleProfile) {
+    const store: Record<string, Record<string, unknown>[]> = {
+      user: [],
+      session: [],
+      account: [],
+      verification: [],
+      rateLimit: [],
+    };
+    const options = buildAuthOptions(memoryAdapter(store), env);
+    const auth = betterAuth({
+      ...options,
+      socialProviders: {
+        google: {
+          clientId: "id-de-prueba",
+          clientSecret: "secreto-de-prueba",
+          verifyIdToken: async () => true,
+        },
+      },
+    });
+    return { auth, store, token: googleIdToken(profile) };
+  }
+
+  async function signInWithGoogle({ auth, token }: ReturnType<typeof createGoogleAuth>) {
+    const response = await auth.api.signInSocial({
+      body: { provider: "google", idToken: { token } },
+      asResponse: true,
+    });
+    const body = response.ok ? null : ((await response.clone().json()) as { code?: string });
+    return { status: response.status, code: body?.code, response };
+  }
+
+  it("la vinculación automática por email está desactivada", () => {
+    const { auth } = createTestAuth();
+    expect(auth.options.account).toMatchObject({ accountLinking: { enabled: false } });
+  });
+
+  it("un cliente nuevo que entra con Google queda con el rol customer", async () => {
+    const test = createGoogleAuth({ id: "google-ana", email: "ana@example.com", name: "Ana" });
+    const { store } = test;
+    const { status, response } = await signInWithGoogle(test);
+
+    expect(status).toBe(200);
+    expect(store.user).toHaveLength(1);
+    expect(store.user[0]).toMatchObject({ email: "ana@example.com", role: "customer" });
+    expect(store.account[0]).toMatchObject({ providerId: "google", accountId: "google-ana" });
+    expect(response.headers.get("set-cookie")).toContain("session_token");
+  });
+
+  it("el mismo cliente puede volver a entrar sin duplicar la cuenta ni cambiar el rol", async () => {
+    const test = createGoogleAuth({ id: "google-ana", email: "ana@example.com", name: "Ana" });
+    const { store } = test;
+    await signInWithGoogle(test);
+    const second = await signInWithGoogle(test);
+
+    expect(second.status).toBe(200);
+    expect(store.user).toHaveLength(1);
+    expect(store.account).toHaveLength(1);
+    expect(store.user[0]).toMatchObject({ role: "customer" });
+  });
+
+  it("un Google con el email de la administradora no se vincula a su cuenta ni hereda el rol", async () => {
+    const test = createGoogleAuth({
+      id: "google-impostor",
+      email: ADMIN_EMAIL,
+      name: "Otra persona",
+    });
+    const { auth, store } = test;
+    await upsertAdminAccount(await auth.$context, {
+      email: ADMIN_EMAIL,
+      password: PASSWORD,
+      name: "Dueña",
+    });
+    const accountsBefore = store.account.length;
+    const result = await signInWithGoogle(test);
+
+    // El ingreso falla por la vinculación (no por otro motivo): no hay sesión y no se crea ni se
+    // vincula ninguna cuenta de Google.
+    expect(result).toMatchObject({ status: 401, code: "OAUTH_LINK_ERROR" });
+    expect(store.session).toHaveLength(0);
+    expect(store.account).toHaveLength(accountsBefore);
+    expect(store.account.some((row) => row.providerId === "google")).toBe(false);
+    expect(store.user).toHaveLength(1);
+    expect(store.user[0]).toMatchObject({ email: ADMIN_EMAIL, role: "admin" });
+  });
+
+  it("isGoogleConfigured pide las dos variables", () => {
+    expect(isGoogleConfigured({ GOOGLE_CLIENT_ID: "a", GOOGLE_CLIENT_SECRET: "b" })).toBe(true);
+    expect(isGoogleConfigured({ GOOGLE_CLIENT_ID: "a" })).toBe(false);
+    expect(isGoogleConfigured({})).toBe(false);
   });
 });

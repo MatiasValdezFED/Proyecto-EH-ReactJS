@@ -6,8 +6,8 @@ import { ADMIN_LOGIN_PATH } from "@/lib/admin-paths";
 import { auth } from "@/lib/auth";
 import { isAdminRole } from "@/lib/roles";
 
-/** Adónde se manda a un cliente sin sesión. La página la crea EH-66 (login con Google). */
-export const LOGIN_PATH = "/login";
+/** Adónde se manda a un cliente sin sesión. La pantalla de ingreso con Google (EH-66). */
+export const LOGIN_PATH = "/ingresar";
 
 export { ADMIN_LOGIN_PATH };
 

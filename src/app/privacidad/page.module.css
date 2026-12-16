@@ -1,0 +1,53 @@
+/* Política de privacidad (EH-66). Solo tokens. Texto largo: ancho de lectura cómodo. */
+
+.page {
+  flex: 1;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  padding-block: var(--space-10) var(--space-12);
+}
+
+.article {
+  max-width: 44rem;
+  line-height: var(--leading-normal);
+}
+
+.article p,
+.article ul {
+  margin: 0 0 var(--space-4);
+}
+
+.article ul {
+  padding-left: var(--space-6);
+}
+
+.article li + li {
+  margin-top: var(--space-1);
+}
+
+.title {
+  margin: 0 0 var(--space-4);
+  color: var(--color-brand);
+  font-size: var(--text-3xl);
+}
+
+.lead {
+  font-size: var(--text-lg);
+}
+
+.heading {
+  margin: var(--space-8) 0 var(--space-3);
+  color: var(--color-brand);
+  font-size: var(--text-xl);
+}
+
+.article a {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.back {
+  margin-top: var(--space-8);
+}

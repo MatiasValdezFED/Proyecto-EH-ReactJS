@@ -1,0 +1,66 @@
+/* Pantalla de ingreso de clientes (EH-66). Solo tokens. */
+
+.page {
+  flex: 1;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  padding-block: var(--space-8) var(--space-12);
+}
+
+.header {
+  margin-bottom: var(--space-6);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-3xl);
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--color-error-soft);
+  border: 1px solid var(--color-error);
+  color: var(--color-error);
+}
+
+.unavailable {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.legal {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.legal a,
+.back a {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.back {
+  margin: var(--space-6) 0 0;
+  text-align: center;
+}
+
+.back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
