@@ -13,6 +13,11 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: navigation.push }),
 }));
 
+// La sesión se consulta por red desde el menú de cuenta (EH-66): acá se simula sin sesión.
+vi.mock("@/lib/auth-client", () => ({
+  authClient: { useSession: () => ({ data: null, isPending: false }), signOut: vi.fn() },
+}));
+
 function renderNavBar() {
   return render(
     <CartProvider>
@@ -31,6 +36,15 @@ describe("NavBar", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     document.body.style.overflow = "";
+  });
+
+  it("tiene el enlace 'Ingresar' del menú de cuenta, que vuelve a la página actual (EH-66)", () => {
+    navigation.pathname = "/category/lanas";
+    renderNavBar();
+    expect(screen.getByRole("link", { name: "Ingresar" })).toHaveAttribute(
+      "href",
+      "/ingresar?volver=%2Fcategory%2Flanas",
+    );
   });
 
   it("el logo se pide con una ruta absoluta, para que cargue en cualquier ruta (EH-31)", () => {

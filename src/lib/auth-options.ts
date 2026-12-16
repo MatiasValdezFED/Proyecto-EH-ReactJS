@@ -42,12 +42,15 @@ function emailFrom(body: unknown): string | null {
   return typeof email === "string" && email.trim() !== "" ? email : null;
 }
 
+/** `true` si están las dos variables de Google: sin ellas el ingreso con Google queda desactivado. */
+export function isGoogleConfigured(env: Env): boolean {
+  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+}
+
 /** Google es opcional: los Preview Deployments no tienen sus variables y el sitio debe seguir andando. */
 export function getSocialProviders(env: Env): BetterAuthOptions["socialProviders"] {
-  const clientId = env.GOOGLE_CLIENT_ID;
-  const clientSecret = env.GOOGLE_CLIENT_SECRET;
-  if (!clientId || !clientSecret) return {};
-  return { google: { clientId, clientSecret } };
+  if (!isGoogleConfigured(env)) return {};
+  return { google: { clientId: env.GOOGLE_CLIENT_ID!, clientSecret: env.GOOGLE_CLIENT_SECRET! } };
 }
 
 export function buildAuthOptions(
@@ -71,6 +74,11 @@ export function buildAuthOptions(
       maxPasswordLength: ADMIN_PASSWORD_MAX_LENGTH,
     },
     socialProviders: getSocialProviders(env),
+    // Sin vinculación automática por email (EH-66): por defecto, un Google con el mismo email que una
+    // cuenta existente se vincularía a ella y entraría con su rol. Así, quien llegue con el email de la
+    // administradora no obtiene su cuenta ni su rol: el ingreso falla ("account not linked"). Los
+    // clientes que ya entraron con Google siguen entrando, porque su cuenta de Google ya está vinculada.
+    account: { accountLinking: { enabled: false } },
     session: {
       expiresIn: SESSION_MAX_AGE_SECONDS,
       updateAge: SESSION_UPDATE_AGE_SECONDS,

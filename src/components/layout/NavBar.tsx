@@ -10,6 +10,7 @@ import { useCart } from "@/components/cart/CartProvider";
 import { Container, Drawer, IconButton } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { CATEGORIES } from "@/lib/categories";
+import AccountMenu from "./AccountMenu";
 import CartWidget from "./CartWidget";
 import HeaderSearch from "./HeaderSearch";
 import styles from "./NavBar.module.css";
@@ -107,6 +108,7 @@ export default function NavBar() {
 
           <div className={styles.actions}>
             <HeaderSearch />
+            <AccountMenu />
             {/* El carrito queda fuera del panel para que se vea siempre. Abre el mini-carrito; la
                 página completa (/cart) se alcanza con "Ver carrito" dentro de él. */}
             <button

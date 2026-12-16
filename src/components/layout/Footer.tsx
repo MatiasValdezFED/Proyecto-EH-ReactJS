@@ -71,7 +71,12 @@ export default function Footer() {
           </div>
         </div>
 
-        <p className={styles.legal}>© {SITE_TITLE}</p>
+        <p className={styles.legal}>
+          © {SITE_TITLE} ·{" "}
+          <Link href="/privacidad" prefetch={false} className={styles.legalLink}>
+            Política de privacidad
+          </Link>
+        </p>
       </Container>
     </footer>
   );

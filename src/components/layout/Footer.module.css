@@ -101,6 +101,13 @@ a.cta:hover:not([aria-disabled="true"]) {
   opacity: 0.85;
 }
 
+.legalLink {
+  display: inline-block;
+  padding-block: var(--space-2);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 @media (min-width: 576px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
