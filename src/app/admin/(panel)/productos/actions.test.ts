@@ -11,17 +11,24 @@ const select = vi.fn();
 const set = vi.fn();
 const where = vi.fn();
 const returning = vi.fn();
+const deleteFrom = vi.fn();
+const deleteProductImage = vi.fn();
+const limit = vi.fn();
 
 vi.mock("@/lib/session", () => ({ requireAdmin: () => requireAdmin() }));
+vi.mock("@/lib/images/storage", () => ({
+  deleteProductImage: (...args: unknown[]) => deleteProductImage(...args),
+}));
 vi.mock("next/cache", () => ({ revalidatePath: (...args: unknown[]) => revalidatePath(...args) }));
 vi.mock("@/db", () => ({
   db: {
     update: (...args: unknown[]) => update(...args),
     select: (...args: unknown[]) => select(...args),
+    delete: (...args: unknown[]) => deleteFrom(...args),
   },
 }));
 
-import { adjustStock } from "./actions";
+import { adjustStock, deleteProduct, setProductPublished } from "./actions";
 
 const dialect = new PgDialect();
 const renderStock = () => {
@@ -37,6 +44,11 @@ beforeEach(() => {
   where.mockReturnValue({ returning });
   set.mockReturnValue({ where });
   update.mockReturnValue({ set });
+  // delete().where().returning() y select().from().where().limit()
+  deleteFrom.mockReturnValue({ where: () => ({ returning }) });
+  limit.mockResolvedValue([]);
+  select.mockReturnValue({ from: () => ({ where: () => ({ limit }) }) });
+  deleteProductImage.mockResolvedValue(undefined);
 });
 
 describe("adjustStock (EH-73)", () => {
@@ -132,5 +144,144 @@ describe("adjustStock (EH-73)", () => {
     returning.mockRejectedValue(new Error("db caída"));
     const result = await adjustStock({ id: "a", change: { kind: "delta", delta: 1 } });
     expect(result).toMatchObject({ ok: false, message: expect.stringContaining("No pudimos") });
+  });
+});
+
+describe("setProductPublished (EH-74)", () => {
+  beforeEach(() => {
+    returning.mockResolvedValue([{ published: false }]);
+  });
+
+  it("rechaza a un no-admin: no toca la base", async () => {
+    requireAdmin.mockRejectedValue(new Error("NEXT_HTTP_ERROR_FALLBACK;404"));
+    await expect(setProductPublished({ id: "a", published: false })).rejects.toThrow(
+      "NEXT_HTTP_ERROR_FALLBACK;404",
+    );
+    expect(update).not.toHaveBeenCalled();
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("rechaza datos inválidos", async () => {
+    for (const input of [
+      null,
+      {},
+      { id: "a" },
+      { id: "", published: true },
+      { id: "a", published: "no" },
+    ]) {
+      expect(await setProductPublished(input), JSON.stringify(input)).toMatchObject({ ok: false });
+    }
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("oculta el producto y refresca la tienda al instante", async () => {
+    await expect(setProductPublished({ id: "abc", published: false })).resolves.toEqual({
+      ok: true,
+      published: false,
+    });
+    expect(set).toHaveBeenCalledWith({ published: false });
+    expect(revalidatePath).toHaveBeenCalledWith("/");
+    expect(revalidatePath).toHaveBeenCalledWith("/category/[category]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/item/abc");
+    expect(revalidatePath).toHaveBeenCalledWith("/admin/productos");
+  });
+
+  it("lo vuelve a mostrar", async () => {
+    returning.mockResolvedValue([{ published: true }]);
+    await expect(setProductPublished({ id: "abc", published: true })).resolves.toEqual({
+      ok: true,
+      published: true,
+    });
+    expect(set).toHaveBeenCalledWith({ published: true });
+  });
+
+  it("avisa si el producto ya no existe y si falla la base", async () => {
+    returning.mockResolvedValue([]);
+    expect(await setProductPublished({ id: "a", published: true })).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("ya no existe"),
+    });
+    returning.mockRejectedValue(new Error("db caída"));
+    expect(await setProductPublished({ id: "a", published: true })).toMatchObject({ ok: false });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+});
+
+describe("deleteProduct (EH-74)", () => {
+  const foreignKeyError = () => Object.assign(new Error("violates foreign key"), { code: "23503" });
+  beforeEach(() => {
+    returning.mockResolvedValue([
+      { imageUrl: "https://x.public.blob.vercel-storage.com/products/a.png" },
+    ]);
+  });
+
+  it("rechaza a un no-admin: no borra nada", async () => {
+    requireAdmin.mockRejectedValue(new Error("NEXT_HTTP_ERROR_FALLBACK;404"));
+    await expect(deleteProduct({ id: "a" })).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+    expect(deleteFrom).not.toHaveBeenCalled();
+    expect(deleteProductImage).not.toHaveBeenCalled();
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("rechaza datos inválidos sin tocar la base", async () => {
+    for (const input of [null, {}, { id: "" }, { id: 3 }]) {
+      expect(await deleteProduct(input), JSON.stringify(input)).toMatchObject({ ok: false });
+    }
+    expect(deleteFrom).not.toHaveBeenCalled();
+  });
+
+  it("elimina un producto sin pedidos, borra su foto y refresca la tienda y el panel", async () => {
+    await expect(deleteProduct({ id: "abc" })).resolves.toEqual({ ok: true });
+    expect(deleteProductImage).toHaveBeenCalledWith(
+      "https://x.public.blob.vercel-storage.com/products/a.png",
+    );
+    expect(revalidatePath).toHaveBeenCalledWith("/");
+    expect(revalidatePath).toHaveBeenCalledWith("/item/abc");
+    expect(revalidatePath).toHaveBeenCalledWith("/admin/productos");
+  });
+
+  it("con pedidos la clave foránea lo rechaza: no se borra nada y se ofrece ocultarlo", async () => {
+    returning.mockRejectedValue(foreignKeyError());
+    const result = await deleteProduct({ id: "abc" });
+    expect(result).toMatchObject({
+      ok: false,
+      reason: "has-orders",
+      message: expect.stringContaining("ocultarlo"),
+    });
+    // Ni la foto ni la tienda se tocan.
+    expect(deleteProductImage).not.toHaveBeenCalled();
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("reconoce la violación de clave foránea aunque Drizzle la envuelva", async () => {
+    returning.mockRejectedValue(new Error("Failed query", { cause: foreignKeyError() }));
+    expect(await deleteProduct({ id: "abc" })).toMatchObject({ ok: false, reason: "has-orders" });
+  });
+
+  it("otro error de la base no se confunde con 'tiene pedidos'", async () => {
+    returning.mockRejectedValue(new Error("db caída"));
+    expect(await deleteProduct({ id: "abc" })).toMatchObject({ ok: false, reason: "error" });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("avisa si el producto ya no existe", async () => {
+    returning.mockResolvedValue([]);
+    expect(await deleteProduct({ id: "abc" })).toMatchObject({
+      ok: false,
+      reason: "error",
+      message: expect.stringContaining("ya no existe"),
+    });
+  });
+
+  it("no borra la foto si otro producto la usa", async () => {
+    limit.mockResolvedValue([{ id: "otro" }]);
+    await expect(deleteProduct({ id: "abc" })).resolves.toEqual({ ok: true });
+    expect(deleteProductImage).not.toHaveBeenCalled();
+  });
+
+  it("si falla el borrado de la foto, el producto igual quedó eliminado", async () => {
+    deleteProductImage.mockRejectedValue(new Error("blob caído"));
+    await expect(deleteProduct({ id: "abc" })).resolves.toEqual({ ok: true });
+    expect(revalidatePath).toHaveBeenCalledWith("/admin/productos");
   });
 });

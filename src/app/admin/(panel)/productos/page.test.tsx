@@ -202,6 +202,14 @@ describe("/admin/productos (EH-71)", () => {
       expect(replace).toHaveBeenCalledWith("/admin/productos");
     });
 
+    it("tras eliminar un producto (?eliminado=1) muestra 'Producto eliminado' (EH-74)", async () => {
+      getAdminProductsPage.mockResolvedValue(result([product("a")]));
+      await render_({ eliminado: "1" });
+
+      expect(showToast).toHaveBeenCalledWith("Producto eliminado", expect.any(String));
+      expect(replace).toHaveBeenCalledWith("/admin/productos");
+    });
+
     it("sin ?creado no muestra ningún aviso", async () => {
       getAdminProductsPage.mockResolvedValue(result([product("a")]));
       await render_();
