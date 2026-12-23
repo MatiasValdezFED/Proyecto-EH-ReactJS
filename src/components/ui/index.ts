@@ -12,3 +12,5 @@ export { default as Drawer } from "./Drawer";
 export type { DrawerProps } from "./Drawer";
 export { default as IconButton } from "./IconButton";
 export type { IconButtonProps } from "./IconButton";
+export { default as ConfirmDialog } from "./ConfirmDialog";
+export type { ConfirmDialogProps } from "./ConfirmDialog";

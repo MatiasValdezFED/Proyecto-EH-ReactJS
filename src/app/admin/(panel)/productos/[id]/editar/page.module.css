@@ -1,0 +1,19 @@
+/* Bloque "Retirar de la venta" de la edición de un producto (EH-74). */
+
+.retire {
+  margin-top: var(--space-6);
+}
+
+.retireTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.retireText {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+}

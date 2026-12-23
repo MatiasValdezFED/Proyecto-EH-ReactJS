@@ -12,6 +12,13 @@ vi.mock("@/lib/admin-products", () => ({
   getAdminProductById: (...args: unknown[]) => getAdminProductById(...args),
 }));
 vi.mock("next/navigation", () => ({ notFound: () => notFound() }));
+const actions = vi.fn();
+vi.mock("@/components/admin/products/ProductActions", () => ({
+  default: (props: { productId: string; published: boolean; afterDelete?: string }) => {
+    actions(props);
+    return <div data-testid="acciones" />;
+  },
+}));
 vi.mock("@/components/admin/products/ProductForm", () => ({
   default: (props: { product?: { id: string } }) => {
     form(props);
@@ -76,5 +83,17 @@ describe("/admin/productos/[id]/editar (EH-73)", () => {
       published: true,
     });
     expect(await generateMetadata()).toEqual({ title: "Editar producto" });
+  });
+
+  it("ofrece ocultar/mostrar y eliminar (EH-74); al eliminar vuelve a la lista", async () => {
+    getAdminProductById.mockResolvedValue({ ...product, published: false });
+    await render_();
+    expect(screen.getByRole("heading", { name: /Retirar de la venta/ })).toBeVisible();
+    expect(actions).toHaveBeenCalledWith({
+      productId: "firestore-1",
+      title: "Lana merino",
+      published: false,
+      afterDelete: "list",
+    });
   });
 });

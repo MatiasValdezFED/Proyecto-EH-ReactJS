@@ -1,0 +1,14 @@
+/* Ocultar/mostrar y eliminar un producto (EH-74). */
+
+.actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* "Eliminar" destruye algo: se pinta de rojo, también al pasar el mouse. */
+.delete,
+.delete:hover:not(:disabled) {
+  color: var(--color-error);
+}

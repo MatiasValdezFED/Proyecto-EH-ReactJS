@@ -6,6 +6,7 @@ import { CATEGORIES } from "@/lib/categories";
 import { formatDate, formatPrice } from "@/lib/format";
 import styles from "./AdminProductList.module.css";
 import { NoPhotoBadge, PublishedBadge, StockBadge } from "./ProductStatusBadges";
+import ProductActions from "./ProductActions";
 import StockAdjuster from "./StockAdjuster";
 
 const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
@@ -31,8 +32,8 @@ function Thumbnail({ product }: { product: AdminProductRow }) {
  * siete columnas obligaría a deslizar de costado). Son dos presentaciones del mismo dato y el CSS
  * muestra una u otra: la oculta no está en el árbol de accesibilidad.
  *
- * Las filas todavía no enlazan a la edición ni traen acciones: llegan con EH-73 (editar y ajustar
- * stock) y EH-74 (ocultar y eliminar), que se suman acá.
+ * Cada producto trae sus acciones: editar (EH-73), ajustar el stock (EH-73), ocultar o mostrar y
+ * eliminar (EH-74).
  */
 export default function AdminProductList({ products }: { products: AdminProductRow[] }) {
   return (
@@ -88,9 +89,16 @@ export default function AdminProductList({ products }: { products: AdminProductR
                 </td>
                 <td className={styles.date}>{formatDate(product.createdAt)}</td>
                 <td className={styles.actions}>
-                  <Button href={adminEditProductPath(product.id)} variant="secondary">
-                    Editar <span className="sr-only">{product.title}</span>
-                  </Button>
+                  <span className={styles.actionGroup}>
+                    <Button href={adminEditProductPath(product.id)} variant="secondary" size="sm">
+                      Editar <span className="sr-only">{product.title}</span>
+                    </Button>
+                    <ProductActions
+                      productId={product.id}
+                      title={product.title}
+                      published={product.published}
+                    />
+                  </span>
                 </td>
               </tr>
             ))}
@@ -130,9 +138,14 @@ export default function AdminProductList({ products }: { products: AdminProductR
               </p>
               <p className={styles.date}>Cargado el {formatDate(product.createdAt)}</p>
               <p className={styles.cardActions}>
-                <Button href={adminEditProductPath(product.id)} variant="secondary">
+                <Button href={adminEditProductPath(product.id)} variant="secondary" size="sm">
                   Editar <span className="sr-only">{product.title}</span>
                 </Button>
+                <ProductActions
+                  productId={product.id}
+                  title={product.title}
+                  published={product.published}
+                />
               </p>
             </div>
           </Card>

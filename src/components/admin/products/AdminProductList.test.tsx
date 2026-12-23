@@ -3,7 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 import type { AdminProductRow } from "@/lib/admin-products";
 import AdminProductList from "./AdminProductList";
 
-vi.mock("@/app/admin/(panel)/productos/actions", () => ({ adjustStock: vi.fn() }));
+vi.mock("@/app/admin/(panel)/productos/actions", () => ({
+  adjustStock: vi.fn(),
+  setProductPublished: vi.fn(),
+  deleteProduct: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 
 const base: AdminProductRow = {
   id: "a",
@@ -122,5 +127,19 @@ describe("AdminProductList (EH-71)", () => {
         name: "Restar una unidad de Hilo de coser",
       }),
     ).toBeDisabled();
+  });
+
+  it("cada producto trae Ocultar o Mostrar según su estado, y Eliminar (EH-74)", () => {
+    render(<AdminProductList products={products} />);
+    const publishedRow = rowOf("Lana merino");
+    expect(within(publishedRow).getByRole("button", { name: "Ocultar Lana merino" })).toBeVisible();
+    expect(
+      within(publishedRow).getByRole("button", { name: "Eliminar Lana merino" }),
+    ).toBeVisible();
+    const hiddenRow = rowOf("Hilo de coser");
+    expect(within(hiddenRow).getByRole("button", { name: "Mostrar Hilo de coser" })).toBeVisible();
+    // También en las tarjetas del celular.
+    expect(within(cards()).getByRole("button", { name: "Mostrar Hilo de coser" })).toBeVisible();
+    expect(within(cards()).getByRole("button", { name: "Eliminar Cierre 20 cm" })).toBeVisible();
   });
 });

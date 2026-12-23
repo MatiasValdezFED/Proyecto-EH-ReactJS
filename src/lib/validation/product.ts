@@ -203,3 +203,14 @@ export const stockAdjustSchema = z.object({
 });
 
 export type StockAdjustInput = z.infer<typeof stockAdjustSchema>;
+
+/** Mostrar u ocultar un producto de la tienda (EH-74). */
+export const publishedChangeSchema = z.object({
+  id: z.string().trim().min(1).max(100),
+  published: z.boolean(),
+});
+
+/** Eliminar un producto (EH-74). */
+export const productIdSchema = z.object({
+  id: z.string().trim().min(1).max(100),
+});

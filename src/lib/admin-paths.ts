@@ -21,6 +21,9 @@ export const PRODUCT_CREATED_PARAM = "creado";
 /** Parámetro con el que la lista se entera de que se acaban de guardar cambios en un producto. */
 export const PRODUCT_UPDATED_PARAM = "editado";
 
+/** Parámetro con el que la lista se entera de que se acaba de eliminar un producto (EH-74). */
+export const PRODUCT_DELETED_PARAM = "eliminado";
+
 /** Edición de un producto (EH-73). */
 export const adminEditProductPath = (id: string) =>
   `/admin/productos/${encodeURIComponent(id)}/editar`;

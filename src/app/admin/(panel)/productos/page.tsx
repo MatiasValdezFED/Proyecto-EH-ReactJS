@@ -9,6 +9,7 @@ import { Button } from "@/components/ui";
 import {
   ADMIN_NEW_PRODUCT_PATH,
   PRODUCT_CREATED_PARAM,
+  PRODUCT_DELETED_PARAM,
   PRODUCT_UPDATED_PARAM,
 } from "@/lib/admin-paths";
 import {
@@ -36,13 +37,15 @@ export default async function AdminProductsPage({
   await requireAdmin();
   const params = await searchParams;
   const filters = parseAdminProductFilters(params);
-  // Aviso tras cargar o editar un producto (las acciones redirigen con un parámetro).
+  // Aviso tras cargar, editar o eliminar un producto (las acciones redirigen con un parámetro).
   const flash =
     params[PRODUCT_CREATED_PARAM] === "1"
       ? "Producto cargado"
       : params[PRODUCT_UPDATED_PARAM] === "1"
         ? "Cambios guardados"
-        : null;
+        : params[PRODUCT_DELETED_PARAM] === "1"
+          ? "Producto eliminado"
+          : null;
   const { items, total, page, pageCount } = await getAdminProductsPage(filters);
   const filtered = hasActiveFilters(filters);
 
