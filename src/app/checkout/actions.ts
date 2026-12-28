@@ -10,10 +10,23 @@ import { orderInputSchema } from "@/lib/validation/order";
 
 export type CreateOrderResult =
   | { ok: true; orderId: string }
-  | { ok: false; message: string; fieldErrors?: Record<string, string[]> };
+  | {
+      ok: false;
+      message: string;
+      fieldErrors?: Record<string, string[]>;
+      /** Producto que ya no se vende: el cliente lo nombra con los datos de su carrito. */
+      unavailableProductId?: string;
+    };
 
 /** Error con un texto apto para mostrar al usuario; al lanzarlo dentro de la transacción la revierte. */
-class OrderRejectedError extends Error {}
+class OrderRejectedError extends Error {
+  constructor(
+    message: string,
+    readonly unavailableProductId?: string,
+  ) {
+    super(message);
+  }
+}
 
 const GENERIC_ERROR_MESSAGE = "No pudimos procesar tu pedido. Intentá de nuevo en unos minutos.";
 
@@ -59,6 +72,7 @@ export async function createOrder(input: unknown): Promise<CreateOrderResult> {
           built.code === "OUT_OF_STOCK"
             ? `No hay stock suficiente de "${built.title}". Quedan ${built.available} unidades.`
             : "Uno de los productos de tu carrito ya no está disponible.",
+          built.code === "PRODUCT_NOT_FOUND" ? built.productId : undefined,
         );
       }
 
@@ -102,7 +116,11 @@ export async function createOrder(input: unknown): Promise<CreateOrderResult> {
     return { ok: true, orderId };
   } catch (error) {
     if (error instanceof OrderRejectedError) {
-      return { ok: false, message: error.message };
+      return {
+        ok: false,
+        message: error.message,
+        unavailableProductId: error.unavailableProductId,
+      };
     }
     // Solo datos técnicos: el error de Drizzle trae los valores de la consulta (nombre, teléfono y
     // email del cliente) y no debe llegar a los logs.

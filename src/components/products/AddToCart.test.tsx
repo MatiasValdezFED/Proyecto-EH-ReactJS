@@ -166,9 +166,10 @@ describe("AddToCart: barra fija y confirmación (EH-52)", () => {
 
       await user.click(screen.getByRole("button", { name: "Agregar al carrito" }));
       expect(screen.getAllByText("¡Agregado!")).toHaveLength(2); // panel y barra
-      expect(screen.getByRole("status", { hidden: true })).toHaveTextContent(
-        "Producto agregado al carrito",
-      );
+      // Hay otra región `status` en la página (los avisos del mini-carrito).
+      expect(
+        screen.getByText("Producto agregado al carrito").closest("[role=status]"),
+      ).not.toBeNull();
 
       await act(async () => {
         vi.advanceTimersByTime(ADDED_FEEDBACK_MS);

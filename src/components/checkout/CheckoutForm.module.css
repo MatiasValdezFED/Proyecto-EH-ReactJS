@@ -93,3 +93,15 @@
     grid-template-columns: minmax(0, 1fr) 26rem;
   }
 }
+
+/* Mientras se revalida el carrito (EH-79) el contenido ocupa su lugar pero no se ve. */
+.layout[data-checking] {
+  visibility: hidden;
+}
+
+/* Fuera del flujo: que aparezca y desaparezca no mueve nada. */
+.checking {
+  position: absolute;
+  margin: 0;
+  color: var(--color-text-muted);
+}

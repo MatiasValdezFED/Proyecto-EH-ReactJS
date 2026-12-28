@@ -105,3 +105,26 @@ describe("readStoredCart / writeStoredCart", () => {
     expect(() => writeStoredCart([lana])).not.toThrow();
   });
 });
+
+// Regresión (EH-79): las fotos subidas desde el panel viven en Vercel Blob y el carrito solo
+// aceptaba rutas locales, así que al recargar se descartaba entero.
+describe("parseStoredCart con imágenes subidas desde el panel", () => {
+  const item = { productId: "p", title: "Lana", priceCents: 1, stock: 1, quantity: 1 };
+  const parse = (imageUrl: string) =>
+    parseStoredCart(JSON.stringify({ items: [{ ...item, imageUrl }] }));
+
+  it("acepta una foto de Vercel Blob", () => {
+    expect(parse("https://abc123.public.blob.vercel-storage.com/products/foto.png")).toHaveLength(
+      1,
+    );
+  });
+
+  it.each([
+    "https://ejemplo.com/products/foto.png",
+    "https://public.blob.vercel-storage.com.ejemplo.com/products/foto.png",
+    "http://abc123.public.blob.vercel-storage.com/products/foto.png",
+    "//abc123.public.blob.vercel-storage.com/products/foto.png",
+  ])("rechaza %s", (imageUrl) => {
+    expect(parse(imageUrl)).toEqual([]);
+  });
+});

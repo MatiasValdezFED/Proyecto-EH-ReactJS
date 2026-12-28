@@ -57,6 +57,7 @@ describe("createOrder y productos ocultos (EH-70)", () => {
     expect(await createOrder(input)).toEqual({
       ok: false,
       message: "Uno de los productos de tu carrito ya no está disponible.",
+      unavailableProductId: PRODUCT_ID,
     });
   });
 });

@@ -1,3 +1,6 @@
+import type { CartAvailability } from "@/lib/cart-availability";
+import { reconcileCart, type CartChange } from "./reconcileCart";
+
 /** Producto dentro del carrito. Los precios van en centavos, igual que en la base de datos. */
 export type CartItem = {
   productId: string;
@@ -12,6 +15,8 @@ export type CartState = {
   items: CartItem[];
   /** `true` cuando ya se leyó el carrito guardado. Antes no hay que mostrar ni guardar nada. */
   hydrated: boolean;
+  /** Cambios detectados al revalidar que todavía no se descartaron. */
+  changes: CartChange[];
 };
 
 export type CartAction =
@@ -19,10 +24,13 @@ export type CartAction =
   | { type: "REMOVE"; productId: string }
   | { type: "SET_QUANTITY"; productId: string; quantity: number }
   | { type: "CLEAR" }
+  /** Corrige el carrito con el estado actual de los productos (EH-79). */
+  | { type: "RECONCILE"; availability: CartAvailability }
+  | { type: "DISMISS_CHANGES" }
   /** Reemplaza el carrito por el guardado (al montar o cuando cambia en otra pestaña). */
   | { type: "HYDRATE"; items: CartItem[] };
 
-export const initialCartState: CartState = { items: [], hydrated: false };
+export const initialCartState: CartState = { items: [], hydrated: false, changes: [] };
 
 /**
  * Reducer puro del carrito.
@@ -43,14 +51,17 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       }
 
       const existing = state.items.find((cartItem) => cartItem.productId === item.productId);
+      // Un aviso viejo sobre este producto deja de tener sentido al volver a agregarlo.
+      const changes = state.changes.filter((change) => change.productId !== item.productId);
       // Se usan los datos del producto que llegan ahora (stock y precio pueden haber cambiado).
       const nextQuantity = Math.min((existing?.quantity ?? 0) + quantity, item.stock);
 
       if (!existing) {
-        return { ...state, items: [...state.items, { ...item, quantity: nextQuantity }] };
+        return { ...state, changes, items: [...state.items, { ...item, quantity: nextQuantity }] };
       }
       return {
         ...state,
+        changes,
         items: state.items.map((cartItem) =>
           cartItem.productId === item.productId ? { ...item, quantity: nextQuantity } : cartItem,
         ),
@@ -82,9 +93,21 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       };
     }
     case "CLEAR":
-      return { ...state, items: [] };
+      return { ...state, items: [], changes: [] };
+    case "RECONCILE": {
+      const { items, changes } = reconcileCart(state.items, action.availability);
+      if (items === state.items) return state;
+      // De un mismo producto y tipo queda solo el aviso más nuevo.
+      const kept = state.changes.filter(
+        (old) =>
+          !changes.some((next) => next.productId === old.productId && next.type === old.type),
+      );
+      return { ...state, items, changes: [...kept, ...changes] };
+    }
+    case "DISMISS_CHANGES":
+      return { ...state, changes: [] };
     case "HYDRATE":
-      return { items: action.items, hydrated: true };
+      return { ...state, items: action.items, hydrated: true };
   }
 }
 

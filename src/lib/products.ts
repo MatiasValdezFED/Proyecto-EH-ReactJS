@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, gt, ilike, ne, or, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, ilike, inArray, ne, or, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { products } from "@/db/schema";
 import type { CategorySlug } from "@/lib/categories";
@@ -112,4 +112,13 @@ export async function getProductById(id: string): Promise<ProductView | null> {
     .where(and(isPublished, eq(products.id, id)))
     .limit(1);
   return product ?? null;
+}
+
+/** Los productos publicados entre esos ids, en una sola consulta. Los que faltan no vienen. */
+export async function getPublishedProductsByIds(ids: readonly string[]): Promise<ProductView[]> {
+  if (ids.length === 0) return [];
+  return db
+    .select(productColumns)
+    .from(products)
+    .where(and(isPublished, inArray(products.id, [...ids])));
 }

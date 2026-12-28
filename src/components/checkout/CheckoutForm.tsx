@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { z } from "zod";
 import { createOrder } from "@/app/checkout/actions";
+import CartNotice from "@/components/cart/CartNotice";
 import { useCart } from "@/components/cart/CartProvider";
+import { useCartRevalidation } from "@/components/cart/useCartRevalidation";
 import { Button, Card, Container } from "@/components/ui";
 import { orderInputSchema } from "@/lib/validation/order";
 import CheckoutField from "./CheckoutField";
@@ -46,7 +48,8 @@ const AUTOCOMPLETE: Record<FieldName, string> = {
  * muestran todos. El resumen va al lado (escritorio) o arriba y plegable (mobile).
  */
 export default function CheckoutForm() {
-  const { items, hydrated, totalCents, resetCart } = useCart();
+  const { items, hydrated, totalCents, resetCart, revalidateCart } = useCart();
+  const checking = useCartRevalidation("checkout");
   const router = useRouter();
   const [values, setValues] = useState<FormValues>(emptyValues);
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
@@ -93,6 +96,7 @@ export default function CheckoutForm() {
     return (
       <main className={styles.page}>
         <Container size="narrow">
+          <CartNotice />
           <Card padding="lg" tone="tint" className={styles.message}>
             <h1 className={styles.messageTitle}>Tu carrito está vacío</h1>
             <p className={styles.messageText}>Agregá productos para poder finalizar la compra.</p>
@@ -157,8 +161,15 @@ export default function CheckoutForm() {
           router.push(`/checkout/success?order=${encodeURIComponent(result.orderId)}`);
           return;
         }
-        setFormError(result.message);
+        // El producto se nombra con lo que hay en el carrito: el servidor no revela datos de un
+        // producto oculto.
+        const gone = items.find((item) => item.productId === result.unavailableProductId);
+        setFormError(
+          gone ? `"${gone.title}" ya no está disponible. Revisá tu carrito.` : result.message,
+        );
         setServerErrors(result.fieldErrors ?? {});
+        // Algo cambió desde que se abrió la pantalla: se corrige el carrito y se avisa.
+        if (!result.fieldErrors) void revalidateCart(items);
       } catch {
         setFormError("No pudimos procesar tu pedido. Intentá de nuevo en unos minutos.");
       } finally {
@@ -168,7 +179,7 @@ export default function CheckoutForm() {
   }
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} aria-busy={checking || undefined}>
       <Container>
         <header className={styles.header}>
           <h1 className={styles.title}>Finalizar compra</h1>
@@ -179,7 +190,14 @@ export default function CheckoutForm() {
           </p>
         </header>
 
-        <div className={styles.layout}>
+        {checking && (
+          <p className={styles.checking} role="status">
+            Revisando tu carrito…
+          </p>
+        )}
+        <CartNotice />
+
+        <div className={styles.layout} data-checking={checking || undefined}>
           <div className={styles.summary}>
             <CheckoutSummary items={items} totalCents={totalCents} />
           </div>
