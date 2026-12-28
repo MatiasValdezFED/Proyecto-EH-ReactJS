@@ -8,7 +8,9 @@ import QuantityStepper from "@/components/products/QuantityStepper";
 import { Button, Card, Container, IconButton } from "@/components/ui";
 import { formatPrice } from "@/lib/format";
 import styles from "./CartView.module.css";
+import CartNotice from "./CartNotice";
 import { useCart } from "./CartProvider";
+import { useCartRevalidation } from "./useCartRevalidation";
 
 /** Por si el navegador nunca avisa el fin de la animación (pestaña oculta, estilos desactivados). */
 const EXIT_FALLBACK_MS = 600;
@@ -20,6 +22,7 @@ const EXIT_FALLBACK_MS = 600;
  */
 export default function CartView() {
   const { items, hydrated, totalCents, totalUnits, removeItem, setQuantity, clearCart } = useCart();
+  const checking = useCartRevalidation("cart");
   const reduceMotion = useReducedMotion();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -88,6 +91,7 @@ export default function CartView() {
     return (
       <main className={styles.page}>
         <Container size="narrow">
+          <CartNotice />
           <Card className={styles.empty} padding="lg" tone="tint">
             <FaBagShopping className={styles.emptyIcon} aria-hidden="true" />
             <h1 ref={headingRef} tabIndex={-1} className={styles.emptyTitle}>
@@ -106,18 +110,25 @@ export default function CartView() {
   }
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} aria-busy={checking || undefined}>
       <Container>
         <header className={styles.header}>
           <h1 ref={headingRef} tabIndex={-1} className={styles.title}>
             Carrito
           </h1>
-          <p className={styles.count}>
+          {checking && (
+            <p className={styles.checking} role="status">
+              Revisando tu carrito…
+            </p>
+          )}
+          <p className={styles.count} data-checking={checking || undefined}>
             {totalUnits} {totalUnits === 1 ? "unidad" : "unidades"}
           </p>
         </header>
 
-        <div className={styles.layout}>
+        <CartNotice />
+
+        <div className={styles.layout} data-checking={checking || undefined}>
           <ul className={styles.list} aria-label="Productos del carrito">
             {items.map((item) => {
               const isLeaving = leaving.has(item.productId);

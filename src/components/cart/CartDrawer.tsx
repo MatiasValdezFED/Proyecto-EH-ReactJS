@@ -8,7 +8,9 @@ import QuantityStepper from "@/components/products/QuantityStepper";
 import { Button, Drawer, IconButton } from "@/components/ui";
 import { formatPrice } from "@/lib/format";
 import styles from "./CartDrawer.module.css";
+import CartNotice from "./CartNotice";
 import { useCart } from "./CartProvider";
+import { useCartRevalidation } from "./useCartRevalidation";
 
 /** `id` del panel: lo referencia `aria-controls` del botón del carrito en el encabezado. */
 export const CART_DRAWER_ID = "mini-carrito";
@@ -35,6 +37,9 @@ export default function CartDrawer() {
   const [wasOpened, setWasOpened] = useState(false);
   if (drawerOpen && !wasOpened) setWasOpened(true);
 
+  // Cada vez que se abre en una página distinta se comprueba que lo que muestra siga vigente.
+  const checking = useCartRevalidation(drawerOpen ? pathname : null);
+
   const ready = wasOpened && hydrated;
   const hasItems = ready && items.length > 0;
 
@@ -47,7 +52,7 @@ export default function CartDrawer() {
       footer={
         hasItems ? (
           <>
-            <p className={styles.total}>
+            <p className={styles.total} data-checking={checking || undefined}>
               <span>Total</span>
               <strong>{formatPrice(totalCents)}</strong>
             </p>
@@ -69,8 +74,14 @@ export default function CartDrawer() {
         ) : null
       }
     >
+      {checking && (
+        <p className={styles.checking} role="status">
+          Revisando tu carrito…
+        </p>
+      )}
+      {ready && <CartNotice />}
       {hasItems ? (
-        <ul className={styles.list}>
+        <ul className={styles.list} data-checking={checking || undefined}>
           {items.map((item) => (
             <li key={item.productId} className={styles.item}>
               <Image

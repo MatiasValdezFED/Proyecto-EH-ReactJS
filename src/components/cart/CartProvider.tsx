@@ -9,6 +9,7 @@ import {
   useReducer,
   useState,
 } from "react";
+import { getCartAvailability } from "@/app/cart/actions";
 import { showToast } from "@/lib/toast";
 import {
   cartReducer,
@@ -19,6 +20,10 @@ import {
   type CartItem,
 } from "./cartReducer";
 import { CART_STORAGE_KEY, parseStoredCart, readStoredCart, writeStoredCart } from "./cartStorage";
+import type { CartChange } from "./reconcileCart";
+
+/** Cuánto se espera la revalidación antes de mostrar el carrito como está. */
+export const REVALIDATION_TIMEOUT_MS = 5000;
 
 export type AddItemResult = {
   /** Unidades que realmente se sumaron (puede ser menos que las pedidas si se alcanzó el stock). */
@@ -40,6 +45,14 @@ type CartContextValue = {
   /** Fija la cantidad de un producto del carrito (limitada al stock; 0 lo elimina). */
   setQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
+  /**
+   * Compara esos productos con la base y corrige el carrito. Nunca falla: si la consulta no
+   * responde, el carrito queda como está (el servidor valida igual al comprar).
+   */
+  revalidateCart: (items: CartItem[]) => Promise<void>;
+  /** Cambios detectados al revalidar, para avisarlos. */
+  changes: CartChange[];
+  dismissChanges: () => void;
   /** Vacía el carrito sin avisar: para después de una compra, donde el aviso sería confuso. */
   resetCart: () => void;
   /** Si el mini-carrito lateral (`CartDrawer`) está abierto. */
@@ -106,6 +119,28 @@ export default function CartProvider({ children }: { children: React.ReactNode }
     showToast("Carrito Vaciado", "linear-gradient(to right, red, red)");
   }, []);
 
+  const revalidateCart = useCallback(async (items: CartItem[]) => {
+    if (items.length === 0) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const result = await Promise.race([
+        getCartAvailability(items.map(({ productId }) => ({ productId }))),
+        new Promise<null>((resolve) => {
+          timer = setTimeout(() => resolve(null), REVALIDATION_TIMEOUT_MS);
+        }),
+      ]);
+      if (result?.ok) dispatch({ type: "RECONCILE", availability: result.products });
+    } catch {
+      // Sin conexión: se deja el carrito como está.
+    } finally {
+      clearTimeout(timer);
+    }
+  }, []);
+
+  const dismissChanges = useCallback(() => {
+    dispatch({ type: "DISMISS_CHANGES" });
+  }, []);
+
   const resetCart = useCallback(() => {
     dispatch({ type: "CLEAR" });
   }, []);
@@ -121,6 +156,9 @@ export default function CartProvider({ children }: { children: React.ReactNode }
       setQuantity,
       clearCart,
       resetCart,
+      revalidateCart,
+      changes: state.changes,
+      dismissChanges,
       drawerOpen,
       openDrawer,
       closeDrawer,
@@ -132,6 +170,8 @@ export default function CartProvider({ children }: { children: React.ReactNode }
       setQuantity,
       clearCart,
       resetCart,
+      revalidateCart,
+      dismissChanges,
       drawerOpen,
       openDrawer,
       closeDrawer,

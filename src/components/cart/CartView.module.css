@@ -285,3 +285,14 @@
     transform: translateX(var(--space-8));
   }
 }
+
+/* Mientras se revalida (EH-79) el contenido ocupa su lugar pero no se ve: así no aparecen precios
+   viejos ni hay saltos cuando llega la respuesta. */
+.page [data-checking] {
+  visibility: hidden;
+}
+
+.checking {
+  margin: 0 0 0 auto;
+  color: var(--color-text-muted);
+}

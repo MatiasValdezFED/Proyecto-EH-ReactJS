@@ -195,12 +195,12 @@ describe("HYDRATE (EH-28)", () => {
       type: "HYDRATE",
       items: [{ ...lana, quantity: 2 }],
     });
-    expect(state).toEqual({ items: [{ ...lana, quantity: 2 }], hydrated: true });
+    expect(state).toEqual({ items: [{ ...lana, quantity: 2 }], hydrated: true, changes: [] });
   });
 
   it("con una lista vacía deja el carrito vacío pero hidratado", () => {
     const state = cartReducer(initialCartState, { type: "HYDRATE", items: [] });
-    expect(state).toEqual({ items: [], hydrated: true });
+    expect(state).toEqual({ items: [], hydrated: true, changes: [] });
   });
 
   it("descarta lo que hubiera antes de hidratar", () => {
