@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import nextConfig from "../next.config";
 
-describe("next.config: encabezados del panel (EH-67)", () => {
+describe("next.config: encabezados (EH-67, EH-77)", () => {
   it("/admin/** lleva noindex y no-store en cualquier respuesta", async () => {
     const rules = await nextConfig.headers!();
     const admin = rules.find((rule) => rule.source === "/admin/:path*");
@@ -14,8 +14,27 @@ describe("next.config: encabezados del panel (EH-67)", () => {
     );
   });
 
-  it("no pone esos encabezados al resto del sitio", async () => {
+  it("no pone noindex ni no-store al resto del sitio", async () => {
     const rules = await nextConfig.headers!();
-    expect(rules.every((rule) => rule.source.startsWith("/admin"))).toBe(true);
+    const others = rules.filter((rule) => !rule.source.startsWith("/admin"));
+    const keys = others.flatMap((rule) => rule.headers.map((header) => header.key));
+    expect(keys).not.toContain("X-Robots-Tag");
+    expect(keys).not.toContain("Cache-Control");
+  });
+
+  it("todo el sitio lleva los encabezados de seguridad (EH-77)", async () => {
+    const rules = await nextConfig.headers!();
+    const everything = rules.find((rule) => rule.source === "/:path*");
+    const keys = everything?.headers.map((header) => header.key) ?? [];
+
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        "Content-Security-Policy",
+        "X-Frame-Options",
+        "X-Content-Type-Options",
+        "Referrer-Policy",
+        "Permissions-Policy",
+      ]),
+    );
   });
 });

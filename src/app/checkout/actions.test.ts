@@ -60,3 +60,35 @@ describe("createOrder y productos ocultos (EH-70)", () => {
     });
   });
 });
+
+describe("createOrder: los logs no llevan datos personales (EH-77)", () => {
+  it("un error de la base se registra sin los valores de la consulta (nombre, teléfono, email)", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    // Así llega el error de Drizzle: el `message` y `params` traen los datos del cliente.
+    transaction.mockRejectedValue(
+      Object.assign(
+        new Error(
+          "Failed query: insert into orders (...) values ($1, $2, $3, $4)\nparams: Ana,Pérez,1155550000,ana@example.com",
+        ),
+        {
+          name: "DrizzleQueryError",
+          params: ["Ana", "Pérez", "1155550000", "ana@example.com"],
+          cause: Object.assign(new Error("connection terminated"), { code: "08006" }),
+        },
+      ),
+    );
+
+    const result = await createOrder(input);
+
+    // El cliente ve un mensaje genérico, sin detalles.
+    expect(result).toMatchObject({ ok: false });
+    expect(JSON.stringify(result)).not.toContain("ana@example.com");
+    // Y en los logs queda solo el tipo y el código.
+    expect(log).toHaveBeenCalledTimes(1);
+    const logged = JSON.stringify(log.mock.calls[0]);
+    for (const secret of ["Ana", "Pérez", "1155550000", "ana@example.com", "Failed query"]) {
+      expect(logged, `el log incluye "${secret}"`).not.toContain(secret);
+    }
+    expect(logged).toContain("08006");
+  });
+});

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { dbPool } from "@/db";
 import { orderItems, orders, products } from "@/db/schema";
 import { buildOrder } from "@/lib/orders";
+import { summarizeError } from "@/lib/safe-log";
 import { orderInputSchema } from "@/lib/validation/order";
 
 export type CreateOrderResult =
@@ -103,7 +104,9 @@ export async function createOrder(input: unknown): Promise<CreateOrderResult> {
     if (error instanceof OrderRejectedError) {
       return { ok: false, message: error.message };
     }
-    console.error("createOrder: error inesperado", error);
+    // Solo datos técnicos: el error de Drizzle trae los valores de la consulta (nombre, teléfono y
+    // email del cliente) y no debe llegar a los logs.
+    console.error("createOrder: error inesperado", summarizeError(error));
     return { ok: false, message: GENERIC_ERROR_MESSAGE };
   }
 }

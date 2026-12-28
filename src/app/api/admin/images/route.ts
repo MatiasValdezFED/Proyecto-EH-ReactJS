@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
+import { isSameOriginRequest } from "@/lib/request-origin";
 import { requireAdmin } from "@/lib/session";
 import { IMAGE_ERRORS, MAX_IMAGE_BYTES, mimeFromPathname } from "@/lib/images/validation";
 
@@ -9,11 +10,18 @@ import { IMAGE_ERRORS, MAX_IMAGE_BYTES, mimeFromPathname } from "@/lib/images/va
  * almacenamiento con un permiso de un solo uso que **solo** se entrega a la administradora, para un
  * nombre `products/<uuid>.<ext>`, del tipo que indica la extensión y de hasta 5 MB.
  *
+ * Solo acepta pedidos del propio sitio (`isSameOriginRequest`, EH-77): es un Route Handler y Next no
+ * comprueba el origen como hace con las Server Actions.
+ *
  * El contenido real (la firma del archivo) se revisa en el servidor con `verifyUploadedImage`, antes
  * de guardar la URL en un producto.
  */
 export async function POST(request: Request) {
   await requireAdmin();
+  // Los Route Handlers no tienen la comprobación de origen que Next hace en las Server Actions.
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: "Pedido no permitido." }, { status: 403 });
+  }
 
   let body: HandleUploadBody;
   try {

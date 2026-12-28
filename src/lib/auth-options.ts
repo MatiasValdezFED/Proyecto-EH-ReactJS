@@ -86,6 +86,12 @@ export function buildAuthOptions(
       // admin o banear a alguien tiene efecto de inmediato.
     },
     advanced: {
+      // Comprobación de origen y de CSRF explícitas (EH-77): por defecto Better Auth las apaga cuando
+      // `NODE_ENV` es `test`, y así los tests no verían nunca un rechazo. Con `false` están activas
+      // en todos los entornos: un POST con `Origin` de otro sitio, o un `callbackURL` fuera de los
+      // orígenes de confianza (`baseURL`), se rechaza con 403.
+      disableOriginCheck: false,
+      disableCSRFCheck: false,
       useSecureCookies: isProduction,
       defaultCookieAttributes: { httpOnly: true, secure: isProduction, sameSite: "lax" },
     },
