@@ -89,12 +89,12 @@ Antes: 10 vulnerabilidades (1 baja, 4 moderadas, 4 altas, 1 crítica). Después 
 3. **Un cliente logueado ve la 404 del sitio con status 200 en `/admin`.** Límite conocido de EH-67 (`loading.tsx` ya empezó a transmitir); no revela el panel.
 4. **Los `console.error` del panel registran el error completo.** Solo manejan datos de catálogo, no datos personales.
 
-## Pendiente de verificar en un Preview Deployment
+## Verificación en el entorno real de Vercel
 
-Estos puntos de los criterios de aceptación no se pueden comprobar desde una máquina local; se hacen sobre un Preview (o producción) cuando esté disponible:
+Estos puntos de los criterios de aceptación no se pueden comprobar desde una máquina local. Se hacen sobre un Preview Deployment o sobre producción, según el caso:
 
-- [ ] Encabezados reales de la respuesta (`curl -I` a `/`, `/admin/login`, `/api/auth/get-session`).
-- [ ] Cookie de sesión con `__Secure-`, `HttpOnly`, `Secure` y `SameSite=Lax` tras ingresar (herramientas del navegador).
-- [ ] Panel sin violaciones de la CSP, en particular **subir una foto** (conexión a `vercel.com/api/blob`) y la barra de Vercel del Preview.
-- [ ] Ingreso con Google de punta a punta (redirección y retorno bajo `form-action 'self'`).
-- [ ] Actualizar `@vercel/blob` a la versión 3 y probar una subida real (ticket aparte).
+- [x] **Encabezados** (producción, tras mergear el PR #62): `/`, `/admin/login` y `/api/auth/get-session` devuelven la CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y HSTS; `/admin/login` conserva `X-Robots-Tag: noindex, nofollow`. Para `/api/auth/get-session` usar `curl -i` (un `GET`): con `curl -I` (`HEAD`) Better Auth responde 404.
+- [ ] **Cookie de sesión** con `__Secure-`, `HttpOnly`, `Secure` y `SameSite=Lax` tras ingresar como administradora (herramientas del navegador). Preview o producción.
+- [ ] **Panel bajo la CSP**: subir una foto de producto (conexión a `vercel.com/api/blob`) con la consola abierta, sin violaciones. En un Preview, revisar además la barra de Vercel.
+- [ ] **Ingreso con Google de punta a punta** (redirección y retorno bajo `form-action 'self'`). **Solo en producción** (o en local): Google no admite comodines en los redirect URIs, así que los Preview Deployments no pueden iniciar sesión con Google (EH-62). Se hace con la verificación de EH-78.
+- [ ] Actualizar `@vercel/blob` a la versión 3 y probar una subida real: EH-81.
