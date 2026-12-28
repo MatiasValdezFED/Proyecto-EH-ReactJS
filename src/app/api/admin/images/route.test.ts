@@ -37,6 +37,31 @@ beforeEach(() => {
 });
 
 describe("POST /api/admin/images", () => {
+  it("rechaza un pedido que viene de otro sitio, sin emitir ningún permiso (EH-77)", async () => {
+    const response = await POST(
+      new Request("https://entrehilos.example/api/admin/images", {
+        method: "POST",
+        headers: { origin: "https://malo.example", host: "entrehilos.example" },
+        body: JSON.stringify(tokenBody("products/" + ID + ".png")),
+      }),
+    );
+    expect(response.status).toBe(403);
+    expect(handleUpload).not.toHaveBeenCalled();
+  });
+
+  it("verifica la sesión antes que el origen: un cliente sigue recibiendo 404 (EH-77)", async () => {
+    requireAdmin.mockRejectedValue(new Error("NEXT_HTTP_ERROR_FALLBACK;404"));
+    await expect(
+      POST(
+        new Request("https://entrehilos.example/api/admin/images", {
+          method: "POST",
+          headers: { origin: "https://malo.example", host: "entrehilos.example" },
+          body: "{}",
+        }),
+      ),
+    ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+  });
+
   it("rechaza a un no-admin sin emitir ningún permiso", async () => {
     requireAdmin.mockRejectedValue(new Error("NEXT_HTTP_ERROR_FALLBACK;404"));
     await expect(post(tokenBody(`products/${ID}.png`))).rejects.toThrow();

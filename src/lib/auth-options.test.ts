@@ -433,3 +433,137 @@ describe("ingreso de clientes con Google (EH-66)", () => {
     expect(isGoogleConfigured({})).toBe(false);
   });
 });
+
+describe("sesión, cookies y destinos de retorno (EH-77)", () => {
+  async function authWithAdmin(overrides: Record<string, string> = {}) {
+    const test = createTestAuth(overrides);
+    await upsertAdminAccount(await test.auth.$context, {
+      email: "duena@example.com",
+      password: PASSWORD,
+      name: "Dueña",
+    });
+    return test;
+  }
+
+  /** Arma el encabezado `Cookie` con las cookies que mandó `Set-Cookie`. */
+  const cookieHeader = (response: Response) =>
+    response.headers
+      .getSetCookie()
+      .map((cookie) => cookie.split(";")[0])
+      .join("; ");
+
+  const getSession = (auth: TestAuth, cookie: string) =>
+    auth.handler(
+      new Request("http://localhost:3000/api/auth/get-session", { headers: { cookie } }),
+    );
+
+  it("en producción la cookie de sesión es HttpOnly, Secure, SameSite=Lax y dura 7 días", async () => {
+    const { auth } = await authWithAdmin({ NODE_ENV: "production" });
+    const response = await signIn(auth, "duena@example.com", PASSWORD);
+    const cookie = response.headers.getSetCookie().find((c) => c.includes("session_token")) ?? "";
+
+    expect(cookie).toMatch(/^__Secure-better-auth\.session_token=/);
+    expect(cookie).toMatch(/HttpOnly/i);
+    expect(cookie).toMatch(/Secure/i);
+    expect(cookie).toMatch(/SameSite=Lax/i);
+    expect(cookie).toMatch(/Path=\//i);
+    expect(cookie).toContain(`Max-Age=${SESSION_MAX_AGE_SECONDS}`);
+    // Sin `Domain`: la cookie no se comparte con subdominios.
+    expect(cookie).not.toMatch(/Domain=/i);
+  });
+
+  it("cerrar sesión invalida la sesión en el servidor: la misma cookie deja de servir", async () => {
+    const { auth, store } = await authWithAdmin();
+    const signedIn = await signIn(auth, "duena@example.com", PASSWORD);
+    const cookie = cookieHeader(signedIn);
+    expect(store.session).toHaveLength(1);
+
+    const before = await getSession(auth, cookie);
+    expect(await before.json()).toMatchObject({ user: { email: "duena@example.com" } });
+
+    const signOut = await auth.handler(
+      new Request("http://localhost:3000/api/auth/sign-out", {
+        method: "POST",
+        headers: { cookie, origin: "http://localhost:3000", "content-type": "application/json" },
+        body: "{}",
+      }),
+    );
+    expect(signOut.status).toBe(200);
+    // La fila de la sesión se borra de la base; no alcanza con que el navegador olvide la cookie.
+    expect(store.session).toHaveLength(0);
+
+    // Quien se haya quedado con la cookie vieja (robada, copiada) ya no entra.
+    const after = await getSession(auth, cookie);
+    expect(await after.json()).toBeNull();
+  });
+
+  it("una cookie de sesión inventada no sirve", async () => {
+    const { auth } = await authWithAdmin();
+    const response = await getSession(auth, "better-auth.session_token=inventada.firma");
+    expect(await response.json()).toBeNull();
+  });
+
+  it.each([
+    ["https://evil.example/robo", "callbackURL"],
+    ["//evil.example/robo", "callbackURL"],
+    ["https://evil.example/robo", "errorCallbackURL"],
+    ["https://evil.example/robo", "newUserCallbackURL"],
+  ])("rechaza el destino externo %s en %s al ingresar con Google", async (url, field) => {
+    const { auth } = createTestAuth({ GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secreto" });
+    const response = await auth.handler(
+      new Request("http://localhost:3000/api/auth/sign-in/social", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: "http://localhost:3000" },
+        body: JSON.stringify({ provider: "google", callbackURL: "/", [field]: url }),
+      }),
+    );
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ message: expect.stringMatching(/callbackURL/i) });
+  });
+
+  it("acepta un destino relativo del propio sitio", async () => {
+    const { auth } = createTestAuth({ GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secreto" });
+    const response = await auth.handler(
+      new Request("http://localhost:3000/api/auth/sign-in/social", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: "http://localhost:3000" },
+        body: JSON.stringify({ provider: "google", callbackURL: "/item/abc" }),
+      }),
+    );
+    expect(response.status).toBe(200);
+  });
+
+  it("rechaza un cierre de sesión pedido desde otro sitio (CSRF)", async () => {
+    const { auth, store } = await authWithAdmin();
+    const cookie = cookieHeader(await signIn(auth, "duena@example.com", PASSWORD));
+
+    const response = await auth.handler(
+      new Request("http://localhost:3000/api/auth/sign-out", {
+        method: "POST",
+        headers: { cookie, origin: "https://evil.example", "content-type": "application/json" },
+        body: "{}",
+      }),
+    );
+    expect(response.status).toBe(403);
+    expect(store.session).toHaveLength(1);
+  });
+
+  it("rechaza un cambio de contraseña pedido desde otro sitio (CSRF)", async () => {
+    const { auth } = await authWithAdmin();
+    const cookie = cookieHeader(await signIn(auth, "duena@example.com", PASSWORD));
+
+    const response = await auth.handler(
+      new Request("http://localhost:3000/api/auth/change-password", {
+        method: "POST",
+        headers: { cookie, origin: "https://evil.example", "content-type": "application/json" },
+        body: JSON.stringify({
+          currentPassword: PASSWORD,
+          newPassword: "una-clave-nueva-muy-larga-456",
+        }),
+      }),
+    );
+    expect(response.status).toBe(403);
+    // La contraseña sigue siendo la de antes.
+    expect((await signIn(auth, "duena@example.com", PASSWORD, "203.0.113.50")).status).toBe(200);
+  });
+});

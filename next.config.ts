@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { buildSecurityHeaders } from "./src/lib/security-headers";
 
 // Las imágenes del seed son locales (`public/images/products/`); las que sube la administradora
 // (EH-69) viven en Vercel Blob público, por eso `remotePatterns` habilita solo ese host y la carpeta
@@ -22,6 +23,14 @@ const nextConfig: NextConfig = {
   // el encabezado cubre cualquier respuesta (también redirecciones y errores).
   async headers() {
     return [
+      // Encabezados de seguridad de todo el sitio (EH-77): CSP, anti-clickjacking, nosniff, etc.
+      {
+        source: "/:path*",
+        headers: buildSecurityHeaders({
+          isDev: process.env.NODE_ENV === "development",
+          isPreview: process.env.VERCEL_ENV === "preview",
+        }),
+      },
       {
         source: "/admin/:path*",
         headers: [
