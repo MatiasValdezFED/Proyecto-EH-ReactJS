@@ -86,7 +86,7 @@ flowchart LR
 
 ## Cómo correrlo localmente
 
-Requisitos: [Node.js](https://nodejs.org/) 20 o superior, npm y una base Postgres en [Neon](https://neon.tech/) (alcanza con el plan gratuito).
+Requisitos: [Node.js](https://nodejs.org/) 22 o superior, npm y una base Postgres en [Neon](https://neon.tech/) (alcanza con el plan gratuito).
 
 ```bash
 git clone https://github.com/MatiasValdezFED/Proyecto-EH-ReactJS.git
