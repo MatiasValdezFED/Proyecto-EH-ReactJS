@@ -66,13 +66,13 @@ El error de una consulta de Drizzle trae en su `message` la consulta y el valor 
 
 ## Dependencias (`npm audit`)
 
-Antes: 10 vulnerabilidades (1 baja, 4 moderadas, 4 altas, 1 crítica). Después de `npm audit fix` (sin cambios de versión mayor): **4 moderadas y 4 altas, ninguna crítica**.
+Antes: 10 vulnerabilidades (1 baja, 4 moderadas, 4 altas, 1 crítica). Después de `npm audit fix` (sin cambios de versión mayor): 4 moderadas y 4 altas. Con `@vercel/blob@3.0.1` (EH-81, 29 de diciembre de 2026): **4 moderadas, ninguna alta ni crítica**.
 
-| Paquete                                                                                                   | Severidad                   | Decisión                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| --------------------------------------------------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cross-spawn`, `minimatch`                                                                                | Crítica y baja              | **Corregidas** con `npm audit fix` (parches transitivos). `cross-spawn` afectaba solo a Windows.                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `@vercel/blob` → `@vercel/oidc` → `@vercel/cli-config` → `zod` (< 4.6.6, memoria con colecciones enormes) | Alta (4 avisos encadenados) | **No se corrige ahora; justificada.** El `zod` vulnerable está anidado en `@vercel/cli-config`, que lee el archivo de configuración local de la CLI de Vercel; nunca valida datos que mande un usuario del sitio. El arreglo es `@vercel/blob@3` (versión mayor, requiere Node ≥ 22). Se probó que compila y que elimina los 4 avisos, pero no se pudo comprobar una subida real sin escribir en el almacenamiento de producción. **Pendiente:** actualizar en un ticket aparte y probar una subida en un Preview Deployment. |
-| `drizzle-kit` → `@esbuild-kit/*` → `esbuild` (servidor de desarrollo)                                     | Moderada (4 avisos)         | **Justificada.** Es una herramienta de desarrollo (migraciones) que no se despliega; el aviso afecta al servidor de desarrollo de esbuild, que no se usa. El "arreglo" que ofrece npm es bajar `drizzle-kit` a 0.18.1.                                                                                                                                                                                                                                                                                                        |
+| Paquete                                                                                                   | Severidad                   | Decisión                                                                                                                                                                                                               |
+| --------------------------------------------------------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cross-spawn`, `minimatch`                                                                                | Crítica y baja              | **Corregidas** con `npm audit fix` (parches transitivos). `cross-spawn` afectaba solo a Windows.                                                                                                                       |
+| `@vercel/blob` → `@vercel/oidc` → `@vercel/cli-config` → `zod` (< 4.6.6, memoria con colecciones enormes) | Alta (4 avisos encadenados) | **Corregida** en EH-81 con `@vercel/blob@3.0.1` (requiere Node ≥ 22, declarado en `engines`; CI usa 22 y el proyecto en Vercel, 26.x).                                                                                 |
+| `drizzle-kit` → `@esbuild-kit/*` → `esbuild` (servidor de desarrollo)                                     | Moderada (4 avisos)         | **Justificada.** Es una herramienta de desarrollo (migraciones) que no se despliega; el aviso afecta al servidor de desarrollo de esbuild, que no se usa. El "arreglo" que ofrece npm es bajar `drizzle-kit` a 0.18.1. |
 
 ## Revisión automatizada
 
@@ -97,4 +97,28 @@ Estos puntos de los criterios de aceptación no se pueden comprobar desde una m�
 - [ ] **Cookie de sesión** con `__Secure-`, `HttpOnly`, `Secure` y `SameSite=Lax` tras ingresar como administradora (herramientas del navegador). Preview o producción.
 - [ ] **Panel bajo la CSP**: subir una foto de producto (conexión a `vercel.com/api/blob`) con la consola abierta, sin violaciones. En un Preview, revisar además la barra de Vercel.
 - [ ] **Ingreso con Google de punta a punta** (redirección y retorno bajo `form-action 'self'`). **Solo en producción** (o en local): Google no admite comodines en los redirect URIs, así que los Preview Deployments no pueden iniciar sesión con Google (EH-62). Se hace con la verificación de EH-78.
-- [ ] Actualizar `@vercel/blob` a la versión 3 y probar una subida real: EH-81.
+- [x] Actualizar `@vercel/blob` a la versión 3 (EH-81).
+- [ ] **Subida real con la versión 3** (EH-81): subir, reemplazar y borrar una foto sin violaciones de CSP. Ver "Prueba de la subida con `@vercel/blob@3`".
+
+## Prueba de la subida con `@vercel/blob@3` (EH-81)
+
+**Comprobado sin salir de la máquina** (en Node y con la red simulada, no en un navegador): el recorrido permiso → `upload` → `head` → `del` de la 3.0.1 funciona, y el navegador y el servidor siguen hablando con `https://vercel.com/api/blob`. La CSP no cambia.
+
+**Pendiente, a cargo de la persona dueña del proyecto:** la subida contra un almacenamiento real. Un Preview Deployment **no sirve** tal como está configurado el proyecto: comparte con producción el store `entre-hilos-imagenes` y las variables de la base, y no tiene `BETTER_AUTH_SECRET` para ingresar como administradora. Se hace en local, con un store de prueba y la rama `dev` de Neon:
+
+1. En Vercel > Storage, crear un store Blob **público** de prueba, sin conectarlo al proyecto, y copiar su token.
+2. En una copia del repositorio **sin** `.env.local` (así nada apunta a producción), correr en PowerShell:
+
+```powershell
+$env:DATABASE_URL = "<connection string de la rama dev de Neon>"
+$env:BLOB_READ_WRITE_TOKEN = "<token del store de prueba>"
+$env:BETTER_AUTH_SECRET = "<cualquier texto aleatorio de 32 caracteres o más>"
+$env:BETTER_AUTH_URL = "http://localhost:3000"
+npm.cmd ci
+npm.cmd run build
+npm.cmd start
+```
+
+3. Si `dev` no tiene administradora, crearla antes con `npm.cmd run db:create-admin` (ver el README).
+4. En http://localhost:3000/admin, con la consola del navegador abierta: crear un producto con foto, verlo en el panel y en la tienda, reemplazar la foto y eliminar el producto. En el store de prueba no tiene que quedar ninguna foto, y en la consola no tiene que aparecer ninguna violación de CSP.
+5. Cerrar esa terminal y borrar el store de prueba.
