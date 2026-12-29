@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { upsertAdminAccount } from "./admin-account";
 import {
   buildAuthOptions,
+  getBaseURL,
   getSocialProviders,
   isGoogleConfigured,
   SESSION_MAX_AGE_SECONDS,
@@ -565,5 +566,58 @@ describe("sesión, cookies y destinos de retorno (EH-77)", () => {
     expect(response.status).toBe(403);
     // La contraseña sigue siendo la de antes.
     expect((await signIn(auth, "duena@example.com", PASSWORD, "203.0.113.50")).status).toBe(200);
+  });
+});
+
+describe("URL base en los Preview Deployments", () => {
+  const preview = {
+    BETTER_AUTH_URL: "",
+    VERCEL_ENV: "preview",
+    VERCEL_URL: "tienda-abc123.vercel.app",
+    VERCEL_BRANCH_URL: "tienda-git-rama.vercel.app",
+  };
+
+  async function signInFrom(
+    host: string,
+    origin = `https://${host}`,
+    { auth } = createTestAuth(preview),
+  ) {
+    const context = await auth.$context;
+    await upsertAdminAccount(context, { email: "a@example.com", password: PASSWORD, name: "A" });
+    return auth.handler(
+      new Request(`https://${host}/api/auth/sign-in/email`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin, host },
+        body: JSON.stringify({ email: "a@example.com", password: PASSWORD }),
+      }),
+    );
+  }
+
+  it("se puede ingresar desde la dirección del despliegue y desde la de la rama", async () => {
+    expect((await signInFrom(preview.VERCEL_URL)).status).toBe(200);
+    expect((await signInFrom(preview.VERCEL_BRANCH_URL)).status).toBe(200);
+  });
+
+  it("la sesión se lee en el servidor solo con los encabezados del pedido", async () => {
+    const test = createTestAuth(preview);
+    const host = preview.VERCEL_BRANCH_URL;
+    const response = await signInFrom(host, `https://${host}`, test);
+    const cookie = response.headers.get("set-cookie")!.split(";")[0];
+
+    const current = await test.auth.api.getSession({ headers: new Headers({ cookie, host }) });
+
+    expect(current?.user.email).toBe("a@example.com");
+  });
+
+  it("rechaza otro origen, también si es otro proyecto de vercel.app", async () => {
+    const response = await signInFrom(preview.VERCEL_URL, "https://otra.vercel.app");
+    expect(response.status).toBe(403);
+  });
+
+  it("BETTER_AUTH_URL manda y fuera de Preview no se deduce nada", () => {
+    expect(getBaseURL({ ...preview, BETTER_AUTH_URL: "https://fija.example" })).toBe(
+      "https://fija.example",
+    );
+    expect(getBaseURL({ ...preview, VERCEL_ENV: "production" })).toBe("");
   });
 });

@@ -242,9 +242,24 @@ Configurada en EH-64 con [Better Auth](https://www.better-auth.com/) (decisión 
 
   Usa `DATABASE_URL` de `.env.local` (la rama `dev` de Neon). Para producción hay que definir también `$env:DATABASE_URL = "<connection string de producción>"` (y limpiarla después). `ADMIN_NAME` es opcional (por defecto "Administradora"). Si algo falla, el script muestra el motivo real (por ejemplo, que `DATABASE_URL` conserva los `< >` del ejemplo o que no se puede conectar al servidor) sin imprimir contraseñas ni connection strings. No guardar `ADMIN_PASSWORD` en `.env.local` ni en ningún archivo, y entregarle la contraseña inicial a la dueña por un canal privado.
 
-- **Variables** (ver `.env.example`): `BETTER_AUTH_SECRET` (distinto en local y en producción) y `BETTER_AUTH_URL` son obligatorias; `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` son opcionales y, si falta alguna, el login con Google queda desactivado (los Preview Deployments no las tienen). Ninguna lleva el prefijo `NEXT_PUBLIC_`, así que no llegan al navegador.
+- **Variables** (ver `.env.example`): `BETTER_AUTH_SECRET` (distinto en cada entorno) es obligatoria y `BETTER_AUTH_URL` también, salvo en los Preview Deployments (ver [Preview Deployments](#preview-deployments)); `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` son opcionales y, si falta alguna, el login con Google queda desactivado (los Preview Deployments no las tienen). Ninguna lleva el prefijo `NEXT_PUBLIC_`, así que no llegan al navegador.
 
 - **Subida de imágenes (EH-69).** Las fotos que carga la dueña van a **Vercel Blob público**; las del seed siguen siendo locales. Hace falta `BLOB_READ_WRITE_TOKEN` (se crea el store en Vercel > Storage > Blob y se conecta al proyecto; para local, `vercel env pull` o copiarlo a `.env.local`). El navegador sube el archivo directo al almacenamiento con un permiso que emite `POST /api/admin/images` **solo a administradoras**, para un nombre `products/<uuid>.<jpg|png|webp>` y hasta 5 MB. Antes de guardar la URL en un producto, el servidor vuelve a comprobar el tamaño, el tipo y la **firma real** del archivo (`verifyUploadedImage` en `src/lib/images/storage.ts`) y borra el que no pase. `deleteProductImage` solo borra fotos subidas, nunca las de `public/images/products/`.
+
+## Preview Deployments
+
+Un Preview no debe tocar datos de producción: usa su propia base y su propio store de fotos. Se configura una vez, en los paneles de Neon y Vercel:
+
+1. **Neon:** crear la rama `preview` a partir de `dev` (así ya tiene las tablas y los productos de prueba).
+2. **Vercel > Storage, base de datos de Neon:** en la conexión con el proyecto dejar marcado solo **Production** (y sin crear una rama por despliegue).
+3. **Vercel > Storage > Blob:** crear el store `entre-hilos-imagenes-preview` (público). Dejar `entre-hilos-imagenes` conectado solo a **Production** y conectar el nuevo solo a **Preview**.
+4. **Vercel > Settings > Environment Variables**, solo para **Preview**: `DATABASE_URL` (la de la rama `preview`) y `BETTER_AUTH_SECRET` (uno distinto del de producción).
+5. Crear la administradora de prueba contra la rama `preview` con `npm run db:create-admin` (ver más arriba), definiendo antes `DATABASE_URL`.
+6. Volver a desplegar el Preview: las variables nuevas no afectan a los despliegues ya hechos.
+
+No hace falta `BETTER_AUTH_URL` en Preview: cada despliegue usa las direcciones que le da Vercel (`VERCEL_URL` y `VERCEL_BRANCH_URL`, requiere "Automatically expose System Environment Variables"). El ingreso con Google no funciona en Preview.
+
+Las migraciones no se aplican solas: un PR que cambie el esquema necesita `npm run db:migrate` con la `DATABASE_URL` de `preview` (y `DATABASE_URL_UNPOOLED` sin definir o apuntando a la misma rama).
 
 ## Seed de productos (Neon)
 

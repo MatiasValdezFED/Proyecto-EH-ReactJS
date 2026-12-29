@@ -53,6 +53,19 @@ export function getSocialProviders(env: Env): BetterAuthOptions["socialProviders
   return { google: { clientId: env.GOOGLE_CLIENT_ID!, clientSecret: env.GOOGLE_CLIENT_SECRET! } };
 }
 
+/**
+ * URL base de la autenticación. Manda `BETTER_AUTH_URL`. Cada Preview Deployment tiene su propia
+ * dirección, así que ahí se puede dejar sin definir: se aceptan solo las dos que Vercel le da a ese
+ * despliegue (la propia y la de la rama), sin comodines.
+ */
+export function getBaseURL(env: Env): BetterAuthOptions["baseURL"] {
+  if (env.BETTER_AUTH_URL || env.VERCEL_ENV !== "preview" || !env.VERCEL_URL) {
+    return env.BETTER_AUTH_URL;
+  }
+  const allowedHosts = [env.VERCEL_URL, env.VERCEL_BRANCH_URL].filter((host) => host !== undefined);
+  return { allowedHosts, protocol: "https", fallback: `https://${env.VERCEL_URL}` };
+}
+
 export function buildAuthOptions(
   database: NonNullable<BetterAuthOptions["database"]>,
   env: Env = process.env,
@@ -61,7 +74,7 @@ export function buildAuthOptions(
 
   return {
     // Se leen acá y no solo del entorno: así `BETTER_AUTH_URL`/`BETTER_AUTH_SECRET` quedan explícitas.
-    baseURL: env.BETTER_AUTH_URL,
+    baseURL: getBaseURL(env),
     secret: env.BETTER_AUTH_SECRET,
     database,
     // La dueña la crea un script (EH-65) y los clientes entran con Google: no hay registro público.
